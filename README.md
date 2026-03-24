@@ -137,3 +137,4 @@ The app is pre-configured with English (`en`) and German (`de`). Adding another 
 ## 📜 License
 
 This project is licensed under the MIT License.
+# reactnative-expo-boilerplate-ts
