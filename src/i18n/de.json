@@ -1,0 +1,93 @@
+{
+  "home": {
+    "title": "Startseite",
+    "badge": "Expo MVVM Boilerplate",
+    "aboutTitle": "Über dieses Boilerplate",
+    "greeting": "Hallo, {{name}}!",
+    "subtitle": "Willkommen bei Ihrem Expo MVVM Boilerplate",
+    "description": "Eine saubere, skalierbare Architektur mit TypeScript, expo-router und Best Practices.",
+    "cards": {
+      "mvvm": {
+        "title": "MVVM-Architektur",
+        "body": "Die Trennung von View → ViewModel → Model hält Ihren Code sauber und testbar."
+      },
+      "router": {
+        "title": "expo-router Navigation",
+        "body": "Dateibasiertes Routing in src/app/ für eine intuitive, skalierbare Navigation."
+      },
+      "theme": {
+        "title": "Theme-System",
+        "body": "useColorScheme + AsyncStorage-Persistenz — kein benutzerdefinierter ThemeProvider erforderlich."
+      },
+      "i18n": {
+        "title": "i18n Aktiviert",
+        "body": "Englisch und Deutsch werden über i18next unterstützt. Sprache in den Einstellungen umschalten."
+      }
+    }
+  },
+  "settings": {
+    "title": "Einstellungen",
+    "appearance": "Erscheinungsbild",
+    "darkMode": "Dunkelmodus",
+    "language": "Sprache",
+    "selectLanguage": "Sprache auswählen",
+    "english": "Englisch",
+    "german": "Deutsch",
+    "account": "Konto",
+    "logout": "Abmelden",
+    "logoutConfirm": "Möchten Sie sich wirklich abmelden?"
+  },
+  "auth": {
+    "login": {
+      "title": "Willkommen zurück",
+      "subtitle": "Melden Sie sich an, um fortzufahren",
+      "emailLabel": "E-Mail",
+      "emailPlaceholder": "E-Mail-Adresse eingeben",
+      "passwordLabel": "Passwort",
+      "passwordPlaceholder": "Passwort eingeben",
+      "loginButton": "Anmelden",
+      "forgotPassword": "Passwort vergessen?",
+      "noAccount": "Noch kein Konto?",
+      "signUp": "Registrieren"
+    },
+    "register": {
+      "title": "Konto erstellen",
+      "subtitle": "Jetzt beitreten",
+      "nameLabel": "Vollständiger Name",
+      "namePlaceholder": "Namen eingeben",
+      "emailLabel": "E-Mail",
+      "emailPlaceholder": "E-Mail-Adresse eingeben",
+      "passwordLabel": "Passwort",
+      "passwordPlaceholder": "Passwort erstellen",
+      "confirmPasswordLabel": "Passwort bestätigen",
+      "confirmPasswordPlaceholder": "Passwort bestätigen",
+      "registerButton": "Konto erstellen",
+      "hasAccount": "Haben Sie bereits ein Konto?",
+      "signIn": "Anmelden"
+    },
+    "forgotPassword": {
+      "title": "Passwort vergessen",
+      "subtitle": "Geben Sie Ihre E-Mail-Adresse ein und wir senden Ihnen einen Link",
+      "emailLabel": "E-Mail",
+      "emailPlaceholder": "E-Mail-Adresse eingeben",
+      "submitButton": "Link senden",
+      "backToLogin": "Zurück zur Anmeldung",
+      "successTitle": "E-Mail überprüfen",
+      "successMessage": "Ein Link zum Zurücksetzen des Passworts wurde an Ihre E-Mail gesendet."
+    },
+    "validation": {
+      "emailRequired": "E-Mail ist erforderlich",
+      "emailInvalid": "Gültige E-Mail-Adresse eingeben",
+      "passwordRequired": "Passwort ist erforderlich",
+      "passwordMinLength": "Passwort muss mindestens 6 Zeichen haben",
+      "nameRequired": "Vollständiger Name ist erforderlich",
+      "confirmPasswordRequired": "Bitte Passwort bestätigen",
+      "passwordsNotMatch": "Passwörter stimmen nicht überein"
+    }
+  },
+  "common": {
+    "save": "Speichern",
+    "cancel": "Abbrechen",
+    "loading": "Wird geladen..."
+  }
+}

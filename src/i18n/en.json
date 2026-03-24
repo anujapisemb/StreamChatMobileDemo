@@ -1,0 +1,93 @@
+{
+  "home": {
+    "title": "Home",
+    "badge": "Expo MVVM Boilerplate",
+    "aboutTitle": "About This Boilerplate",
+    "greeting": "Hello, {{name}}!",
+    "subtitle": "Welcome to your Expo MVVM Boilerplate",
+    "description": "A clean, scalable architecture built with TypeScript, expo-router, and best practices.",
+    "cards": {
+      "mvvm": {
+        "title": "MVVM Architecture",
+        "body": "View → ViewModel → Model separation keeps your code clean and testable."
+      },
+      "router": {
+        "title": "expo-router Navigation",
+        "body": "File-based routing inside src/app/ for intuitive, scalable navigation."
+      },
+      "theme": {
+        "title": "Theme System",
+        "body": "useColorScheme + AsyncStorage persistence — no custom ThemeProvider needed."
+      },
+      "i18n": {
+        "title": "i18n Enabled",
+        "body": "English and German supported via i18next. Toggle language in Settings."
+      }
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "appearance": "Appearance",
+    "darkMode": "Dark Mode",
+    "language": "Language",
+    "selectLanguage": "Select Language",
+    "english": "English",
+    "german": "German",
+    "account": "Account",
+    "logout": "Sign Out",
+    "logoutConfirm": "Are you sure you want to sign out?"
+  },
+  "auth": {
+    "login": {
+      "title": "Welcome Back",
+      "subtitle": "Sign in to continue",
+      "emailLabel": "Email",
+      "emailPlaceholder": "Enter your email",
+      "passwordLabel": "Password",
+      "passwordPlaceholder": "Enter your password",
+      "loginButton": "Sign In",
+      "forgotPassword": "Forgot Password?",
+      "noAccount": "Don't have an account?",
+      "signUp": "Sign Up"
+    },
+    "register": {
+      "title": "Create Account",
+      "subtitle": "Join us today",
+      "nameLabel": "Full Name",
+      "namePlaceholder": "Enter your name",
+      "emailLabel": "Email",
+      "emailPlaceholder": "Enter your email",
+      "passwordLabel": "Password",
+      "passwordPlaceholder": "Create a password",
+      "confirmPasswordLabel": "Confirm Password",
+      "confirmPasswordPlaceholder": "Confirm your password",
+      "registerButton": "Create Account",
+      "hasAccount": "Already have an account?",
+      "signIn": "Sign In"
+    },
+    "forgotPassword": {
+      "title": "Forgot Password",
+      "subtitle": "Enter your email and we'll send you a reset link",
+      "emailLabel": "Email",
+      "emailPlaceholder": "Enter your email",
+      "submitButton": "Send Reset Link",
+      "backToLogin": "Back to Sign In",
+      "successTitle": "Check Your Email",
+      "successMessage": "A password reset link has been sent to your email."
+    },
+    "validation": {
+      "emailRequired": "Email is required",
+      "emailInvalid": "Enter a valid email address",
+      "passwordRequired": "Password is required",
+      "passwordMinLength": "Password must be at least 6 characters",
+      "nameRequired": "Full name is required",
+      "confirmPasswordRequired": "Please confirm your password",
+      "passwordsNotMatch": "Passwords do not match"
+    }
+  },
+  "common": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "loading": "Loading..."
+  }
+}
