@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Boilerplate — Feature Modules &amp; Delivery Plan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;450;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F5F6F8;
+    --paper-2:#FFFFFF;
+    --ink:#17181C;
+    --ink-2:#3A3D45;
+    --muted:#6B7078;
+    --faint:#9AA0A8;
+    --line:#E3E5EA;
+    --line-2:#D3D6DD;
+    --signal:#2C4BFF;
+    --signal-deep:#1226A6;
+    --signal-wash:#EAEDFF;
+    --amber:#B87400;
+    --amber-wash:#FCF2DC;
+    --amber-line:#EBCE93;
+    --ok:#1C7A4D;
+    --ok-wash:#E4F3EB;
+    --display:"Space Grotesk",system-ui,sans-serif;
+    --body:"Inter",system-ui,sans-serif;
+    --mono:"JetBrains Mono",ui-monospace,monospace;
+    --maxw:1120px;
+  }
+
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:var(--body);
+    font-size:16px;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+  a{color:inherit}
+  h1,h2,h3,h4{font-family:var(--display);font-weight:600;letter-spacing:-.02em;line-height:1.12;margin:0}
+  p{margin:0 0 1em}
+  ::selection{background:var(--signal);color:#fff}
+
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 28px}
+
+  /* ---------- top rail ---------- */
+  .rail{
+    position:sticky;top:0;z-index:50;
+    background:rgba(245,246,248,.82);
+    backdrop-filter:saturate(180%) blur(12px);
+    border-bottom:1px solid var(--line);
+  }
+  .rail-in{
+    max-width:var(--maxw);margin:0 auto;padding:12px 28px;
+    display:flex;align-items:center;gap:16px;
+    font-family:var(--mono);font-size:12.5px;letter-spacing:.02em;
+  }
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--signal);box-shadow:0 0 0 4px var(--signal-wash)}
+  .rail-in .path{color:var(--ink)}
+  .rail-in .path b{color:var(--signal-deep);font-weight:700}
+  .rail-in .spacer{flex:1}
+  .rail-in .tag{color:var(--muted)}
+  @media(max-width:640px){.rail-in .tag{display:none}}
+
+  /* ---------- hero ---------- */
+  .hero{padding:76px 0 40px;border-bottom:1px solid var(--line)}
+  .eyebrow{
+    font-family:var(--mono);font-size:12.5px;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--signal-deep);margin-bottom:22px;
+    display:flex;align-items:center;gap:10px;
+  }
+  .eyebrow::before{content:"";width:26px;height:1px;background:var(--signal)}
+  .hero h1{font-size:clamp(38px,6vw,68px);font-weight:700;letter-spacing:-.035em;max-width:16ch}
+  .hero .lede{
+    font-size:clamp(17px,2.3vw,21px);color:var(--ink-2);max-width:60ch;
+    margin-top:26px;line-height:1.5;
+  }
+  .hero .lede b{color:var(--ink);font-weight:600}
+
+  /* config block — the signature framing */
+  .manifest{
+    margin-top:44px;border:1px solid var(--line-2);border-radius:12px;
+    background:var(--paper-2);overflow:hidden;
+    box-shadow:0 1px 0 rgba(23,24,28,.03),0 18px 40px -30px rgba(23,24,28,.4);
+  }
+  .manifest-bar{
+    display:flex;align-items:center;gap:8px;padding:12px 16px;
+    border-bottom:1px solid var(--line);background:linear-gradient(var(--paper),#fff);
+  }
+  .traffic{display:flex;gap:6px}
+  .traffic i{width:11px;height:11px;border-radius:50%;background:var(--line-2)}
+  .manifest-bar .fname{
+    font-family:var(--mono);font-size:12.5px;color:var(--muted);margin-left:6px;
+  }
+  .manifest-body{padding:22px 24px;font-family:var(--mono);font-size:13.5px;line-height:1.85;overflow-x:auto}
+  .manifest-body .k{color:var(--signal-deep)}
+  .manifest-body .s{color:var(--ok)}
+  .manifest-body .c{color:var(--faint)}
+  .manifest-body .v{color:var(--ink)}
+  .caret{display:inline-block;width:8px;height:1.05em;background:var(--signal);vertical-align:-2px;margin-left:2px;animation:blink 1.1s step-end infinite}
+  @keyframes blink{50%{opacity:0}}
+
+  .hero-meta{display:flex;flex-wrap:wrap;gap:26px 40px;margin-top:40px}
+  .stat .n{font-family:var(--display);font-size:30px;font-weight:600;letter-spacing:-.02em}
+  .stat .l{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:2px}
+
+  /* ---------- section scaffold ---------- */
+  section{padding:72px 0;border-bottom:1px solid var(--line)}
+  .sec-head{display:flex;gap:20px;align-items:baseline;margin-bottom:34px}
+  .sec-num{
+    font-family:var(--mono);font-size:13px;font-weight:700;color:var(--signal);
+    border:1px solid var(--line-2);border-radius:6px;padding:4px 8px;line-height:1;
+    background:var(--paper-2);white-space:nowrap;
+  }
+  .sec-head h2{font-size:clamp(26px,3.6vw,38px)}
+  .sec-head .sub{color:var(--muted);font-size:15px;margin-top:8px;max-width:62ch}
+
+  .prose{max-width:70ch}
+  .prose p{color:var(--ink-2)}
+  .prose strong{color:var(--ink);font-weight:600}
+  code,.mono{font-family:var(--mono)}
+  .prose code{
+    background:var(--paper-2);border:1px solid var(--line);border-radius:5px;
+    padding:1px 6px;font-size:.86em;color:var(--signal-deep);
+  }
+
+  /* callouts */
+  .call{
+    border-radius:10px;padding:18px 20px 18px 22px;margin:26px 0;
+    border:1px solid var(--line-2);position:relative;background:var(--paper-2);
+    max-width:74ch;
+  }
+  .call::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;border-radius:10px 0 0 10px;background:var(--signal)}
+  .call.warn{background:var(--amber-wash);border-color:var(--amber-line)}
+  .call.warn::before{background:var(--amber)}
+  .call .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--signal-deep);font-weight:700;display:block;margin-bottom:6px}
+  .call.warn .lbl{color:var(--amber)}
+  .call p{margin:0;color:var(--ink-2);font-size:15px}
+  .call p+p{margin-top:.6em}
+
+  /* ---------- registry ---------- */
+  .reg-group{margin-top:34px}
+  .reg-group>h3{
+    font-size:15px;font-family:var(--mono);font-weight:700;letter-spacing:.02em;
+    display:flex;align-items:center;gap:12px;color:var(--ink);margin-bottom:4px;
+  }
+  .reg-group>h3 .badge{
+    font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;
+    color:var(--signal-deep);background:var(--signal-wash);border-radius:5px;padding:3px 8px;
+  }
+  .reg-group>.gsub{color:var(--muted);font-size:14px;margin:0 0 18px}
+  .reg{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+  .mod{
+    background:var(--paper-2);border:1px solid var(--line);border-radius:10px;
+    padding:16px 16px 14px;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;
+  }
+  .mod:hover{transform:translateY(-3px);border-color:var(--line-2);box-shadow:0 12px 30px -20px rgba(23,24,28,.55)}
+  .mod-top{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+  .id{
+    font-family:var(--mono);font-weight:700;font-size:12px;color:#fff;background:var(--ink);
+    border-radius:5px;padding:3px 7px;line-height:1;letter-spacing:.02em;
+  }
+  .mod.found .id{background:var(--signal)}
+  .mod.health .id{background:var(--ok)}
+  .mod h4{font-size:15.5px;font-weight:600;letter-spacing:-.01em}
+  .branch{
+    font-family:var(--mono);font-size:11.5px;color:var(--signal-deep);
+    background:var(--signal-wash);border-radius:5px;padding:3px 7px;display:inline-block;margin:2px 0 8px;
+    word-break:break-all;
+  }
+  .mod p{font-size:13.5px;color:var(--muted);margin:0 0 8px;line-height:1.5}
+  .deps{display:flex;flex-wrap:wrap;gap:5px}
+  .dep{font-family:var(--mono);font-size:10.5px;letter-spacing:.02em;color:var(--muted);border:1px solid var(--line-2);border-radius:20px;padding:2px 8px}
+  .dep.req{color:var(--amber);border-color:var(--amber-line);background:var(--amber-wash)}
+
+  /* ---------- generic tables ---------- */
+  .tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;margin-top:8px;background:var(--paper-2)}
+  table{border-collapse:collapse;width:100%;min-width:520px}
+  th,td{text-align:left;padding:13px 16px;font-size:14px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700;background:var(--paper)}
+  tr:last-child td{border-bottom:none}
+  td .mono,td code{font-family:var(--mono);font-size:12.5px;color:var(--signal-deep)}
+  .pill{display:inline-block;font-family:var(--mono);font-size:11px;padding:2px 8px;border-radius:20px;font-weight:600}
+  .pill.dev{background:#EEF0F4;color:#4A4E57}
+  .pill.qa{background:var(--signal-wash);color:var(--signal-deep)}
+  .pill.stage{background:var(--amber-wash);color:var(--amber)}
+  .pill.prod{background:var(--ok-wash);color:var(--ok)}
+
+  /* ---------- branch tree ---------- */
+  .tree{
+    font-family:var(--mono);font-size:13.5px;line-height:2;background:var(--paper-2);
+    border:1px solid var(--line);border-radius:10px;padding:22px 24px;overflow-x:auto;color:var(--ink-2);
+  }
+  .tree .main{color:var(--ink);font-weight:700}
+  .tree .dev{color:var(--signal-deep);font-weight:700}
+  .tree .feat{color:var(--muted)}
+  .tree .note{color:var(--faint)}
+
+  .rules{list-style:none;padding:0;margin:26px 0 0;max-width:76ch}
+  .rules li{position:relative;padding:11px 0 11px 30px;border-bottom:1px solid var(--line);font-size:14.5px;color:var(--ink-2)}
+  .rules li:last-child{border-bottom:none}
+  .rules li::before{content:"→";position:absolute;left:2px;top:11px;color:var(--signal);font-family:var(--mono);font-weight:700}
+  .rules li strong{color:var(--ink);font-weight:600}
+  .rules li code{font-family:var(--mono);font-size:12.5px;color:var(--signal-deep);background:var(--signal-wash);padding:1px 6px;border-radius:4px}
+
+  /* ---------- pipeline steps ---------- */
+  .flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:8px;counter-reset:step}
+  .flow .step{background:var(--paper-2);border:1px solid var(--line);border-radius:10px;padding:16px 16px 15px;position:relative}
+  .flow .step .tick{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--signal);font-weight:700;margin-bottom:8px}
+  .flow .step h4{font-size:14.5px;margin-bottom:6px}
+  .flow .step p{font-size:13px;color:var(--muted);margin:0}
+
+  /* ---------- phases timeline ---------- */
+  .phase{position:relative;padding-left:34px;margin-top:8px}
+  .phase::before{content:"";position:absolute;left:9px;top:6px;bottom:-8px;width:2px;background:var(--line-2)}
+  .phase:last-child::before{display:none}
+  .phase-dot{position:absolute;left:0;top:4px;width:20px;height:20px;border-radius:50%;background:var(--paper);border:2px solid var(--signal);display:grid;place-items:center}
+  .phase-dot i{width:7px;height:7px;border-radius:50%;background:var(--signal)}
+  .phase-block{padding-bottom:30px}
+  .phase-block .ph-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:12px;margin-bottom:4px}
+  .phase-block h3{font-size:19px}
+  .phase-block .when{font-family:var(--mono);font-size:12px;color:var(--muted)}
+  .phase-block .gate{font-family:var(--mono);font-size:11px;color:var(--amber);background:var(--amber-wash);border:1px solid var(--amber-line);border-radius:20px;padding:2px 9px}
+  .phase-block .ph-sub{color:var(--muted);font-size:14px;margin:2px 0 14px}
+
+  /* checklist */
+  .check{list-style:none;padding:0;margin:22px 0 0;max-width:74ch}
+  .check li{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);font-size:14.5px;color:var(--ink-2)}
+  .check li:last-child{border-bottom:none}
+  .box{flex:none;width:17px;height:17px;border:1.5px solid var(--line-2);border-radius:4px;margin-top:3px}
+
+  /* action list (final) */
+  .actions{counter-reset:a;list-style:none;padding:0;margin:26px 0 0;display:grid;gap:12px;max-width:78ch}
+  .actions li{counter-increment:a;position:relative;padding:18px 20px 18px 62px;background:var(--paper-2);border:1px solid var(--line);border-radius:10px;font-size:15px;color:var(--ink-2)}
+  .actions li::before{content:counter(a,decimal-leading-zero);position:absolute;left:18px;top:16px;font-family:var(--mono);font-weight:700;font-size:15px;color:var(--signal)}
+  .actions li strong{color:var(--ink);font-weight:600}
+  .actions li code{font-family:var(--mono);font-size:12.5px;color:var(--signal-deep)}
+
+  /* footer */
+  footer{padding:44px 0 60px}
+  .foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;align-items:center;font-family:var(--mono);font-size:12px;color:var(--muted)}
+  .foot .l b{color:var(--ink)}
+
+  /* reveal */
+  .reveal{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease}
+  .reveal.in{opacity:1;transform:none}
+
+  @media (max-width:560px){
+    .wrap{padding:0 18px}
+    .rail-in{padding:12px 18px}
+    section{padding:52px 0}
+    .sec-head{flex-direction:column;gap:12px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{scroll-behavior:auto!important}
+    .reveal{opacity:1;transform:none;transition:none}
+    .caret{animation:none}
+    .mod{transition:none}
+  }
+</style>
+</head>
+<body>
+
+<div class="rail">
+  <div class="rail-in">
+    <span class="dot"></span>
+    <span class="path">boilerplate<b>/</b>expo-rn<b> · </b>delivery&nbsp;plan</span>
+    <span class="spacer"></span>
+    <span class="tag">v1 · module-composition spec</span>
+  </div>
+</div>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">Expo · React Native · Boilerplate</div>
+    <h1>A boilerplate that assembles itself from the features you pick.</h1>
+    <p class="lede">Features are built in isolation on their own branches, tagged when stable, and <b>composed at generation time</b> from your internal portal. This is the spec for what gets built, how it stays consistent, and who builds what.</p>
+
+    <div class="manifest">
+      <div class="manifest-bar">
+        <span class="traffic"><i></i><i></i><i></i></span>
+        <span class="fname">boilerplate.manifest.ts</span>
+      </div>
+      <div class="manifest-body">
+<span class="c">// selected on the portal → wired by the generator</span><br>
+<span class="k">compose</span>(<span class="v">project</span>) {<br>
+&nbsp;&nbsp;<span class="k">strategy</span>: <span class="s">"config-driven registry"</span>,&nbsp;&nbsp;<span class="c">// not branch-merge</span><br>
+&nbsp;&nbsp;<span class="k">foundation</span>: [<span class="s">"scaffold"</span>, <span class="s">"tabbar-nav"</span>, <span class="s">"cicd-flavors"</span>, <span class="s">"ui-kit"</span>],<br>
+&nbsp;&nbsp;<span class="k">select</span>:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[<span class="s">"firebase"</span>, <span class="s">"auth"</span>, <span class="s">"payments"</span>, <span class="s">"chat"</span>, <span class="s">"charts"</span>, …],<br>
+&nbsp;&nbsp;<span class="k">flavors</span>:&nbsp;&nbsp;&nbsp;&nbsp;[<span class="s">"dev"</span>, <span class="s">"qa"</span>, <span class="s">"stage"</span>, <span class="s">"prod"</span>]<br>
+}<span class="caret"></span>
+      </div>
+    </div>
+
+    <div class="hero-meta">
+      <div class="stat"><div class="n">25</div><div class="l">Feature modules</div></div>
+      <div class="stat"><div class="n">4</div><div class="l">Build flavors</div></div>
+      <div class="stat"><div class="n">4</div><div class="l">Delivery phases</div></div>
+      <div class="stat"><div class="n">1</div><div class="l">Coding standard</div></div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<!-- 01 -->
+<section id="composition">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-num">01</span>
+      <div>
+        <h2>The one decision to make first</h2>
+        <p class="sub">How features get combined into a generated project. Everything else depends on this.</p>
+      </div>
+    </div>
+    <div class="prose reveal">
+      <p>The hard part isn't writing each feature — it's making features <strong>composable and removable</strong> without merge hell. Two ways to combine them:</p>
+      <p><strong>Recommended — feature modules + config-driven wiring.</strong> Each feature is a self-contained module under <code>src/features/&lt;name&gt;/</code> with a strict public API (<code>index.ts</code>). Features register themselves through a central registry — navigation, providers, env keys — instead of editing shared files. The portal picks modules; a codegen step wires only the chosen ones.</p>
+      <p>Branches are for <strong>building</strong> features in isolation. The <strong>generator</strong> composes from a tagged catalog, so you never do an N-way merge for every combination someone selects.</p>
+    </div>
+    <div class="call warn reveal">
+      <span class="lbl">⚠ Lock this before assigning work</span>
+      <p>If you literally merge feature branches at generation time, every shared file — <code>App.tsx</code>, navigation, <code>package.json</code>, env — becomes a conflict magnet on every combination. Config-driven registration is what makes "pick your features" actually scale.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 02 -->
+<section id="catalog">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-num">02</span>
+      <div>
+        <h2>Feature catalog</h2>
+        <p class="sub">Each module = one branch, one owner, one PR into <code>develop</code> behind a feature flag. Ordered by dependency — foundation first.</p>
+      </div>
+    </div>
+
+    <!-- foundation -->
+    <div class="reg-group reveal">
+      <h3><span class="badge">Foundation</span> ships first — everything plugs into these</h3>
+      <p class="gsub">Nobody starts a selectable module until these four land.</p>
+      <div class="reg">
+        <div class="mod found">
+          <div class="mod-top"><span class="id">F0</span><h4>Core scaffold</h4></div>
+          <span class="branch">main / develop</span>
+          <p>TypeScript, folder structure, module registry, theming, env + flavor config.</p>
+          <div class="deps"><span class="dep">root of everything</span></div>
+        </div>
+        <div class="mod found">
+          <div class="mod-top"><span class="id">F1</span><h4>Navigation + Tab-bar</h4></div>
+          <span class="branch">feature/navigation-tabbar</span>
+          <p>Tab-based app shell. Every feature mounts a screen or route here.</p>
+          <div class="deps"><span class="dep">needs F0</span></div>
+        </div>
+        <div class="mod found">
+          <div class="mod-top"><span class="id">F2</span><h4>CI/CD + flavors</h4></div>
+          <span class="branch">feature/cicd-flavors</span>
+          <p>dev / qa / stage / prod via EAS. Blocks releasable builds.</p>
+          <div class="deps"><span class="dep">needs F0</span></div>
+        </div>
+        <div class="mod found">
+          <div class="mod-top"><span class="id">F3</span><h4>Design system / UI kit</h4></div>
+          <span class="branch">feature/ui-kit</span>
+          <p>Tokens, base components, dark mode. Shared by all features.</p>
+          <div class="deps"><span class="dep">needs F0</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- selectable -->
+    <div class="reg-group reveal">
+      <h3><span class="badge">Selectable</span> pick these on the portal</h3>
+      <p class="gsub">Your original list is here (Firebase, social login, payments, chat, charts, tab-bar) plus the modules most apps end up needing anyway.</p>
+      <div class="reg">
+        <div class="mod">
+          <div class="mod-top"><span class="id">F4</span><h4>Firebase</h4></div>
+          <span class="branch">feature/firebase</span>
+          <p>Analytics, Crashlytics, Remote Config, optional Firestore. Often a dependency of others.</p>
+          <div class="deps"><span class="dep">needs F0</span></div>
+        </div>
+        <div class="mod">
+          <div class="mod-top"><span class="id">F5</span><h4>Auth — Google / Apple / email</h4></div>
+          <span class="branch">feature/auth-social</span>
+          <p>Social + email sign-in.</p>
+          <div class="deps"><span class="dep">needs F0</span><span class="dep req">Apple login required if social present</span></div>
+        </div>
+        <div class="mod">
+          <div class="mod-top"><span class="id">F6</span><h4>Payments</h4></div>
+          <span class="branch">feature/payments</span>
+          <p>Stripe / RevenueCat / IAP. Pick the lane early — subscriptions vs one-off differ a lot.</p>
+          <div class="deps"><span class="dep">needs F0</span><span class="dep">high-risk</span></div>
+        </div>
+        <div class="mod">
+          <div class="mod-top"><span class="id">F7</span><h4>Messaging / chat</h4></div>
+          <span class="branch">feature/chat</span>
+          <p>Decide build-vs-buy — Stream / Sendbird vs custom.</p>
+          <div class="deps"><span class="dep">needs F4, F9</span><span class="dep">high-risk</span></div>
+        </div>
+        <div class="mod">
+          <div class="mod-top"><span class="id">F8</span><h4>Charts</h4></div>
+          <span class="branch">feature/charts</span>
+          <p>Reusable chart wrappers — vitals, trends, time-series.</p>
+          <div class="deps"><span class="dep">needs F0</span></div>
+        </div>
+        <div class="mod">
+          <div class="mod-top"><span class="id">F9</span><h4>Push notifications</h4></div>
+          <span class="branch">feature/push-notifications</span>
+          <p>Pairs with Firebase. Required by chat.</p>
+          <div class="deps"><span class="dep">needs F4</span></div>
+        </div>
+        <div class="mod">
+          <div class="mod-top"><span class="id">F10</span><h4>Offline-first + sync</h4></div>
+          <span class="branch">feature/offline-sync</span>
+          <p>MMKV / WatermelonDB. High value for health apps on poor connectivity.</p>
+          <div class="deps"><span class="dep">needs F0</span></div>
+        </div>
+        <div class="mod">
+          <div class="mod-top"><span class="id">F11</span><h4>Forms + validation</h4></div>
+          <span class="branch">feature/forms</span>
+          <p>react-hook-form + zod. Consumed by auth, profile, intake.</p>
+          <div class="deps"><span class="dep">needs F0</span></div>
+        </div>
+        <div class="mod">
+          <div class="mod-top"><span class="id">F12</span><h4>Localization / i18n</h4></div>
+          <span class="branch">feature/i18n</span>
+          <p>Cheap to add early, painful to retrofit.</p>
+          <div class="deps"><span class="dep">needs F0</span></div>
+        </div>
+        <div class="mod">
+          <div class="mod-top"><span class="id">F13</span><h4>Deep linking</h4></div>
+          <span class="branch">feature/deep-linking</span>
+          <p>Universal links. Needed by auth callbacks + notifications.</p>
+          <div class="deps"><span class="dep">needs F0</span></div>
+        </div>
+        <div class="mod">
+          <div class="mod-top"><span class="id">F14</span><h4>Media — camera / picker / upload</h4></div>
+          <span class="branch">feature/media</span>
+          <p>Documents, profile photos, wound photos, etc.</p>
+          <div class="deps"><span class="dep">needs F0</span></div>
+        </div>
+        <div class="mod">
+          <div class="mod-top"><span class="id">F15</span><h4>Maps / location</h4></div>
+          <span class="branch">feature/maps</span>
+          <p>If any location features are on the roadmap.</p>
+          <div class="deps"><span class="dep">needs F0</span></div>
+        </div>
+        <div class="mod">
+          <div class="mod-top"><span class="id">F16</span><h4>Biometrics + secure storage</h4></div>
+          <span class="branch">feature/biometrics</span>
+          <p>Face ID, Keychain. Strongly recommended given the EHR context.</p>
+          <div class="deps"><span class="dep">needs F0</span></div>
+        </div>
+        <div class="mod">
+          <div class="mod-top"><span class="id">F17</span><h4>Observability</h4></div>
+          <span class="branch">feature/observability</span>
+          <p>Sentry. Distinct from Crashlytics — better for JS errors.</p>
+          <div class="deps"><span class="dep">needs F0</span></div>
+        </div>
+        <div class="mod">
+          <div class="mod-top"><span class="id">F18</span><h4>Onboarding flow</h4></div>
+          <span class="branch">feature/onboarding</span>
+          <p>Reusable intro + permission screens.</p>
+          <div class="deps"><span class="dep">needs F1, F3</span></div>
+        </div>
+        <div class="mod">
+          <div class="mod-top"><span class="id">F19</span><h4>Settings + profile</h4></div>
+          <span class="branch">feature/settings-profile</span>
+          <p>Common shell most apps want.</p>
+          <div class="deps"><span class="dep">needs F1, F3</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- health -->
+    <div class="reg-group reveal">
+      <h3><span class="badge" style="background:var(--ok-wash);color:var(--ok)">Health</span> optional, but likely relevant to your EHR platform</h3>
+      <p class="gsub">You already have the wearables stream in flight — these extend it.</p>
+      <div class="reg">
+        <div class="mod health">
+          <div class="mod-top"><span class="id">H1</span><h4>Wearables sync</h4></div>
+          <span class="branch">feature/wearables</span>
+          <p>HealthKit + Health Connect → FHIR sync pipeline.</p>
+          <div class="deps"><span class="dep">in progress</span></div>
+        </div>
+        <div class="mod health">
+          <div class="mod-top"><span class="id">H2</span><h4>FHIR client</h4></div>
+          <span class="branch">feature/fhir-client</span>
+          <p>Medplum or generic. Standardized data layer for health data.</p>
+          <div class="deps"><span class="dep">needs F0</span></div>
+        </div>
+        <div class="mod health">
+          <div class="mod-top"><span class="id">H3</span><h4>Consent + audit log</h4></div>
+          <span class="branch">feature/consent-audit</span>
+          <p>Compliance groundwork — scaffolding, not the full stack.</p>
+          <div class="deps"><span class="dep">needs F0</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="call warn reveal">
+      <span class="lbl">⚠ Compliance runs across features, not inside one</span>
+      <p>Auth, payments, chat, media, and every health module touch patient data. Bake secure storage, TLS pinning, no-PII-in-logs, and encryption-at-rest into the <strong>standards</strong> (§05) — not as per-feature afterthoughts.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 03 -->
+<section id="branching">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-num">03</span>
+      <div>
+        <h2>Branching &amp; tagging</h2>
+        <p class="sub">Trunk-ish: a long-lived <code>develop</code>, feature branches for isolation, semver tags per module for reproducible generation.</p>
+      </div>
+    </div>
+    <div class="tree reveal">
+<span class="main">main</span>            <span class="note">← always releasable · protected</span><br>
+&nbsp;└─ <span class="dev">develop</span>     <span class="note">← integration · features merge here behind flags</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;├─ <span class="feat">feature/navigation-tabbar</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;├─ <span class="feat">feature/firebase</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;├─ <span class="feat">feature/auth-social</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└─ <span class="feat">…one branch per feature</span>
+    </div>
+    <ul class="rules reveal">
+      <li><strong>Naming:</strong> <code>feature/&lt;name&gt;</code>, <code>fix/&lt;name&gt;</code>, <code>chore/&lt;name&gt;</code> — enforced by a commit hook.</li>
+      <li><strong>One feature = one branch = one owner.</strong> No shared feature branches.</li>
+      <li><strong>Merge target:</strong> features PR into <code>develop</code>, never directly into <code>main</code>.</li>
+      <li><strong>Flags default off:</strong> every feature merges disabled, so <code>develop</code> stays green even when a module is half-built.</li>
+      <li><strong>Tags drive the generator:</strong> stable modules get semver tags — <code>firebase-v1.0.0</code>, <code>auth-social-v1.2.0</code>. The portal pins a known-good tag, not a moving branch head → reproducible output.</li>
+      <li><strong>Protected:</strong> <code>main</code> and <code>develop</code> require PR + green CI + one review.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 04 -->
+<section id="cicd">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-num">04</span>
+      <div>
+        <h2>CI/CD &amp; four flavors</h2>
+        <p class="sub">EAS Build + EAS Submit + GitHub Actions. Four flavors, all installable side-by-side on one device.</p>
+      </div>
+    </div>
+    <div class="tbl-wrap reveal">
+      <table>
+        <thead><tr><th>Flavor</th><th>App ID</th><th>Purpose</th><th>Distribution</th></tr></thead>
+        <tbody>
+          <tr><td><span class="pill dev">dev</span></td><td><code>.dev</code></td><td>Local / debug, dev API</td><td>Simulator · internal</td></tr>
+          <tr><td><span class="pill qa">qa</span></td><td><code>.qa</code></td><td>QA testing</td><td>TestFlight / Firebase App Distribution</td></tr>
+          <tr><td><span class="pill stage">stage</span></td><td><code>.stage</code></td><td>Pre-prod, prod-like</td><td>Internal</td></tr>
+          <tr><td><span class="pill prod">prod</span></td><td><code>—</code></td><td>Release</td><td>App Store / Play Store</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="prose reveal" style="margin-top:28px">
+      <p><strong>Implementing flavors in Expo:</strong> a dynamic <code>app.config.ts</code> reads <code>APP_ENV</code> to switch bundle ID, app name, icon, API base URL, and Firebase config per flavor. Keep <code>.env.dev / .qa / .stage / .prod</code> separate (real secrets live in EAS secrets / CI secrets, never committed). Mirror them with EAS build profiles in <code>eas.json</code>. Distinct bundle IDs mean all four coexist on one device.</p>
+    </div>
+
+    <div class="flow reveal" style="margin-top:22px">
+      <div class="step"><div class="tick">On PR</div><h4>Verify</h4><p>Lint → typecheck → unit tests → optional EAS preview build.</p></div>
+      <div class="step"><div class="tick">Merge → develop</div><h4>Distribute</h4><p>Build dev + qa, auto-ship to internal testers.</p></div>
+      <div class="step"><div class="tick">Tag → main</div><h4>Release</h4><p>Build stage then prod, submit to stores behind manual approval.</p></div>
+      <div class="step"><div class="tick">JS-only</div><h4>OTA</h4><p>EAS Update per channel for JavaScript changes.</p></div>
+    </div>
+
+    <div class="call reveal">
+      <span class="lbl">CI/CD owner deliverables</span>
+      <p><code>eas.json</code> (4 profiles) · <code>app.config.ts</code> flavor switching · workflows <code>pr-checks.yml</code>, <code>build-develop.yml</code>, <code>release.yml</code> · documented secret management · Fastlane only if you need finer store control.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 05 -->
+<section id="standards">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-num">05</span>
+      <div>
+        <h2>Coding standards</h2>
+        <p class="sub">Everyone builds in isolation, so consistency is <em>mechanically enforced</em> — not left to reviewers to remember.</p>
+      </div>
+    </div>
+
+    <div class="prose reveal">
+      <p><strong>Tooling — part of the F0 scaffold, set up before anyone starts:</strong></p>
+    </div>
+    <ul class="rules reveal">
+      <li><strong>TypeScript strict</strong> on, no implicit <code>any</code>.</li>
+      <li><strong>ESLint + Prettier</strong> — one shared config in the scaffold (typescript-eslint, react, react-native, import-order).</li>
+      <li><strong>Husky + lint-staged</strong> — pre-commit runs lint, format, and typecheck on staged files.</li>
+      <li><strong>commitlint</strong> with Conventional Commits (<code>feat:</code>, <code>fix:</code>, <code>chore:</code>) → auto-changelog + semver tagging.</li>
+      <li><strong>Absolute imports</strong> via <code>@/</code> alias — no <code>../../../</code>.</li>
+      <li><strong>Tests</strong> (Jest + RN Testing Library) required for logic-heavy modules; CI enforces on PR.</li>
+    </ul>
+
+    <div class="prose reveal" style="margin-top:26px">
+      <p><strong>Conventions (ship as <code>CONTRIBUTING.md</code>):</strong> fixed per-feature folder shape (<code>components / screens / hooks / services / store / types / index.ts</code>); other features import only from a module's <code>index.ts</code>, never deep paths, which keeps modules swappable; one state library (Zustand or Redux Toolkit); TanStack Query for data fetching; no secrets or PII in logs; every feature registers via the registry — no direct edits to <code>App.tsx</code> or the root navigator.</p>
+    </div>
+
+    <div class="call reveal">
+      <span class="lbl">PR checklist template</span>
+      <ul class="check" style="margin-top:10px">
+        <li><span class="box"></span> Feature flag added, defaults off</li>
+        <li><span class="box"></span> Registers via module registry — no shared-file edits</li>
+        <li><span class="box"></span> Exports only through <code>index.ts</code></li>
+        <li><span class="box"></span> Tests added, CI green</li>
+        <li><span class="box"></span> No secrets / PII committed or logged</li>
+        <li><span class="box"></span> Degrades gracefully when a dependent module is excluded at generation</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 06 -->
+<section id="team">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-num">06</span>
+      <div>
+        <h2>Team assignment</h2>
+        <p class="sub">Assign by dependency order, not by who's free — a blocked feature stalls its dependents.</p>
+      </div>
+    </div>
+
+    <div class="reveal">
+      <div class="phase">
+        <div class="phase-dot"><i></i></div>
+        <div class="phase-block">
+          <div class="ph-head"><h3>Phase 0 — Foundation</h3><span class="when">~1 sprint</span><span class="gate">blocking · nothing else starts</span></div>
+          <p class="ph-sub">Build the ground everyone stands on.</p>
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>Owner</th><th>Work</th></tr></thead>
+              <tbody>
+                <tr><td>Lead / Architect</td><td>F0 scaffold, module registry, path aliases, theming</td></tr>
+                <tr><td>DevOps-leaning dev</td><td>F2 CI/CD + flavors, <code>eas.json</code>, secrets</td></tr>
+                <tr><td>UI-leaning dev</td><td>F3 UI kit + F1 navigation / tab-bar</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="phase">
+        <div class="phase-dot"><i></i></div>
+        <div class="phase-block">
+          <div class="ph-head"><h3>Phase 1 — High-dependency modules</h3><span class="when">~1–2 sprints</span></div>
+          <p class="ph-sub">The things other features import.</p>
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>Owner</th><th>Feature</th><th>Depends on</th></tr></thead>
+              <tbody>
+                <tr><td>Dev A</td><td>F4 Firebase</td><td><code>F0</code></td></tr>
+                <tr><td>Dev B</td><td>F5 Auth (Google / Apple)</td><td><code>F0, F11</code></td></tr>
+                <tr><td>Dev C</td><td>F11 Forms + F12 i18n</td><td><code>F0</code></td></tr>
+                <tr><td>Dev D</td><td>F17 Observability + F16 Biometrics</td><td><code>F0</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="phase">
+        <div class="phase-dot"><i></i></div>
+        <div class="phase-block">
+          <div class="ph-head"><h3>Phase 2 — Feature-rich modules</h3><span class="when">~2 sprints</span></div>
+          <p class="ph-sub">Pair the payments and chat owners with a reviewer — highest risk.</p>
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>Owner</th><th>Feature</th><th>Depends on</th></tr></thead>
+              <tbody>
+                <tr><td>Dev A</td><td>F9 Push notifications</td><td><code>F4</code></td></tr>
+                <tr><td>Dev B</td><td>F6 Payments</td><td><code>F0</code></td></tr>
+                <tr><td>Dev C</td><td>F7 Chat</td><td><code>F4, F9</code></td></tr>
+                <tr><td>Dev D</td><td>F8 Charts + F10 Offline sync</td><td><code>F0</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="phase">
+        <div class="phase-dot"><i></i></div>
+        <div class="phase-block">
+          <div class="ph-head"><h3>Phase 3 — As needed</h3><span class="when">rolling</span></div>
+          <p class="ph-sub">Deep linking (F13), media (F14), maps (F15), onboarding (F18), settings/profile (F19), and health modules (H1–H3) leveraging your existing wearables work.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 07 -->
+<section id="generator">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-num">07</span>
+      <div>
+        <h2>The generator layer</h2>
+        <p class="sub">The piece that makes the whole thing pay off — and the easiest to under-plan. Give it an owner from Phase 1.</p>
+      </div>
+    </div>
+    <ul class="rules reveal">
+      <li><strong><code>modules.json</code> manifest:</strong> each feature → tag, files, npm deps, registry entries, env keys, native config (Expo plugins).</li>
+      <li><strong>Codegen step:</strong> merges selected deps into <code>package.json</code>, writes a registry file with only the chosen features, injects env keys, adds config plugins.</li>
+      <li><strong>Validation:</strong> checks the dependency graph — e.g. can't pick Chat without Firebase + Push — and errors clearly.</li>
+      <li><strong>Golden tests:</strong> generate a few common combos in CI and confirm they build, so the generator doesn't silently rot as modules change.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 08 -->
+<section id="actions">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-num">08</span>
+      <div>
+        <h2>First actions</h2>
+        <p class="sub">Where to start Monday.</p>
+      </div>
+    </div>
+    <ol class="actions reveal">
+      <li>Lock the <strong>composition model</strong> — config-driven registry, not branch-merge (§01).</li>
+      <li>Stand up <strong>F0 + F1 + F2 + F3</strong> before assigning anything else.</li>
+      <li>Write <code>CONTRIBUTING.md</code> + ESLint / Prettier / Husky into the scaffold on <strong>day one</strong>.</li>
+      <li>Decide the two highest-risk lanes now: <strong>payments provider</strong> and <strong>chat build-vs-buy</strong>.</li>
+      <li>Assign a <strong>generator / manifest owner</strong>.</li>
+    </ol>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div class="l"><b>boilerplate.expo-rn</b> · feature-module delivery plan</div>
+      <div class="r">config-driven composition · 4 flavors · one standard</div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  (function(){
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var els = document.querySelectorAll('.reveal');
+    if(reduce || !('IntersectionObserver' in window)){
+      els.forEach(function(e){e.classList.add('in')});
+      return;
+    }
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target);}
+      });
+    },{rootMargin:'0px 0px -8% 0px',threshold:0.08});
+    els.forEach(function(e){io.observe(e)});
+  })();
+</script>
+</body>
+</html>
