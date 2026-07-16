@@ -23,6 +23,7 @@ This boilerplate uses a hybrid MVVM (Model-View-ViewModel) pattern adapted speci
 - **Styles (`*.styles.ts`)**: Separated `StyleSheet` objects to keep View files lean.
 
 ## 📂 Folder Structure
+
 The boilerplate strictly adheres to an organized SDK 55 `src/` directory convention:
 
 ```text
@@ -60,6 +61,7 @@ Follow these steps to generate and run this project locally.
 ### Installation
 
 1. **Clone the repository** (if you haven't already):
+
    ```bash
    git clone <repository-url>
    cd reactnative-expo-boilerplate-ts
@@ -67,6 +69,7 @@ Follow these steps to generate and run this project locally.
 
 2. **Install dependencies**:
    Run the following command at the root of the project to install all required libraries.
+
    ```bash
    npm install
    # or with bun:
@@ -75,6 +78,7 @@ Follow these steps to generate and run this project locally.
 
 3. **Generate Native Directories (Prebuild)**:
    Since this boilerplate uses custom native configurations (e.g., `react-native-mmkv`, `expo-router`), you need to generate the `ios` and `android` directories if you plan to build the app locally or run it on a simulator/device without Expo Go.
+
    ```bash
    npx expo prebuild --clean
    # or with bun:
@@ -83,6 +87,7 @@ Follow these steps to generate and run this project locally.
 
 4. **Install iOS Pods (macOS only)**:
    If you are developing for iOS, you must install the CocoaPods dependencies after prebuilding.
+
    ```bash
    npx pod-install
    # or manually:
@@ -120,6 +125,15 @@ In your project directory, you can run:
 
 ---
 
+## 📘 Project Planning Docs
+
+For future project work and AI-assisted development, use these repo docs:
+
+- `docs/PROJECT_ROADMAP.md` → phased roadmap for productizing and scaling this boilerplate
+- `docs/PROJECT_WORK_PROMPT.md` → reusable prompt template for future implementation tasks
+
+---
+
 ## 🎨 Theming
 
 All theme colors are consolidated in `src/constants/Colors.ts`.
@@ -128,6 +142,7 @@ The centralized `useThemeColors` hook applies the correct palette dynamically ba
 ## 🌍 Adding Languages (i18n)
 
 The app is pre-configured with English (`en`) and German (`de`). Adding another language is straightforward:
+
 1. Create a new dictionary JSON file in `src/i18n/` (e.g., `fr.json`).
 2. Add the translation to the `resources` object inside `src/i18n/index.ts`.
 3. Update the `SupportedLanguage` TypeScript union type in `src/models/index.ts`.
@@ -137,4 +152,3 @@ The app is pre-configured with English (`en`) and German (`de`). Adding another 
 ## 📜 License
 
 This project is licensed under the MIT License.
-# reactnative-expo-boilerplate-ts
