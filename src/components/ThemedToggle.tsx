@@ -23,12 +23,11 @@
  *   />
  */
 import React from 'react';
-import { View, Switch, StyleSheet, ViewStyle } from 'react-native';
-
-import { useThemeColors } from '@/hooks/useThemeColors';
+import { StyleSheet, Switch, View, ViewStyle } from 'react-native';
 import { Spacing } from '@/constants/Spacing';
-import { ThemedText } from './ThemedText';
+import { useThemeColors } from '@/hooks/useThemeColors';
 import { AppIcon, type AppIconName } from './AppIcon';
+import { ThemedText } from './ThemedText';
 
 interface ThemedToggleProps {
   /** Row label. */
@@ -61,12 +60,21 @@ export function ThemedToggle({
       {/* Left side: icon + labels */}
       <View style={styles.left}>
         {icon ? (
-          <AppIcon name={icon} size={24} color={colors.text} style={styles.icon} />
+          <AppIcon
+            name={icon}
+            size={24}
+            color={colors.text}
+            style={styles.icon}
+          />
         ) : null}
         <View style={styles.labelBlock}>
           <ThemedText variant="body">{label}</ThemedText>
           {description ? (
-            <ThemedText variant="caption" muted style={styles.description}>
+            <ThemedText
+              variant="caption"
+              muted
+              style={styles.description}
+            >
               {description}
             </ThemedText>
           ) : null}

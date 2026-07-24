@@ -5,10 +5,9 @@
  * active theme. Accepts a `variant` prop for typography hierarchy.
  */
 import React, { useMemo } from 'react';
-import { Text, TextStyle, StyleSheet, StyleProp } from 'react-native';
-
-import { useThemeColors } from '@/hooks/useThemeColors';
+import { StyleProp, StyleSheet, Text, TextStyle } from 'react-native';
 import { Typography } from '@/constants/Typography';
+import { useThemeColors } from '@/hooks/useThemeColors';
 
 type TextVariant = 'title' | 'subtitle' | 'body' | 'caption' | 'label';
 
@@ -36,18 +35,13 @@ export function ThemedText({
           color: muted ? colors.textMuted : colors.text,
         },
       }),
-    [colors, muted]
+    [colors, muted],
   );
 
   return (
     <Text
       numberOfLines={numberOfLines}
-      style={[
-        styles.base,
-        variantStyles[variant],
-        dynamicStyles.text,
-        style,
-      ]}
+      style={[styles.base, variantStyles[variant], dynamicStyles.text, style]}
     >
       {children}
     </Text>
@@ -56,32 +50,32 @@ export function ThemedText({
 
 const styles = StyleSheet.create({
   base: {
-    fontFamily: 'System',
+    fontFamily: Typography.fontFamily.regular,
   },
 });
 
 const variantStyles: Record<TextVariant, TextStyle> = {
   title: {
     fontSize: Typography.fontSize.xxl,
-    fontWeight: Typography.fontWeight.bold,
+    fontFamily: Typography.fontFamily.bold,
     lineHeight: Typography.fontSize.xxl * Typography.lineHeight.tight,
   },
   subtitle: {
     fontSize: Typography.fontSize.xl,
-    fontWeight: Typography.fontWeight.semiBold,
+    fontFamily: Typography.fontFamily.semiBold,
     lineHeight: Typography.fontSize.xl * Typography.lineHeight.normal,
   },
   body: {
     fontSize: Typography.fontSize.md,
-    fontWeight: Typography.fontWeight.regular,
+    fontFamily: Typography.fontFamily.regular,
     lineHeight: Typography.fontSize.md * Typography.lineHeight.normal,
   },
   label: {
     fontSize: Typography.fontSize.sm,
-    fontWeight: Typography.fontWeight.medium,
+    fontFamily: Typography.fontFamily.medium,
   },
   caption: {
     fontSize: Typography.fontSize.xs,
-    fontWeight: Typography.fontWeight.regular,
+    fontFamily: Typography.fontFamily.regular,
   },
 };

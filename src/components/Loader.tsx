@@ -12,15 +12,9 @@
  *   <Loader fullScreen message="Loading your data…" />
  */
 import React from 'react';
-import {
-  ActivityIndicator,
-  StyleSheet,
-  View,
-  ViewStyle,
-} from 'react-native';
-
-import { useThemeColors } from '@/hooks/useThemeColors';
+import { ActivityIndicator, StyleSheet, View, ViewStyle } from 'react-native';
 import { Spacing } from '@/constants/Spacing';
+import { useThemeColors } from '@/hooks/useThemeColors';
 import { ThemedText } from './ThemedText';
 
 interface LoaderProps {
@@ -38,21 +32,22 @@ interface LoaderProps {
   style?: ViewStyle;
 }
 
-export function Loader({
-  fullScreen = false,
-  size = 'large',
-  color,
-  message,
-  style,
-}: LoaderProps): React.ReactElement {
+export function Loader({ fullScreen = false, size = 'large', color, message, style }: LoaderProps): React.ReactElement {
   const { colors } = useThemeColors();
   const spinnerColor = color ?? colors.primary;
 
   const content = (
     <View style={styles.inner}>
-      <ActivityIndicator size={size} color={spinnerColor} />
+      <ActivityIndicator
+        size={size}
+        color={spinnerColor}
+      />
       {message ? (
-        <ThemedText variant="caption" muted style={styles.message}>
+        <ThemedText
+          variant="caption"
+          muted
+          style={styles.message}
+        >
           {message}
         </ThemedText>
       ) : null}
@@ -61,7 +56,10 @@ export function Loader({
 
   if (fullScreen) {
     return (
-      <View style={[styles.overlay, style]} pointerEvents="box-none">
+      <View
+        style={[styles.overlay, style]}
+        pointerEvents="box-none"
+      >
         <View style={styles.overlayCard}>{content}</View>
       </View>
     );

@@ -14,16 +14,15 @@
  *   before the first render.
  */
 import { useTranslation } from 'react-i18next';
-
-import { storage } from '@/utils/storage';
 import { LANGUAGE_STORAGE_KEY } from '@/i18n';
 import type { SupportedLanguage } from '@/i18n/config';
+import { storage } from '@/utils/storage';
 
 export function useAppTranslation() {
   const { t, i18n } = useTranslation();
 
   const changeLanguage = (lang: SupportedLanguage): void => {
-    i18n.changeLanguage(lang);          // immediate UI update
+    i18n.changeLanguage(lang); // immediate UI update
     storage.set(LANGUAGE_STORAGE_KEY, lang); // persist across restarts
   };
 

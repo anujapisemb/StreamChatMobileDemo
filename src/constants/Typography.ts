@@ -21,4 +21,17 @@ export const Typography = {
     normal: 1.5,
     relaxed: 1.75,
   },
+  /**
+   * Poppins static font families loaded via useFonts() in src/app/_layout.tsx.
+   * Use these instead of fontWeight when setting fontFamily — static TTFs are
+   * separate font files per weight, not a variable font, so fontFamily alone
+   * determines the rendered weight. ThemedText applies these automatically
+   * per variant; components rendering raw <Text> must set them explicitly.
+   */
+  fontFamily: {
+    regular: 'Poppins-Regular',
+    medium: 'Poppins-Medium',
+    semiBold: 'Poppins-SemiBold',
+    bold: 'Poppins-Bold',
+  },
 } as const;

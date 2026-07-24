@@ -8,8 +8,11 @@ A production-ready React Native boilerplate built using **Expo SDK 55**, **TypeS
 - **TypeScript First**: Strictly typed codebase for a better developer experience and fewer runtime errors.
 - **Clean MVVM Architecture**: Clear separation of concerns between Views (UI components), ViewModels (custom hooks for business logic), and Models (data definitions).
 - **File-based Navigation (expo-router)**: Intuitive and scalable routing using the built-in `src/app/` directory.
-- **Built-in Theming**: Leverages `useColorScheme` from React Native with an abstraction layer that persists manual user overrides in `AsyncStorage`. No heavy custom `ThemeProvider` overhead!
+- **Built-in Theming**: Leverages `useColorScheme` from React Native with an abstraction layer that persists manual user overrides in `MMKV`. No heavy custom `ThemeProvider` overhead!
 - **Internationalization (i18n)**: Out-of-the-box support for multiple languages (English and German configured by default) using `i18next` and `expo-localization`.
+- **Redux Toolkit**: `src/redux/` for feature/domain data fetched via the API — kept separate from the MMKV-backed stores used for cross-cutting UI state (auth/theme/language).
+- **Axios API Client**: `src/services/ApiClient.ts` with request/response interceptors — Bearer token attach, 401 refresh-and-retry queue, 403 session clear.
+- **Poppins Typography & Tablet Support**: 4-weight Poppins font family via `expo-font`, applied automatically through `ThemedText`, plus opt-in responsive scaling and a `useIsTablet()` hook for tablet/iPad layout branching.
 - **Absolute Imports**: Fully configured with `@/*` aliases mapping to the `src/` directory for cleaner paths.
 - **Tested Defaults**: All the tedious configurations out of the way so you can focus on building features.
 
@@ -35,13 +38,14 @@ src/
 │   ├── home/          # Home feature domain
 │   └── settings/      # Settings feature domain
 ├── components/        # Reusable global UI components (ThemedText, Button)
-├── constants/         # Cross-app values (Colors, Spacing, Typography)
-├── hooks/             # Shared custom React hooks (i18n, Theme)
+├── constants/         # Cross-app values (Colors, Spacing, Typography, Radius)
+├── hooks/             # Shared custom React hooks (i18n, Theme, useIsTablet)
 ├── i18n/              # Translation files (en.json, de.json) and config
 ├── models/            # Shared TypeScript types and interfaces
-├── services/          # API services layer and external integrations
-├── store/             # Global app state management config
-└── utils/             # Helper / utility functions
+├── redux/             # Redux Toolkit: store, typed hooks, feature slices
+├── services/          # ApiClient (axios) + Endpoints — see CLAUDE.md
+├── store/             # MMKV-backed cross-cutting state (auth, theme)
+└── utils/             # Helper / utility functions (incl. opt-in scaling.ts)
 ```
 
 ---
@@ -137,7 +141,7 @@ For future project work and AI-assisted development, use these repo docs:
 ## 🎨 Theming
 
 All theme colors are consolidated in `src/constants/Colors.ts`.
-The centralized `useThemeColors` hook applies the correct palette dynamically based on the system's preferences or a manually overrode state persisted via `AsyncStorage`. No extra React Context required!
+The centralized `useThemeColors` hook applies the correct palette dynamically based on the system's preferences or a manually overrode state persisted via `MMKV`. No extra React Context required!
 
 ## 🌍 Adding Languages (i18n)
 

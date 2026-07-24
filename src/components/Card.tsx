@@ -20,10 +20,9 @@
  *   </Card>
  */
 import React, { useMemo } from 'react';
-import { Pressable, StyleSheet, View, ViewStyle, Platform } from 'react-native';
-
-import { useThemeColors } from '@/hooks/useThemeColors';
+import { Platform, Pressable, StyleSheet, View, ViewStyle } from 'react-native';
 import { Spacing, type SpacingKey } from '@/constants/Spacing';
+import { useThemeColors } from '@/hooks/useThemeColors';
 
 type CardVariant = 'default' | 'outlined' | 'elevated';
 
@@ -41,13 +40,7 @@ interface CardProps {
   style?: ViewStyle;
 }
 
-export function Card({
-  children,
-  variant = 'default',
-  padding = 'lg',
-  onPress,
-  style,
-}: CardProps): React.ReactElement {
+export function Card({ children, variant = 'default', padding = 'lg', onPress, style }: CardProps): React.ReactElement {
   const { colors } = useThemeColors();
 
   const variantStyle = useMemo<ViewStyle>(() => {
@@ -84,21 +77,13 @@ export function Card({
 
   const resolvedPadding = padding === false ? 0 : Spacing[padding];
 
-  const containerStyle: ViewStyle[] = [
-    styles.base,
-    variantStyle,
-    { padding: resolvedPadding },
-    style ?? {},
-  ];
+  const containerStyle: ViewStyle[] = [styles.base, variantStyle, { padding: resolvedPadding }, style ?? {}];
 
   if (onPress) {
     return (
       <Pressable
         onPress={onPress}
-        style={({ pressed }) => [
-          ...containerStyle,
-          pressed && styles.pressed,
-        ]}
+        style={({ pressed }) => [...containerStyle, pressed && styles.pressed]}
         accessibilityRole="button"
       >
         {children}

@@ -17,7 +17,7 @@
       },
       "theme": {
         "title": "Theme System",
-        "body": "useColorScheme + AsyncStorage persistence — no custom ThemeProvider needed."
+        "body": "useColorScheme + MMKV persistence — no custom ThemeProvider needed."
       },
       "i18n": {
         "title": "i18n Enabled",
@@ -89,5 +89,19 @@
     "save": "Save",
     "cancel": "Cancel",
     "loading": "Loading..."
+  },
+  "network": {
+    "server": {
+      "error": "Something went wrong on our end. Please try again later."
+    },
+    "generic": {
+      "error": "Something went wrong. Please try again."
+    },
+    "timeout": {
+      "error": "The request timed out. Check your connection and try again."
+    },
+    "unauthorized": {
+      "error": "Your session has expired. Please sign in again."
+    }
   }
 }

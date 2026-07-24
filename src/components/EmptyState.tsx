@@ -14,12 +14,11 @@
  *   />
  */
 import React from 'react';
-import { View, StyleSheet, ViewStyle } from 'react-native';
-
+import { StyleSheet, View, ViewStyle } from 'react-native';
 import { Spacing } from '@/constants/Spacing';
-import { ThemedText } from './ThemedText';
 import { AppIcon, type AppIconName } from './AppIcon';
 import { Button } from './Button';
+import { ThemedText } from './ThemedText';
 
 export interface EmptyStateProps {
   /** Icon to display. @default 'file-tray-outline' */
@@ -44,12 +43,23 @@ export function EmptyState({
 }: EmptyStateProps): React.ReactElement {
   return (
     <View style={[styles.container, style]}>
-      <AppIcon name={icon} size={56} style={styles.icon} />
-      <ThemedText variant="subtitle" style={styles.title}>
+      <AppIcon
+        name={icon}
+        size={56}
+        style={styles.icon}
+      />
+      <ThemedText
+        variant="subtitle"
+        style={styles.title}
+      >
         {title}
       </ThemedText>
       {message ? (
-        <ThemedText variant="body" muted style={styles.message}>
+        <ThemedText
+          variant="body"
+          muted
+          style={styles.message}
+        >
           {message}
         </ThemedText>
       ) : null}

@@ -7,8 +7,7 @@
  * Usage:
  *   const { isAuthenticated, login, logout } = useAuthStore();
  */
-import { useState, useEffect } from 'react';
-
+import { useEffect, useState } from 'react';
 import { authStore } from '@/store/authStore';
 
 interface UseAuthStoreReturn {
@@ -18,9 +17,7 @@ interface UseAuthStoreReturn {
 }
 
 export function useAuthStore(): UseAuthStoreReturn {
-  const [isAuthenticated, setIsAuthenticated] = useState(() =>
-    authStore.isAuthenticated()
-  );
+  const [isAuthenticated, setIsAuthenticated] = useState(() => authStore.isAuthenticated());
 
   useEffect(() => {
     return authStore.subscribe(setIsAuthenticated);

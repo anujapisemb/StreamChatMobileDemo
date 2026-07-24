@@ -7,11 +7,10 @@
  *
  * Headers are hidden; each screen manages its own back navigation.
  */
-import { Stack } from 'expo-router';
 import React, { useMemo } from 'react';
 import { StyleSheet } from 'react-native';
+import { Stack } from 'expo-router';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-
 import { useThemeColors } from '@/hooks/useThemeColors';
 
 export default function AuthLayout(): React.ReactElement {
@@ -24,7 +23,7 @@ export default function AuthLayout(): React.ReactElement {
           backgroundColor: colors.background,
         },
       }),
-    [colors.background]
+    [colors.background],
   );
 
   return (

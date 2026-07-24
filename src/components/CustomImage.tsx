@@ -1,5 +1,6 @@
 import React from 'react';
-import { Image as RNImage, ImageSourcePropType, StyleSheet } from 'react-native';
+import { ImageSourcePropType, Image as RNImage } from 'react-native';
+import { SvgProps } from 'react-native-svg';
 import { CustomImageProps } from '@/models';
 
 /**
@@ -28,10 +29,13 @@ const CustomImage = ({ source: Source, style, ...props }: CustomImageProps) => {
 
   // Check if it's a functional component (SVG)
   if (typeof Source === 'function') {
-    // We cast to any to allow passing props to the SVG component if needed,
-    // though the user's snippet just returns <Source />
-    const SvgComponent = Source as React.FC<any>;
-    return <SvgComponent {...props} style={style} />;
+    const SvgComponent = Source as React.FC<SvgProps>;
+    return (
+      <SvgComponent
+        {...props}
+        style={style}
+      />
+    );
   }
 
   return null;

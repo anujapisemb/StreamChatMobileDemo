@@ -8,9 +8,8 @@
  * Architecture decision: We avoid a custom ThemeProvider and instead
  * rely on Expo's built-in useColorScheme + AsyncStorage persistence.
  */
-import { useCallback, useState, useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useColorScheme } from 'react-native';
-
 import { Colors } from '@/constants/Colors';
 import type { ColorScheme } from '@/constants/Colors';
 import { storage } from '@/utils/storage';
@@ -31,7 +30,7 @@ interface UseThemeColorsReturn {
 
 export function useThemeColors(): UseThemeColorsReturn {
   const systemScheme = useColorScheme() as ColorScheme | null;
-  
+
   // Read from MMKV synchronously on initial render
   const [userScheme, setUserScheme] = useState<ColorScheme | null>(() => {
     const saved = storage.getString(THEME_STORAGE_KEY);

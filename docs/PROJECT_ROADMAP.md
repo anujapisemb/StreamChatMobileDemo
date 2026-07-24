@@ -18,8 +18,7 @@ The project already includes:
 The main gaps still visible in the codebase are:
 
 - Auth flows are mocked and not connected to a real backend
-- `src/services/` is still a placeholder
-- `src/store/` is still a placeholder beyond auth token handling
+- Redux Toolkit (`src/redux/`) has only the `ExampleSlice` template — no real feature slice exists yet
 - No unit, integration, or E2E test setup
 - No CI/CD, release, analytics, or crash-reporting workflow yet
 
@@ -39,14 +38,16 @@ Deliverables:
 
 - Finalize linting, formatting, and pre-commit enforcement
 - Add `.env` strategy and runtime config handling
-- Define API layer structure in `src/services/`
+- ~~Define API layer structure in `src/services/`~~ — done, see `src/services/ApiClient.ts`
 - Add typed error handling and response models
 - Add app-level constants for endpoints, app modes, and feature flags
 - Document architecture and contribution rules
 
 Suggested tasks:
 
-- Create `AuthService`, `ApiClient`, and shared request utilities
+- ~~Create `ApiClient` and shared request utilities~~ — done (`src/services/ApiClient.ts`, token-refresh
+  interceptors wired to `authStore`); a full `AuthService` still doesn't exist — auth is still `authStore` +
+  mock tokens, no real backend integration
 - Add environment-based config for dev, staging, and production
 - Standardize loading, empty, and error states across features
 - Add a `docs/` area for architecture, setup, and feature conventions

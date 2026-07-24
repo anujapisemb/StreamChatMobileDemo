@@ -1,12 +1,9 @@
 import { StyleSheet } from 'react-native';
-
 import { Spacing } from '@/constants/Spacing';
 import { Typography } from '@/constants/Typography';
 import type { useThemeColors } from '@/hooks/useThemeColors';
 
-export const createForgotPasswordStyles = (
-  colors: ReturnType<typeof useThemeColors>['colors']
-) =>
+export const createForgotPasswordStyles = (colors: ReturnType<typeof useThemeColors>['colors']) =>
   StyleSheet.create({
     backButton: {
       flexDirection: 'row',

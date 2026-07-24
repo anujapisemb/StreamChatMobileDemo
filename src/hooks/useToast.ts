@@ -17,18 +17,13 @@
  *   show({ message: 'Session expiring soon.', variant: 'warning', duration: 6000 });
  */
 import { useContext } from 'react';
-
-import {
-  ToastContext,
-  type ToastContextValue,
-} from '@/providers/ToastProvider';
+import { ToastContext, type ToastContextValue } from '@/providers/ToastProvider';
 
 export function useToast(): ToastContextValue {
   const context = useContext(ToastContext);
   if (!context) {
     throw new Error(
-      'useToast must be called inside a <ToastProvider>. ' +
-      'Wrap your root layout with <ToastProvider>.'
+      'useToast must be called inside a <ToastProvider>. ' + 'Wrap your root layout with <ToastProvider>.',
     );
   }
   return context;

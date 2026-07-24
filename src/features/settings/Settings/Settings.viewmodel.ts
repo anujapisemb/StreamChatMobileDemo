@@ -5,15 +5,14 @@
  * Owns theme toggling, language switching, and logout.
  * Persists theme via useThemeColors (MMKV under the hood).
  */
-import { Alert } from "react-native";
-import { useRouter } from "expo-router";
-
-import { useThemeColors } from "@/hooks/useThemeColors";
-import { useAppTranslation } from "@/hooks/useAppTranslation";
-import { authStore } from "@/store/authStore";
-import type { SupportedLanguage } from "@/i18n/config";
-import { LANGUAGE_LABELS, SUPPORTED_LANGUAGES } from "@/i18n/config";
-import { SegmentedControlOption } from "@/components";
+import { Alert } from 'react-native';
+import { useRouter } from 'expo-router';
+import { SegmentedControlOption } from '@/components';
+import { useAppTranslation } from '@/hooks/useAppTranslation';
+import { useThemeColors } from '@/hooks/useThemeColors';
+import type { SupportedLanguage } from '@/i18n/config';
+import { LANGUAGE_LABELS, SUPPORTED_LANGUAGES } from '@/i18n/config';
+import { authStore } from '@/store/authStore';
 
 interface SettingsViewModel {
   // Theme
@@ -25,8 +24,8 @@ interface SettingsViewModel {
   // Auth
   handleLogout: () => void;
   // i18n labels
-  t: ReturnType<typeof useAppTranslation>["t"];
-  colors: ReturnType<typeof useThemeColors>["colors"];
+  t: ReturnType<typeof useAppTranslation>['t'];
+  colors: ReturnType<typeof useThemeColors>['colors'];
   LANGUAGES: SegmentedControlOption<SupportedLanguage>[];
 }
 
@@ -38,21 +37,20 @@ export function useSettingsViewModel(): SettingsViewModel {
   // Built from LANGUAGE_LABELS so each language shows its native name
   // (e.g. always "Deutsch", not "German") — readable regardless of active locale.
   // Adding a language: update src/i18n/config.ts only.
-  const LANGUAGES: SegmentedControlOption<SupportedLanguage>[] =
-    SUPPORTED_LANGUAGES.map((lang) => ({
-      label: LANGUAGE_LABELS[lang],
-      value: lang,
-    }));
+  const LANGUAGES: SegmentedControlOption<SupportedLanguage>[] = SUPPORTED_LANGUAGES.map((lang) => ({
+    label: LANGUAGE_LABELS[lang],
+    value: lang,
+  }));
 
   const handleLogout = () => {
-    Alert.alert(t("settings.logout"), t("settings.logoutConfirm"), [
-      { text: t("common.cancel"), style: "cancel" },
+    Alert.alert(t('settings.logout'), t('settings.logoutConfirm'), [
+      { text: t('common.cancel'), style: 'cancel' },
       {
-        text: t("settings.logout"),
-        style: "destructive",
+        text: t('settings.logout'),
+        style: 'destructive',
         onPress: () => {
           authStore.clearToken();
-          router.replace("/(auth)/login");
+          router.replace('/(auth)/login');
         },
       },
     ]);

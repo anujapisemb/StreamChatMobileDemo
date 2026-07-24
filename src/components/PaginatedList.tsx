@@ -24,17 +24,10 @@
  *   />
  */
 import React from 'react';
-import {
-  FlatList,
-  ListRenderItem,
-  StyleSheet,
-  View,
-  ViewStyle,
-} from 'react-native';
-
-import { Loader } from './Loader';
+import { FlatList, ListRenderItem, StyleSheet, View, ViewStyle } from 'react-native';
 import { EmptyState, type EmptyStateProps } from './EmptyState';
 import { ErrorState, type ErrorStateProps } from './ErrorState';
+import { Loader } from './Loader';
 
 interface PaginatedListProps<T> {
   // ─── Data ────────────────────────────────────────────────────────────────
@@ -95,7 +88,6 @@ export function PaginatedList<T>({
   ListHeaderComponent,
   style,
 }: PaginatedListProps<T>): React.ReactElement {
-
   // ── First-load ─────────────────────────────────────────────────────────
   if (isLoading && data.length === 0) {
     return <Loader />;

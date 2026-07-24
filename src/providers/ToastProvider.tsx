@@ -16,25 +16,13 @@
  *   const { show } = useToast();
  *   show({ message: 'Saved!', variant: 'success' });
  */
-import React, {
-  createContext,
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-} from 'react';
-import {
-  Animated,
-  Pressable,
-  StyleSheet,
-  View,
-} from 'react-native';
+import React, { createContext, useCallback, useEffect, useRef, useState } from 'react';
+import { Animated, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-
-import { useThemeColors } from '@/hooks/useThemeColors';
+import { AppIcon, type AppIconName } from '@/components/AppIcon';
 import { Spacing } from '@/constants/Spacing';
 import { Typography } from '@/constants/Typography';
-import { AppIcon, type AppIconName } from '@/components/AppIcon';
+import { useThemeColors } from '@/hooks/useThemeColors';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -70,26 +58,22 @@ interface VariantMeta {
 }
 
 const VARIANT_META: Record<ToastVariant, VariantMeta> = {
-  success: { icon: 'checkmark-circle',   getColor: (c) => c.success  },
-  error:   { icon: 'close-circle',        getColor: (c) => c.danger   },
-  warning: { icon: 'warning',             getColor: (c) => c.warning  },
-  info:    { icon: 'information-circle',  getColor: (c) => c.primary  },
+  success: { icon: 'checkmark-circle', getColor: (c) => c.success },
+  error: { icon: 'close-circle', getColor: (c) => c.danger },
+  warning: { icon: 'warning', getColor: (c) => c.warning },
+  info: { icon: 'information-circle', getColor: (c) => c.primary },
 };
 
 // ─── Provider ─────────────────────────────────────────────────────────────────
 
-export function ToastProvider({
-  children,
-}: {
-  children: React.ReactNode;
-}): React.ReactElement {
+export function ToastProvider({ children }: { children: React.ReactNode }): React.ReactElement {
   const { colors } = useThemeColors();
   const insets = useSafeAreaInsets();
 
   const [toast, setToast] = useState<ToastConfig | null>(null);
   const translateY = useRef(new Animated.Value(-100)).current;
-  const opacity    = useRef(new Animated.Value(0)).current;
-  const timerRef   = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const opacity = useRef(new Animated.Value(0)).current;
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // ── Animation helpers (stable — refs never change) ───────────────────────
   const animateIn = useCallback(() => {
@@ -108,20 +92,23 @@ export function ToastProvider({
     ]).start();
   }, [translateY, opacity]);
 
-  const animateOut = useCallback((onDone?: () => void) => {
-    Animated.parallel([
-      Animated.timing(translateY, {
-        toValue: -100,
-        duration: 220,
-        useNativeDriver: true,
-      }),
-      Animated.timing(opacity, {
-        toValue: 0,
-        duration: 220,
-        useNativeDriver: true,
-      }),
-    ]).start(() => onDone?.());
-  }, [translateY, opacity]);
+  const animateOut = useCallback(
+    (onDone?: () => void) => {
+      Animated.parallel([
+        Animated.timing(translateY, {
+          toValue: -100,
+          duration: 220,
+          useNativeDriver: true,
+        }),
+        Animated.timing(opacity, {
+          toValue: 0,
+          duration: 220,
+          useNativeDriver: true,
+        }),
+      ]).start(() => onDone?.());
+    },
+    [translateY, opacity],
+  );
 
   // ── Public API ───────────────────────────────────────────────────────────
   const hide = useCallback(() => {
@@ -132,27 +119,33 @@ export function ToastProvider({
     animateOut(() => setToast(null));
   }, [animateOut]);
 
-  const show = useCallback((config: ToastConfig) => {
-    if (timerRef.current) {
-      clearTimeout(timerRef.current);
-      timerRef.current = null;
-    }
-    // Reset and show fresh
-    translateY.setValue(-100);
-    opacity.setValue(0);
-    setToast(config);
-    animateIn();
-    timerRef.current = setTimeout(hide, config.duration ?? 3000);
-  }, [translateY, opacity, animateIn, hide]);
+  const show = useCallback(
+    (config: ToastConfig) => {
+      if (timerRef.current) {
+        clearTimeout(timerRef.current);
+        timerRef.current = null;
+      }
+      // Reset and show fresh
+      translateY.setValue(-100);
+      opacity.setValue(0);
+      setToast(config);
+      animateIn();
+      timerRef.current = setTimeout(hide, config.duration ?? 3000);
+    },
+    [translateY, opacity, animateIn, hide],
+  );
 
   // Cleanup on unmount
-  useEffect(() => () => {
-    if (timerRef.current) clearTimeout(timerRef.current);
-  }, []);
+  useEffect(
+    () => () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    },
+    [],
+  );
 
   // ── Render ───────────────────────────────────────────────────────────────
   const variant = toast?.variant ?? 'info';
-  const meta    = VARIANT_META[variant];
+  const meta = VARIANT_META[variant];
   const accentColor = meta.getColor(colors);
 
   return (
@@ -160,7 +153,10 @@ export function ToastProvider({
       {children}
 
       {/* Absolutely positioned overlay — box-none passes touches through */}
-      <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
+      <View
+        style={StyleSheet.absoluteFill}
+        pointerEvents="box-none"
+      >
         <Animated.View
           style={[
             styles.toast,
@@ -209,7 +205,11 @@ export function ToastProvider({
                 accessibilityRole="button"
                 accessibilityLabel="Dismiss notification"
               >
-                <AppIcon name="close" size={16} color={colors.textMuted} />
+                <AppIcon
+                  name="close"
+                  size={16}
+                  color={colors.textMuted}
+                />
               </Pressable>
             </View>
           ) : null}

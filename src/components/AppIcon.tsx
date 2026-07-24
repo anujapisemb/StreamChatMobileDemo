@@ -18,16 +18,12 @@
 import React from 'react';
 import { View, ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-
 import { useThemeColors } from '@/hooks/useThemeColors';
 
 /** Exported so other files can type icon names without importing Ionicons directly. */
 export type AppIconName = keyof typeof Ionicons.glyphMap;
 
-type AppIconProps = (
-  | { name: AppIconName; customIcon?: never }
-  | { name?: never; customIcon: React.ReactElement }
-) & {
+type AppIconProps = ({ name: AppIconName; customIcon?: never } | { name?: never; customIcon: React.ReactElement }) & {
   /** Icon size in dp. For customIcon this sets the container width/height. @default 24 */
   size?: number;
   /**

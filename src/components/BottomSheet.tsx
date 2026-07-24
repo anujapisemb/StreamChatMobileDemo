@@ -29,14 +29,13 @@ import React, { useCallback, useEffect, useRef } from 'react';
 import { Pressable, StyleSheet, View, ViewStyle } from 'react-native';
 import GorhomBottomSheet, {
   BottomSheetBackdrop,
-  BottomSheetView,
   type BottomSheetBackdropProps,
+  BottomSheetView,
 } from '@gorhom/bottom-sheet';
-
-import { useThemeColors } from '@/hooks/useThemeColors';
 import { Spacing } from '@/constants/Spacing';
-import { ThemedText } from './ThemedText';
+import { useThemeColors } from '@/hooks/useThemeColors';
 import { AppIcon } from './AppIcon';
+import { ThemedText } from './ThemedText';
 
 interface BottomSheetProps {
   visible: boolean;
@@ -82,7 +81,7 @@ export function BottomSheet({
         onPress={onClose}
       />
     ),
-    [onClose]
+    [onClose],
   );
 
   return (
@@ -100,7 +99,10 @@ export function BottomSheet({
         {/* Optional header */}
         {title ? (
           <View style={styles.header}>
-            <ThemedText variant="subtitle" style={styles.headerTitle}>
+            <ThemedText
+              variant="subtitle"
+              style={styles.headerTitle}
+            >
               {title}
             </ThemedText>
             <Pressable
@@ -110,7 +112,11 @@ export function BottomSheet({
               accessibilityLabel="Close"
               hitSlop={8}
             >
-              <AppIcon name="close" size={20} color={colors.textMuted} />
+              <AppIcon
+                name="close"
+                size={20}
+                color={colors.textMuted}
+              />
             </Pressable>
           </View>
         ) : null}

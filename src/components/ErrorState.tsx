@@ -18,13 +18,12 @@
  *   />
  */
 import React from 'react';
-import { View, StyleSheet, ViewStyle } from 'react-native';
-
-import { useThemeColors } from '@/hooks/useThemeColors';
+import { StyleSheet, View, ViewStyle } from 'react-native';
 import { Spacing } from '@/constants/Spacing';
-import { ThemedText } from './ThemedText';
+import { useThemeColors } from '@/hooks/useThemeColors';
 import { AppIcon, type AppIconName } from './AppIcon';
 import { Button } from './Button';
+import { ThemedText } from './ThemedText';
 
 export interface ErrorStateProps {
   /** @default 'alert-circle-outline' */
@@ -51,12 +50,24 @@ export function ErrorState({
 
   return (
     <View style={[styles.container, style]}>
-      <AppIcon name={icon} size={56} color={colors.danger} style={styles.icon} />
-      <ThemedText variant="subtitle" style={styles.title}>
+      <AppIcon
+        name={icon}
+        size={56}
+        color={colors.danger}
+        style={styles.icon}
+      />
+      <ThemedText
+        variant="subtitle"
+        style={styles.title}
+      >
         {title}
       </ThemedText>
       {message ? (
-        <ThemedText variant="body" muted style={styles.message}>
+        <ThemedText
+          variant="body"
+          muted
+          style={styles.message}
+        >
           {message}
         </ThemedText>
       ) : null}

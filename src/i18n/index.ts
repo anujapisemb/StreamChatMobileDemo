@@ -11,7 +11,6 @@
 import { getLocales } from 'expo-localization';
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
-
 import { storage } from '@/utils/storage';
 import { DEFAULT_LANGUAGE, isSupportedLanguage } from './config';
 import de from './de.json';
@@ -28,12 +27,14 @@ const resources = {
 
 // ─── Resolve initial language (synchronous — MMKV has no async reads) ────────
 const persistedLang = storage.getString(LANGUAGE_STORAGE_KEY);
-const deviceLang    = getLocales()?.[0]?.languageCode ?? DEFAULT_LANGUAGE;
+const deviceLang = getLocales()?.[0]?.languageCode ?? DEFAULT_LANGUAGE;
 
 const initialLanguage: string =
-  (persistedLang && isSupportedLanguage(persistedLang)) ? persistedLang :
-  isSupportedLanguage(deviceLang)                       ? deviceLang    :
-  DEFAULT_LANGUAGE;
+  persistedLang && isSupportedLanguage(persistedLang)
+    ? persistedLang
+    : isSupportedLanguage(deviceLang)
+      ? deviceLang
+      : DEFAULT_LANGUAGE;
 
 // ─── Init ─────────────────────────────────────────────────────────────────────
 i18n.use(initReactI18next).init({

@@ -5,10 +5,9 @@
  * Encapsulates all state and business logic — the View should only call
  * hooks from this file, never manage state itself.
  */
-import { useState, useEffect } from 'react';
-
-import { useThemeColors } from '@/hooks/useThemeColors';
+import { useState } from 'react';
 import { useAppTranslation } from '@/hooks/useAppTranslation';
+import { useThemeColors } from '@/hooks/useThemeColors';
 
 interface HomeViewModel {
   userName: string;
@@ -27,7 +26,6 @@ export function useHomeViewModel(): HomeViewModel {
   const [userName] = useState('Developer');
 
   const greeting = t('home.greeting', { name: userName });
-  console.log("🚀 ~ useHomeViewModel ~ greeting:", greeting)
   const subtitle = t('home.subtitle');
   const description = t('home.description');
 

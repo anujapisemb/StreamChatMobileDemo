@@ -17,7 +17,7 @@
       },
       "theme": {
         "title": "Theme-System",
-        "body": "useColorScheme + AsyncStorage-Persistenz — kein benutzerdefinierter ThemeProvider erforderlich."
+        "body": "useColorScheme + MMKV-Persistenz — kein benutzerdefinierter ThemeProvider erforderlich."
       },
       "i18n": {
         "title": "i18n Aktiviert",
@@ -89,5 +89,19 @@
     "save": "Speichern",
     "cancel": "Abbrechen",
     "loading": "Wird geladen..."
+  },
+  "network": {
+    "server": {
+      "error": "Auf unserer Seite ist etwas schiefgelaufen. Bitte versuchen Sie es später erneut."
+    },
+    "generic": {
+      "error": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut."
+    },
+    "timeout": {
+      "error": "Die Anfrage hat das Zeitlimit überschritten. Überprüfen Sie Ihre Verbindung und versuchen Sie es erneut."
+    },
+    "unauthorized": {
+      "error": "Ihre Sitzung ist abgelaufen. Bitte melden Sie sich erneut an."
+    }
   }
 }

@@ -10,6 +10,7 @@
 import { storage } from '@/utils/storage';
 
 const AUTH_KEY = '@auth_token';
+const REFRESH_TOKEN_KEY = '@auth_refresh_token';
 
 type AuthListener = (isAuthenticated: boolean) => void;
 
@@ -19,15 +20,27 @@ export const authStore = {
   /** Returns the stored auth token, or undefined if the user is not logged in. */
   getToken: (): string | undefined => storage.getString(AUTH_KEY),
 
-  /** Persists the token and notifies all subscribers. */
-  setToken: (token: string): void => {
+  /** Returns the stored refresh token, or undefined if none is set. */
+  getRefreshToken: (): string | undefined => storage.getString(REFRESH_TOKEN_KEY),
+
+  /** Persists the refresh token without notifying subscribers (not itself an auth-state change). */
+  setRefreshToken: (token: string): void => {
+    storage.set(REFRESH_TOKEN_KEY, token);
+  },
+
+  /** Persists the access token (and optionally the refresh token) and notifies all subscribers. */
+  setToken: (token: string, refreshToken?: string): void => {
     storage.set(AUTH_KEY, token);
+    if (refreshToken) {
+      storage.set(REFRESH_TOKEN_KEY, refreshToken);
+    }
     authListeners.forEach((l) => l(true));
   },
 
-  /** Removes the token and notifies all subscribers. */
+  /** Removes the access and refresh tokens and notifies all subscribers. */
   clearToken: (): void => {
     storage.remove(AUTH_KEY);
+    storage.remove(REFRESH_TOKEN_KEY);
     authListeners.forEach((l) => l(false));
   },
 

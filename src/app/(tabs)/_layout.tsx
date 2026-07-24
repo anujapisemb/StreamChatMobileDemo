@@ -4,13 +4,12 @@
  * Defines the two primary tabs: Home and Settings.
  * Tab bar styling is driven by the active theme colors.
  */
-import { Tabs } from 'expo-router';
 import React from 'react';
 import { Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-
-import { useThemeColors } from '@/hooks/useThemeColors';
+import { Tabs } from 'expo-router';
 import { useAppTranslation } from '@/hooks/useAppTranslation';
+import { useThemeColors } from '@/hooks/useThemeColors';
 
 export default function TabLayout(): React.ReactElement {
   const { colors } = useThemeColors();
@@ -42,7 +41,11 @@ export default function TabLayout(): React.ReactElement {
         options={{
           title: t('home.title'),
           tabBarIcon: ({ color }) => (
-            <Ionicons name="home" size={28} color={color} />
+            <Ionicons
+              name="home"
+              size={28}
+              color={color}
+            />
           ),
         }}
       />
@@ -51,11 +54,14 @@ export default function TabLayout(): React.ReactElement {
         options={{
           title: t('settings.title'),
           tabBarIcon: ({ color }) => (
-            <Ionicons name="settings" size={28} color={color} />
+            <Ionicons
+              name="settings"
+              size={28}
+              color={color}
+            />
           ),
         }}
       />
     </Tabs>
   );
 }
-

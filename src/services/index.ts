@@ -1,14 +1,8 @@
 /**
  * services/index.ts
  *
- * Placeholder for API service layer.
- *
- * Example structure:
- *   services/
- *     ApiService.ts     ← Base Axios/fetch wrapper
- *     UserService.ts    ← User-related API calls
- *     AuthService.ts    ← Auth API calls
+ * API service layer barrel. All HTTP calls should go through `ApiClient`
+ * (from ViewModels/Redux thunks — never directly from Views).
  */
-
-// TODO: Add your service implementations here
-export {};
+export * from './ApiClient';
+export * from './Endpoints';

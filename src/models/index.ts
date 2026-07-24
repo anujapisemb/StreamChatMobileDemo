@@ -21,6 +21,12 @@ export interface ApiResponse<T> {
   success: boolean;
 }
 
+/** Normalized error shape thrown by ApiClient — catch this in ViewModels/thunks. */
+export interface ApiError {
+  message: string;
+  status?: number;
+}
+
 // ─── Image ───────────────────────────────────────────────────────────────────
 export interface CustomImageProps extends Omit<ImageProps, 'source'> {
   source: ImageSourcePropType | React.FC<SvgProps>;

@@ -29,19 +29,15 @@
  *   </AppPageTemplate>
  */
 import React, { useMemo } from 'react';
-import {
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  StyleSheet,
-  View,
-  ViewStyle,
-} from 'react-native';
-import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
-
-import { useThemeColors } from '@/hooks/useThemeColors';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View, ViewStyle } from 'react-native';
+import { type Edge, SafeAreaView } from 'react-native-safe-area-context';
 import { Spacing } from '@/constants/Spacing';
+import { useIsTablet } from '@/hooks/useIsTablet';
+import { useThemeColors } from '@/hooks/useThemeColors';
 import { ThemedText } from './ThemedText';
+
+/** Content column width cap on tablet — avoids text/forms stretching edge-to-edge on a wide screen. */
+const TABLET_MAX_CONTENT_WIDTH = 640;
 
 export interface AppPageTemplateProps {
   children: React.ReactNode;
@@ -74,6 +70,14 @@ export interface AppPageTemplateProps {
    * @default true
    */
   padHorizontal?: boolean;
+
+  /**
+   * On tablet, cap the content column at TABLET_MAX_CONTENT_WIDTH and center it,
+   * instead of letting text/forms stretch edge-to-edge on a wide screen.
+   * Disable only for screens that should stay full-bleed on tablet too (e.g. a map).
+   * @default true
+   */
+  constrainWidthOnTablet?: boolean;
 
   /**
    * Optional page-level title rendered above children using the "title"
@@ -115,6 +119,7 @@ export function AppPageTemplate({
   avoidKeyboard = false,
   centered = false,
   padHorizontal = true,
+  constrainWidthOnTablet = true,
   title,
   subtitle,
   edges = ['top'],
@@ -122,6 +127,7 @@ export function AppPageTemplate({
   contentStyle,
 }: AppPageTemplateProps): React.ReactElement {
   const { colors } = useThemeColors();
+  const isTablet = useIsTablet();
 
   // Themed background — recomputed only when the active palette changes
   const dynamicStyles = useMemo(
@@ -129,7 +135,7 @@ export function AppPageTemplate({
       StyleSheet.create({
         root: { backgroundColor: colors.background },
       }),
-    [colors.background]
+    [colors.background],
   );
 
   // Base content-container style derived from boolean props (stable reference
@@ -141,20 +147,31 @@ export function AppPageTemplate({
       s.flexGrow = 1;
       s.justifyContent = 'center';
     }
+    if (isTablet && constrainWidthOnTablet) {
+      s.width = '100%';
+      s.maxWidth = TABLET_MAX_CONTENT_WIDTH;
+      s.alignSelf = 'center';
+    }
     return s;
-  }, [padHorizontal, centered]);
+  }, [padHorizontal, centered, isTablet, constrainWidthOnTablet]);
 
   // Optional built-in page header (title + subtitle)
   const header =
     title || subtitle ? (
       <View style={styles.header}>
         {title ? (
-          <ThemedText variant="title" style={styles.headerTitle}>
+          <ThemedText
+            variant="title"
+            style={styles.headerTitle}
+          >
             {title}
           </ThemedText>
         ) : null}
         {subtitle ? (
-          <ThemedText variant="body" muted>
+          <ThemedText
+            variant="body"
+            muted
+          >
             {subtitle}
           </ThemedText>
         ) : null}
@@ -180,7 +197,10 @@ export function AppPageTemplate({
   );
 
   return (
-    <SafeAreaView edges={edges} style={[styles.fill, dynamicStyles.root, style]}>
+    <SafeAreaView
+      edges={edges}
+      style={[styles.fill, dynamicStyles.root, style]}
+    >
       {avoidKeyboard ? (
         <KeyboardAvoidingView
           style={styles.fill}

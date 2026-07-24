@@ -5,18 +5,12 @@
  * Uses Pressable for native-feel pressed states.
  */
 import React, { useMemo } from 'react';
-import {
-  Pressable,
-  Text,
-  StyleSheet,
-  ViewStyle,
-  TextStyle,
-  ActivityIndicator,
-} from 'react-native';
-
-import { useThemeColors } from '@/hooks/useThemeColors';
+import { ActivityIndicator, Pressable, StyleSheet, TextStyle, ViewStyle } from 'react-native';
+import { Radius } from '@/constants/Radius';
 import { Spacing } from '@/constants/Spacing';
 import { Typography } from '@/constants/Typography';
+import { useThemeColors } from '@/hooks/useThemeColors';
+import { ThemedText } from './ThemedText';
 
 type ButtonVariant = 'primary' | 'secondary' | 'danger';
 
@@ -64,7 +58,7 @@ export function Button({
           opacity: 0.7,
         },
       }),
-    [backgroundColors, textColors, variant]
+    [backgroundColors, textColors, variant],
   );
 
   return (
@@ -83,7 +77,12 @@ export function Button({
       {loading ? (
         <ActivityIndicator color={textColors[variant]} />
       ) : (
-        <Text style={[styles.label, dynamicStyles.text]}>{title}</Text>
+        <ThemedText
+          variant="label"
+          style={[styles.label, dynamicStyles.text]}
+        >
+          {title}
+        </ThemedText>
       )}
     </Pressable>
   );
@@ -93,13 +92,13 @@ const styles = StyleSheet.create({
   base: {
     paddingVertical: Spacing.sm + 4,
     paddingHorizontal: Spacing.lg,
-    borderRadius: 12,
+    borderRadius: Radius.md,
     alignItems: 'center',
     justifyContent: 'center',
     minHeight: 48,
   } as ViewStyle,
   label: {
     fontSize: Typography.fontSize.md,
-    fontWeight: Typography.fontWeight.semiBold,
+    fontFamily: Typography.fontFamily.semiBold,
   } as TextStyle,
 });

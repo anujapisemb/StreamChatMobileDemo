@@ -9,9 +9,8 @@
  */
 import { useState } from 'react';
 import { useRouter } from 'expo-router';
-
-import { useThemeColors } from '@/hooks/useThemeColors';
 import { useAppTranslation } from '@/hooks/useAppTranslation';
+import { useThemeColors } from '@/hooks/useThemeColors';
 
 interface ForgotPasswordViewModel {
   email: string;

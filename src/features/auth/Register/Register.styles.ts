@@ -1,5 +1,4 @@
 import { StyleSheet } from 'react-native';
-
 import { Spacing } from '@/constants/Spacing';
 import { Typography } from '@/constants/Typography';
 import type { useThemeColors } from '@/hooks/useThemeColors';

@@ -23,19 +23,12 @@
  *   </Dialog>
  */
 import React from 'react';
-import {
-  Modal,
-  Pressable,
-  StyleSheet,
-  View,
-  ViewStyle,
-} from 'react-native';
+import { Modal, Pressable, StyleSheet, View, ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-
-import { useThemeColors } from '@/hooks/useThemeColors';
 import { Spacing } from '@/constants/Spacing';
-import { ThemedText } from './ThemedText';
+import { useThemeColors } from '@/hooks/useThemeColors';
 import { AppIcon } from './AppIcon';
+import { ThemedText } from './ThemedText';
 
 interface DialogProps {
   visible: boolean;
@@ -88,7 +81,9 @@ export function Dialog({
       >
         {/* Card — inner Pressable absorbs taps so they don't reach the backdrop */}
         <Pressable
-          onPress={() => {/* stop propagation */}}
+          onPress={() => {
+            /* stop propagation */
+          }}
           style={[
             styles.card,
             { backgroundColor: colors.surface },
@@ -106,7 +101,10 @@ export function Dialog({
           {/* Optional header */}
           {title ? (
             <View style={styles.header}>
-              <ThemedText variant="subtitle" style={styles.headerTitle}>
+              <ThemedText
+                variant="subtitle"
+                style={styles.headerTitle}
+              >
                 {title}
               </ThemedText>
               <Pressable
@@ -116,7 +114,11 @@ export function Dialog({
                 accessibilityLabel="Close dialog"
                 hitSlop={8}
               >
-                <AppIcon name="close" size={20} color={colors.textMuted} />
+                <AppIcon
+                  name="close"
+                  size={20}
+                  color={colors.textMuted}
+                />
               </Pressable>
             </View>
           ) : null}

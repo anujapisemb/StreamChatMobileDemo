@@ -5,20 +5,12 @@
  * Password fields automatically gain a show/hide toggle icon.
  */
 import React, { useMemo, useState } from 'react';
-import {
-  View,
-  TextInput,
-  StyleSheet,
-  ViewStyle,
-  Pressable,
-  KeyboardTypeOptions,
-  StyleProp,
-} from 'react-native';
+import { KeyboardTypeOptions, Pressable, StyleProp, StyleSheet, TextInput, View, ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-
-import { useThemeColors } from '@/hooks/useThemeColors';
+import { Radius } from '@/constants/Radius';
 import { Spacing } from '@/constants/Spacing';
 import { Typography } from '@/constants/Typography';
+import { useThemeColors } from '@/hooks/useThemeColors';
 import { ThemedText } from './ThemedText';
 
 interface ThemedTextInputProps {
@@ -64,13 +56,16 @@ export function ThemedTextInput({
           color: colors.text,
         },
       }),
-    [colors, error]
+    [colors, error],
   );
 
   return (
     <View style={[styles.wrapper, style]}>
       {label && (
-        <ThemedText variant="label" style={styles.label}>
+        <ThemedText
+          variant="label"
+          style={styles.label}
+        >
           {label}
         </ThemedText>
       )}
@@ -105,7 +100,10 @@ export function ThemedTextInput({
         )}
       </View>
       {error ? (
-        <ThemedText variant="caption" style={[styles.errorText, { color: colors.danger }]}>
+        <ThemedText
+          variant="caption"
+          style={[styles.errorText, { color: colors.danger }]}
+        >
           {error}
         </ThemedText>
       ) : null}
@@ -124,13 +122,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1.5,
-    borderRadius: 12,
+    borderRadius: Radius.md,
     paddingHorizontal: Spacing.md,
     minHeight: 52,
   },
   input: {
     flex: 1,
     fontSize: Typography.fontSize.md,
+    fontFamily: Typography.fontFamily.regular,
     paddingVertical: Spacing.sm,
   },
   eyeButton: {

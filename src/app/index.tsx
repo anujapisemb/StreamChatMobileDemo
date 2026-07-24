@@ -1,6 +1,5 @@
-import { Redirect } from 'expo-router';
 import React from 'react';
-
+import { Redirect } from 'expo-router';
 import { authStore } from '@/store/authStore';
 
 /**
@@ -12,7 +11,5 @@ import { authStore } from '@/store/authStore';
  */
 export default function Index(): React.ReactElement {
   const isAuthenticated = authStore.isAuthenticated();
-  return isAuthenticated
-    ? <Redirect href="/(tabs)/home" />
-    : <Redirect href="/(auth)/login" />;
+  return isAuthenticated ? <Redirect href="/(tabs)/home" /> : <Redirect href="/(auth)/login" />;
 }

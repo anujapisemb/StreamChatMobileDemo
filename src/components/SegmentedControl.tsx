@@ -42,9 +42,8 @@
  */
 import React, { useMemo } from 'react';
 import { Pressable, StyleSheet, View, ViewStyle } from 'react-native';
-
-import { useThemeColors } from '@/hooks/useThemeColors';
 import { Spacing } from '@/constants/Spacing';
+import { useThemeColors } from '@/hooks/useThemeColors';
 import { ThemedText } from './ThemedText';
 
 export interface SegmentedControlOption<T extends string = string> {
@@ -76,7 +75,11 @@ export function SegmentedControl<T extends string = string>({
   return (
     <View style={[styles.wrapper, style]}>
       {label ? (
-        <ThemedText variant="caption" muted style={styles.caption}>
+        <ThemedText
+          variant="caption"
+          muted
+          style={styles.caption}
+        >
           {label}
         </ThemedText>
       ) : null}
@@ -118,7 +121,7 @@ function Segment({ label, active, colors, onPress }: SegmentProps) {
           color: active ? colors.primaryForeground : colors.text,
         },
       }),
-    [active, colors]
+    [active, colors],
   );
 
   return (
@@ -127,13 +130,12 @@ function Segment({ label, active, colors, onPress }: SegmentProps) {
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ selected: active }}
-      style={({ pressed }) => [
-        styles.segment,
-        dynamicStyles.container,
-        pressed && styles.pressed,
-      ]}
+      style={({ pressed }) => [styles.segment, dynamicStyles.container, pressed && styles.pressed]}
     >
-      <ThemedText variant="label" style={dynamicStyles.text}>
+      <ThemedText
+        variant="label"
+        style={dynamicStyles.text}
+      >
         {label}
       </ThemedText>
     </Pressable>
