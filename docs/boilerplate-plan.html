@@ -879,9 +879,11 @@
             <span class="s">"config-driven registry"</span>,&nbsp;&nbsp;<span class="c">// not branch-merge</span><br />
             &nbsp;&nbsp;<span class="k">foundation</span>: [<span class="s">"scaffold"</span>,
             <span class="s">"tabbar-nav"</span>, <span class="s">"cicd-flavors"</span>,
-            <span class="s">"ui-kit"</span>],<br />
-            &nbsp;&nbsp;<span class="k">select</span>:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[<span class="s">"firebase"</span>,
-            <span class="s">"auth"</span>, <span class="s">"payments"</span>, <span class="s">"chat"</span>,
+            <span class="s">"ui-kit"</span>, <span class="s">"firebase"</span>,
+            <span class="s">"push-notifications"</span>, <span class="s">"forms"</span>,
+            <span class="s">"i18n"</span>, <span class="s">"deep-linking"</span>],<br />
+            &nbsp;&nbsp;<span class="k">select</span>:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[<span class="s">"auth"</span>,
+            <span class="s">"payments"</span>, <span class="s">"chat"</span>,
             <span class="s">"charts"</span>, …],<br />
             &nbsp;&nbsp;<span class="k">flavors</span>:&nbsp;&nbsp;&nbsp;&nbsp;[<span class="s">"dev"</span>,
             <span class="s">"qa"</span>, <span class="s">"stage"</span>, <span class="s">"prod"</span>]<br />
@@ -891,7 +893,7 @@
 
         <div class="hero-meta">
           <div class="stat">
-            <div class="n">25</div>
+            <div class="n">22</div>
             <div class="l">Feature modules</div>
           </div>
           <div class="stat">
@@ -965,7 +967,9 @@
           <!-- foundation -->
           <div class="reg-group reveal">
             <h3><span class="badge">Foundation</span> ships first — everything plugs into these</h3>
-            <p class="gsub">Nobody starts a selectable module until these four land.</p>
+            <p class="gsub">
+              Nobody starts a selectable module until these nine land — two (nav-tabbar, i18n) already have.
+            </p>
             <div class="reg">
               <div class="mod found">
                 <div class="mod-top">
@@ -980,9 +984,10 @@
                 <div class="mod-top">
                   <span class="id">F1</span>
                   <h4>Navigation + Tab-bar</h4>
+                  <span class="badge" style="background: var(--ok-wash); color: var(--ok)">done</span>
                 </div>
                 <span class="branch">feature/navigation-tabbar</span>
-                <p>Tab-based app shell. Every feature mounts a screen or route here.</p>
+                <p>Already implemented — expo-router tabs + auth stack fully wired in `src/app/`.</p>
                 <div class="deps"><span class="dep">needs F0</span></div>
               </div>
               <div class="mod found">
@@ -1003,6 +1008,65 @@
                 <p>Tokens, base components, dark mode. Shared by all features.</p>
                 <div class="deps"><span class="dep">needs F0</span></div>
               </div>
+              <div class="mod found">
+                <div class="mod-top">
+                  <span class="id">F4</span>
+                  <h4>Firebase</h4>
+                </div>
+                <span class="branch">feature/firebase</span>
+                <p>
+                  Analytics, Crashlytics, Remote Config, optional Firestore. Ships by default in every project —
+                  not a portal pick.
+                </p>
+                <div class="deps"><span class="dep">needs F0</span></div>
+              </div>
+              <div class="mod found">
+                <div class="mod-top">
+                  <span class="id">F5</span>
+                  <h4>Push notifications</h4>
+                </div>
+                <span class="branch">feature/push-notifications</span>
+                <p>Pairs with Firebase. Default in every project so Chat and others can rely on it unconditionally.</p>
+                <div class="deps"><span class="dep">needs F4</span></div>
+              </div>
+              <div class="mod found">
+                <div class="mod-top">
+                  <span class="id">F6</span>
+                  <h4>Forms + validation</h4>
+                </div>
+                <span class="branch">feature/forms</span>
+                <p>
+                  react-hook-form + zod, replacing today's hand-rolled, duplicated per-screen validation in
+                  Login/Register/Forgot Password.
+                </p>
+                <div class="deps"><span class="dep">needs F0</span></div>
+              </div>
+              <div class="mod found">
+                <div class="mod-top">
+                  <span class="id">F7</span>
+                  <h4>Localization / i18n</h4>
+                  <span class="badge" style="background: var(--ok-wash); color: var(--ok)">done</span>
+                </div>
+                <span class="branch">feature/i18n</span>
+                <p>
+                  Already implemented — i18next + react-i18next, English + German, MMKV-persisted language
+                  priority.
+                </p>
+                <div class="deps"><span class="dep">needs F0</span></div>
+              </div>
+              <div class="mod found">
+                <div class="mod-top">
+                  <span class="id">F8</span>
+                  <h4>Deep linking</h4>
+                  <span class="badge" style="background: var(--amber-wash); color: var(--amber)">partial</span>
+                </div>
+                <span class="branch">feature/deep-linking</span>
+                <p>
+                  expo-router's file-based linking is already live via the configured <code>scheme</code> —
+                  remaining work is universal-link config and testing, not a from-scratch build.
+                </p>
+                <div class="deps"><span class="dep">needs F0</span></div>
+              </div>
             </div>
           </div>
 
@@ -1010,22 +1074,13 @@
           <div class="reg-group reveal">
             <h3><span class="badge">Selectable</span> pick these on the portal</h3>
             <p class="gsub">
-              Your original list is here (Firebase, social login, payments, chat, charts, tab-bar) plus the modules most
-              apps end up needing anyway.
+              Social login, payments, chat, charts, and the rest of the modules most apps end up needing —
+              Firebase, push, forms, i18n, and deep linking are Foundation now (§02 above), not portal picks.
             </p>
             <div class="reg">
               <div class="mod">
                 <div class="mod-top">
-                  <span class="id">F4</span>
-                  <h4>Firebase</h4>
-                </div>
-                <span class="branch">feature/firebase</span>
-                <p>Analytics, Crashlytics, Remote Config, optional Firestore. Often a dependency of others.</p>
-                <div class="deps"><span class="dep">needs F0</span></div>
-              </div>
-              <div class="mod">
-                <div class="mod-top">
-                  <span class="id">F5</span>
+                  <span class="id">F9</span>
                   <h4>Auth — Google / Apple / email</h4>
                 </div>
                 <span class="branch">feature/auth-social</span>
@@ -1036,7 +1091,7 @@
               </div>
               <div class="mod">
                 <div class="mod-top">
-                  <span class="id">F6</span>
+                  <span class="id">F10</span>
                   <h4>Payments</h4>
                 </div>
                 <span class="branch">feature/payments</span>
@@ -1045,16 +1100,16 @@
               </div>
               <div class="mod">
                 <div class="mod-top">
-                  <span class="id">F7</span>
+                  <span class="id">F11</span>
                   <h4>Messaging / chat</h4>
                 </div>
                 <span class="branch">feature/chat</span>
                 <p>Decide build-vs-buy — Stream / Sendbird vs custom.</p>
-                <div class="deps"><span class="dep">needs F4, F9</span><span class="dep">high-risk</span></div>
+                <div class="deps"><span class="dep">needs Foundation (Firebase+Push)</span><span class="dep">high-risk</span></div>
               </div>
               <div class="mod">
                 <div class="mod-top">
-                  <span class="id">F8</span>
+                  <span class="id">F12</span>
                   <h4>Charts</h4>
                 </div>
                 <span class="branch">feature/charts</span>
@@ -1063,47 +1118,11 @@
               </div>
               <div class="mod">
                 <div class="mod-top">
-                  <span class="id">F9</span>
-                  <h4>Push notifications</h4>
-                </div>
-                <span class="branch">feature/push-notifications</span>
-                <p>Pairs with Firebase. Required by chat.</p>
-                <div class="deps"><span class="dep">needs F4</span></div>
-              </div>
-              <div class="mod">
-                <div class="mod-top">
-                  <span class="id">F10</span>
+                  <span class="id">F13</span>
                   <h4>Offline-first + sync</h4>
                 </div>
                 <span class="branch">feature/offline-sync</span>
                 <p>MMKV / WatermelonDB. High value for health apps on poor connectivity.</p>
-                <div class="deps"><span class="dep">needs F0</span></div>
-              </div>
-              <div class="mod">
-                <div class="mod-top">
-                  <span class="id">F11</span>
-                  <h4>Forms + validation</h4>
-                </div>
-                <span class="branch">feature/forms</span>
-                <p>react-hook-form + zod. Consumed by auth, profile, intake.</p>
-                <div class="deps"><span class="dep">needs F0</span></div>
-              </div>
-              <div class="mod">
-                <div class="mod-top">
-                  <span class="id">F12</span>
-                  <h4>Localization / i18n</h4>
-                </div>
-                <span class="branch">feature/i18n</span>
-                <p>Cheap to add early, painful to retrofit.</p>
-                <div class="deps"><span class="dep">needs F0</span></div>
-              </div>
-              <div class="mod">
-                <div class="mod-top">
-                  <span class="id">F13</span>
-                  <h4>Deep linking</h4>
-                </div>
-                <span class="branch">feature/deep-linking</span>
-                <p>Universal links. Needed by auth callbacks + notifications.</p>
                 <div class="deps"><span class="dep">needs F0</span></div>
               </div>
               <div class="mod">
@@ -1187,15 +1206,6 @@
               <div class="mod health">
                 <div class="mod-top">
                   <span class="id">H2</span>
-                  <h4>FHIR client</h4>
-                </div>
-                <span class="branch">feature/fhir-client</span>
-                <p>Medplum or generic. Standardized data layer for health data.</p>
-                <div class="deps"><span class="dep">needs F0</span></div>
-              </div>
-              <div class="mod health">
-                <div class="mod-top">
-                  <span class="id">H3</span>
                   <h4>Consent + audit log</h4>
                 </div>
                 <span class="branch">feature/consent-audit</span>
@@ -1234,7 +1244,7 @@
             &nbsp;└─ <span class="dev">develop</span>
             <span class="note">← integration · features merge here behind flags</span><br />
             &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;├─ <span class="feat">feature/navigation-tabbar</span><br />
-            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;├─ <span class="feat">feature/firebase</span><br />
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;├─ <span class="feat">feature/payments</span><br />
             &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;├─ <span class="feat">feature/auth-social</span><br />
             &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└─ <span class="feat">…one branch per feature</span>
           </div>
@@ -1451,7 +1461,10 @@
                   <h3>Phase 0 — Foundation</h3>
                   <span class="when">~1 sprint</span><span class="gate">blocking · nothing else starts</span>
                 </div>
-                <p class="ph-sub">Build the ground everyone stands on.</p>
+                <p class="ph-sub">
+                  Build the ground everyone stands on — now includes Firebase, Push, Forms, and Deep linking,
+                  not just scaffold/nav/CI-CD/UI-kit. Nav-tabbar (F1) and i18n (F7) are already done.
+                </p>
                 <div class="tbl-wrap">
                   <table>
                     <thead>
@@ -1471,7 +1484,18 @@
                       </tr>
                       <tr>
                         <td>UI-leaning dev</td>
-                        <td>F3 UI kit + F1 navigation / tab-bar</td>
+                        <td>F3 UI kit + F1 navigation / tab-bar <em>(F1 already done)</em></td>
+                      </tr>
+                      <tr>
+                        <td>Dev A</td>
+                        <td>F4 Firebase + F5 Push notifications</td>
+                      </tr>
+                      <tr>
+                        <td>Dev C</td>
+                        <td>
+                          F6 Forms + validation (replaces the hand-rolled per-screen validation in auth) + F8
+                          Deep linking hardening <em>(F7 i18n already done)</em>
+                        </td>
                       </tr>
                     </tbody>
                   </table>
@@ -1498,19 +1522,9 @@
                     </thead>
                     <tbody>
                       <tr>
-                        <td>Dev A</td>
-                        <td>F4 Firebase</td>
-                        <td><code>F0</code></td>
-                      </tr>
-                      <tr>
                         <td>Dev B</td>
-                        <td>F5 Auth (Google / Apple)</td>
-                        <td><code>F0, F11</code></td>
-                      </tr>
-                      <tr>
-                        <td>Dev C</td>
-                        <td>F11 Forms + F12 i18n</td>
-                        <td><code>F0</code></td>
+                        <td>F9 Auth (Google / Apple)</td>
+                        <td><code>F0</code> (Forms is Foundation now, so no separate F-pick needed)</td>
                       </tr>
                       <tr>
                         <td>Dev D</td>
@@ -1542,23 +1556,18 @@
                     </thead>
                     <tbody>
                       <tr>
-                        <td>Dev A</td>
-                        <td>F9 Push notifications</td>
-                        <td><code>F4</code></td>
-                      </tr>
-                      <tr>
                         <td>Dev B</td>
-                        <td>F6 Payments</td>
+                        <td>F10 Payments</td>
                         <td><code>F0</code></td>
                       </tr>
                       <tr>
                         <td>Dev C</td>
-                        <td>F7 Chat</td>
-                        <td><code>F4, F9</code></td>
+                        <td>F11 Chat</td>
+                        <td><code>Foundation</code> (Firebase F4 + Push F5, both already default)</td>
                       </tr>
                       <tr>
                         <td>Dev D</td>
-                        <td>F8 Charts + F10 Offline sync</td>
+                        <td>F12 Charts + F13 Offline sync</td>
                         <td><code>F0</code></td>
                       </tr>
                     </tbody>
@@ -1575,8 +1584,9 @@
                   <span class="when">rolling</span>
                 </div>
                 <p class="ph-sub">
-                  Deep linking (F13), media (F14), maps (F15), onboarding (F18), settings/profile (F19), and health
-                  modules (H1–H3) leveraging your existing wearables work.
+                  Media (F14), maps (F15), onboarding (F18), settings/profile (F19), and health modules (H1–H2)
+                  leveraging your existing wearables work. Deep linking moved to Foundation (F8) — it's mostly
+                  done already, not an "as needed" item.
                 </p>
               </div>
             </div>
@@ -1607,8 +1617,10 @@
               with only the chosen features, injects env keys, adds config plugins.
             </li>
             <li>
-              <strong>Validation:</strong> checks the dependency graph — e.g. can't pick Chat without Firebase + Push —
-              and errors clearly.
+              <strong>Validation:</strong> checks the dependency graph — e.g. can't pick Onboarding without
+              Navigation + UI kit already on the baseline — and errors clearly. (Firebase/Push/Forms/i18n/Deep
+              linking no longer need this check — they're unconditional Foundation now, not a Selectable
+              combination to validate.)
             </li>
             <li>
               <strong>Golden tests:</strong> generate a few common combos in CI and confirm they build, so the generator
@@ -1630,7 +1642,10 @@
           </div>
           <ol class="actions reveal">
             <li>Lock the <strong>composition model</strong> — config-driven registry, not branch-merge (§01).</li>
-            <li>Stand up <strong>F0 + F1 + F2 + F3</strong> before assigning anything else.</li>
+            <li>
+              Stand up <strong>F0–F8</strong> before assigning anything else — scaffold, nav-tabbar
+              <em>(done)</em>, CI/CD, UI kit, Firebase, Push, Forms, i18n <em>(done)</em>, Deep linking.
+            </li>
             <li>
               Write <code>CONTRIBUTING.md</code> + ESLint / Prettier / Husky into the scaffold on
               <strong>day one</strong>.
