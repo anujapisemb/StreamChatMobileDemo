@@ -9,6 +9,11 @@ starter using a clean, scalable MVVM architecture. Its screens (Login, Register,
 demo/reference content, not a real product surface — it's the base other apps get forked from. See
 `docs/PROJECT_ROADMAP.md` for the phased roadmap on where a forked product should take it next.
 
+This repo is also evolving toward a config-driven, **selectable-feature boilerplate generator** — see
+`docs/boilerplate-plan.html` for the full module catalog (Foundation/Selectable/Health), branching model, and
+delivery phases. See **"Feature Branch Conventions"** below before starting work on any `feature/*` branch —
+it's what keeps every selectable-feature combination composable instead of a merge-conflict minefield.
+
 This repo is also the base used to turn design screens/prompts into working code with Claude. See
 **"Component Reuse Policy"** and **"Building a screen from a design or prompt"** below before implementing
 any screen — the short version: check `src/components/` first, reuse what exists, and only build new
@@ -285,6 +290,35 @@ shape, not just add a prop, to fit).
    the same concept).
 4. If an existing component is *close* but missing a variant/prop, extend it (add a prop/variant) rather than
    duplicating it as a new component.
+
+## Feature Branch Conventions
+
+Every module in `docs/boilerplate-plan.html`'s catalog (Foundation/Selectable/Health) is built on its own
+`feature/<name>` branch, one owner each, merging into `develop` behind a flag — never directly into `main`.
+This is what lets a future generator/portal compose any combination of selected features without an N-way
+merge conflict on every combination someone picks. Follow these rules on **every** feature branch, not just
+screens:
+
+1. **Register, don't hardwire.** A feature adds itself through the module registry / its own route group — it
+   never hand-edits a file another feature also depends on (root `_layout.tsx`, `package.json`, shared
+   navigation) to wire itself in. If the registry doesn't exist yet for what you're building, keep the
+   integration point as small and additive as possible and flag it clearly in the feature's doc (see below) so
+   it's easy to formalize later.
+2. **Public API is `index.ts` only.** Other features/routes import a feature's exports from its `index.ts`
+   barrel, never a deep path — this is what keeps a feature swappable/removable.
+3. **Feature flag, default off.** Every feature merges into `develop` disabled by default so `develop` stays
+   green even mid-build. (Existing screens like Login/Home/Settings predate this convention and aren't flagged
+   retroactively.)
+4. **Document the feature.** Every `feature/<name>` branch must include `docs/features/<name>.md`, based on
+   `docs/features/TEMPLATE.md` — this is the spec other owners and the eventual generator read to know what
+   the module needs (deps, env keys, native config, flag name). Keep it updated as the feature evolves, not
+   just written once at branch creation.
+5. **No secrets/PII in logs**, consistent with the `ApiClient` error-handling rules above.
+6. **Degrade gracefully if excluded.** A feature that depends on another (see the catalog's `needs F#` chips)
+   must not crash when generated without it — check availability, don't assume presence.
+7. Before opening a PR into `develop`, confirm the checklist in `docs/boilerplate-plan.html` §05 (flag added,
+   registers via registry, exports via `index.ts`, tests added, no secrets/PII, degrades gracefully, doc file
+   present/updated).
 
 ## Configuration Files
 
