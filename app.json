@@ -9,7 +9,7 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.anonymous.reactnative-expo-boilerplate-ts"
+      "bundleIdentifier": "com.mindbowser.rnexpoboilerplate"
     },
     "android": {
       "adaptiveIcon": {
@@ -19,7 +19,7 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.anonymous.reactnativeexpoboilerplatets"
+      "package": "com.mindbowser.rnexpoboilerplate"
     },
     "web": {
       "bundler": "metro",
