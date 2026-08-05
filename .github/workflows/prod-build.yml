@@ -1,8 +1,11 @@
 name: PROD Build (EAS)
 
-# Manual trigger only — a boilerplate should not burn EAS build minutes on every push.
+# Cloud build via EAS. Manual trigger only — a boilerplate should not burn EAS
+# build minutes on every push.
+#
 # Requires: a one-time `eas init` (fills extra.eas.projectId in app.config.ts) and an
-# EXPO_TOKEN secret on the `prod` environment.
+# EXPO_TOKEN secret on the `prod` environment. Setting `submit: true` additionally
+# requires the submit.prod profile in eas.json to be filled in with real values.
 
 on:
   workflow_dispatch:
@@ -16,6 +19,11 @@ on:
           - ios
           - android
         default: all
+      submit:
+        description: 'Submit to the store after a successful build'
+        required: false
+        type: boolean
+        default: false
 
 concurrency:
   group: prod-build-${{ github.ref }}
@@ -46,8 +54,12 @@ jobs:
       - name: Run EAS build for prod profile
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          # A boolean workflow_dispatch input arrives as the string 'true'/'false',
+          # so it must be compared explicitly rather than tested for truthiness.
+          AUTO_SUBMIT: ${{ inputs.submit == true && '--auto-submit' || '' }}
         run: |
           npx eas-cli build \
             --profile prod \
-            --platform ${{ github.event.inputs.platform || 'all' }} \
-            --non-interactive
+            --platform ${{ inputs.platform }} \
+            --non-interactive \
+            $AUTO_SUBMIT

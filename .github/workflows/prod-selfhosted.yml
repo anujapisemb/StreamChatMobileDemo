@@ -1,0 +1,100 @@
+name: PROD Build (Self-Hosted)
+
+# Builds on a self-hosted macOS runner via fastlane and uploads:
+#   iOS     -> TestFlight
+#   Android -> Firebase App Distribution
+#
+# Manual trigger only, so a shared runner is never consumed by an ordinary push.
+# Forks that want build-on-merge can add a `push:` block alongside workflow_dispatch.
+#
+# Runner requirements: Ruby 3.x (bundler), Xcode + command line tools, Android SDK.
+# Required secrets are listed in README.md under "Self-hosted builds (fastlane)".
+
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: 'Platform to build'
+        required: false
+        type: choice
+        options:
+          - all
+          - ios
+          - android
+        default: all
+
+concurrency:
+  group: prod-selfhosted-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  ios:
+    if: ${{ inputs.platform == 'all' || inputs.platform == 'ios' }}
+    name: iOS Build & TestFlight (prod)
+    runs-on: [self-hosted, macmini]
+    environment: prod
+    env:
+      APP_STORE_KEY_ID: ${{ secrets.APP_STORE_KEY_ID }}
+      APP_STORE_ISSUER_ID: ${{ secrets.APP_STORE_ISSUER_ID }}
+      APP_STORE_KEY_BASE64: ${{ secrets.APP_STORE_KEY_BASE64 }}
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: yarn
+
+      - name: Install JS dependencies
+        run: yarn install --frozen-lockfile --ignore-engines
+
+      - name: Install Ruby dependencies
+        run: bundle install
+
+      - name: Run Fastlane iOS beta lane
+        run: bundle exec fastlane ios beta env:prod
+
+  android:
+    if: ${{ inputs.platform == 'all' || inputs.platform == 'android' }}
+    name: Android Build & Firebase Distribution (prod)
+    runs-on: [self-hosted, macmini]
+    environment: prod
+    env:
+      FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
+      FIREBASE_APP_ID_PROD: ${{ secrets.FIREBASE_APP_ID_PROD }}
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: yarn
+
+      - name: Install JS dependencies
+        run: yarn install --frozen-lockfile --ignore-engines
+
+      - name: Install Ruby dependencies
+        run: bundle install
+
+      - name: Decode Android upload keystore
+        run: |
+          mkdir -p android-signing
+          echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 --decode > android-signing/upload-keystore.jks
+
+      - name: Run Fastlane Android beta lane
+        run: bundle exec fastlane android beta env:prod
+
+      - name: Remove decoded keystore
+        if: always()
+        run: rm -rf android-signing

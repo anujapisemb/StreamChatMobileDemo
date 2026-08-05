@@ -432,12 +432,43 @@ screens:
 - `expo-router`, `expo-localization`, and `expo-splash-screen` are registered as Expo config plugins in
   `app.config.ts`.
 - **Builds**: `eas.json` carries a matching profile per flavor. `dev`/`qa`/`stage`/`uat` are
-  `distribution: internal` (Android APK + iOS simulator); `prod` is `distribution: store` (Android app-bundle,
-  `autoIncrement: true`). Run them via `yarn build:<flavor>`.
+  `distribution: internal` (Android APK + ad-hoc iOS device builds); `prod` is `distribution: store` (Android
+  app-bundle, `autoIncrement: true`). Run them via `yarn build:<flavor>`.
 - Running an actual EAS build requires a one-time `eas init` — it links the Expo project and prints a
   `projectId` you must paste into `extra.eas.projectId` by hand, since EAS CLI can only auto-patch `app.json`,
   not a `.ts` config — plus an `EXPO_TOKEN` secret in CI. Neither is set up in the boilerplate.
-- Firebase/Sentry/biometrics integrations remain out of scope; add them as Expo config plugins if needed.
+- Sentry/biometrics integrations remain out of scope; add them as Expo config plugins if needed. Firebase
+  appears only as an App Distribution *target* for the Android release lane — there is no Firebase SDK in the app.
+
+### Release pipelines
+
+Two independent paths ship a build. Both read the same `app.config.ts` flavor config, so a build produced by
+either carries identical bundle ids and API URLs.
+
+| | EAS (cloud) | Self-hosted (fastlane) |
+|---|---|---|
+| Runs on | `ubuntu-latest`, builds in Expo's cloud | `[self-hosted, macmini]` |
+| Workflows | `<flavor>-build.yml` | `<flavor>-selfhosted.yml` |
+| iOS target | store/internal via `eas submit` (opt-in `submit` input) | TestFlight via `upload_to_testflight` |
+| Android target | Play Console via `eas submit` | Firebase App Distribution |
+| Needs | `EXPO_TOKEN`, `eas init` | Apple API key, Android keystore, Firebase token |
+
+**`fastlane/Fastfile` conventions** — two lanes, `ios beta` and `android beta`, both taking `env:<flavor>`:
+
+- **It reads `app.config.ts`, it does not restate it.** `expo_config(env)` shells out to
+  `APP_ENV=<env> npx expo config --type public --json` and parses the result, so the bundle identifier used
+  for signing/upload always matches what the app was actually built with. Don't reintroduce a hardcoded
+  per-flavor map of bundle ids — that's a second source of truth that silently drifts.
+- **The iOS scheme is derived, never hardcoded.** Expo names the Xcode project from `name` with
+  non-alphanumerics stripped, so "RN Boilerplate QA" becomes `RNBoilerplateQA.xcodeproj`. `ios_scheme` reads
+  that name off the generated project. A hardcoded scheme string breaks the moment a display name changes,
+  and is wrong for every flavor whose name contains a space.
+- **Prebuild is non-interactive via `CI=1`**, not `--non-interactive` — `expo prebuild` has no such flag and
+  warns as much.
+- `firebase_app_distribution` comes from a fastlane **plugin**; it's declared in `fastlane/Pluginfile` and
+  pulled in by the root `Gemfile`'s `eval_gemfile`. Without that the Android lane fails with "Could not find
+  action".
+- `Gemfile.lock` is intentionally not committed — the runner and local machines differ in Ruby version.
 
 ## Continuous Integration (`.github/workflows/`)
 
@@ -448,9 +479,18 @@ screens:
   produced by the `test:ci` script and `jest.config.js`'s `json-summary` reporter.
 - `gitleaks.yml` (+ `.gitleaks.toml`) — secret scanning on push/PR.
 - `{dev,qa,stage,uat,prod}-build.yml` — `workflow_dispatch`-only EAS builds per flavor (no auto-build on
-  push, by design). Blocked on the `eas init` / `EXPO_TOKEN` setup noted above.
+  push, by design). Two inputs: `platform` (`all`/`ios`/`android`) and `submit` (boolean, default `false`)
+  which appends `--auto-submit`. Blocked on the `eas init` / `EXPO_TOKEN` setup noted above.
+- `{dev,qa,stage,uat,prod}-selfhosted.yml` — `workflow_dispatch`-only fastlane builds on the mac mini runner.
+  Two jobs (`ios`, `android`) gated on the `platform` input; the Android job decodes
+  `ANDROID_KEYSTORE_BASE64` into `android-signing/upload-keystore.jks` before the lane and removes it after
+  (`if: always()`). Required secrets are tabulated in `README.md`.
 
 All workflows use `actions/setup-node` (Node 22, yarn cache) + `yarn install --frozen-lockfile --ignore-engines`.
+
+**A `boolean` `workflow_dispatch` input is not a shell boolean.** In an `if:`/`${{ }}` expression compare it
+explicitly (`inputs.submit == true`); interpolated into a `run:` step it renders as the string
+`true`/`false`, which is truthy either way in shell.
 
 ## Important Notes
 

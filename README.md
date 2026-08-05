@@ -164,8 +164,13 @@ yarn build:prod     # store-ready AAB (Android) + IPA (iOS), version auto-increm
 
 The `prod` profile in `eas.json` uses `distribution: store` with an Android **app-bundle** and
 `autoIncrement: true`, so its artifacts are directly uploadable to the Play Console / App Store Connect.
-The non-prod profiles (`yarn build:dev|qa|stage|uat`) produce internal-distribution APKs and iOS
-**simulator** builds — useful for QA, not uploadable to the stores.
+The non-prod profiles (`yarn build:dev|qa|stage|uat`) produce internal-distribution APKs and ad-hoc iOS
+device builds — installable by testers on registered devices, but not uploadable to the stores.
+
+The `<flavor>-build.yml` workflows take a **`submit`** boolean input (default `false`). Turning it on appends
+`--auto-submit`, so a successful build goes straight to TestFlight / the Play Console — which requires the
+matching `submit.<flavor>` profile in `eas.json` to be filled in (the checked-in values are
+`REPLACE_WITH_…` placeholders).
 
 > **First-time setup**: run `eas init` once to link the Expo project, then paste the printed `projectId`
 > into `extra.eas.projectId` in `app.config.ts` by hand — EAS CLI can only auto-patch `app.json`, not a
@@ -214,6 +219,53 @@ Then in Xcode:
 
 ---
 
+## 🏗 Self-hosted builds (fastlane)
+
+The second release path builds on your own macOS runner and uploads directly — **iOS → TestFlight**,
+**Android → Firebase App Distribution**. Driven by `fastlane/Fastfile`, triggered by the
+`<flavor>-selfhosted.yml` workflows, or run locally:
+
+```bash
+bundle install
+bundle exec fastlane ios beta env:qa
+bundle exec fastlane android beta env:qa
+```
+
+Each lane runs `expo prebuild --clean` for the requested flavor first, so `ios/`/`android/` are always
+regenerated from `app.config.ts` rather than assumed correct. Both lanes read the bundle identifier straight
+out of `app.config.ts` (via `expo config --json`), so there is no second list of bundle ids to keep in sync.
+
+**Runner requirements** — the workflows target `runs-on: [self-hosted, macmini]`; change that label to match
+your runner. It needs Ruby 3.x with Bundler, Xcode + command line tools, and the Android SDK. `Gemfile.lock`
+is intentionally not committed, since runner and developer machines commonly differ in Ruby version.
+
+### Required secrets
+
+Set these on the GitHub **environment** matching each flavor (`dev`/`qa`/`stage`/`uat`/`prod`):
+
+| Secret | Used by |
+| --- | --- |
+| `APP_STORE_KEY_ID`, `APP_STORE_ISSUER_ID`, `APP_STORE_KEY_BASE64`, `APPLE_TEAM_ID` | iOS lane → TestFlight (App Store Connect API key, `.p8` base64-encoded) |
+| `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` | Android lane release signing |
+| `FIREBASE_TOKEN`, `FIREBASE_APP_ID_{DEV,QA,STAGE,UAT,PROD}` | Android lane → Firebase App Distribution |
+| `EXPO_TOKEN` | EAS build / submit workflows |
+
+Optional: `FIREBASE_TESTER_GROUPS` overrides the App Distribution tester group (defaults to `qa-testers`).
+
+### Prerequisites no config can substitute for
+
+- **The App Store Connect app record must already exist** for every bundle identifier you upload. The iOS
+  lane calls `latest_testflight_build_number` to compute the next build number, which errors if the app was
+  never registered. Create each flavor's app in App Store Connect first.
+- **`eas init` must have populated `extra.eas.projectId`** in `app.config.ts` before any EAS workflow runs.
+- `firebase_cli_token` authentication is deprecated in favour of a service-account credentials file. It still
+  works today; worth migrating when convenient.
+
+The Android job decodes the keystore into `android-signing/` before the lane and deletes it afterwards.
+That directory, along with `*.jks`/`*.p8`/`*.ipa`/`*.apk`/`*.aab`, is gitignored — never commit signing material.
+
+---
+
 ## 🛠 Available Scripts
 
 **Development**
@@ -248,10 +300,13 @@ GitHub Actions workflows in `.github/workflows/`:
 - **`code-quality.yml`** — lint + typecheck on push/PR to `main`/`develop`. It deliberately skips tests; `pr-coverage.yml` owns those.
 - **`pr-coverage.yml`** — runs the Jest suite on PRs and posts a test + coverage summary comment, failing only if tests failed.
 - **`gitleaks.yml`** — secret scanning on push/PR (config in `.gitleaks.toml`).
-- **`{dev,qa,stage,uat,prod}-build.yml`** — manual (`workflow_dispatch`) EAS builds per flavor.
+- **`{dev,qa,stage,uat,prod}-build.yml`** — manual (`workflow_dispatch`) EAS cloud builds per flavor, with an opt-in `submit` input.
+- **`{dev,qa,stage,uat,prod}-selfhosted.yml`** — manual fastlane builds on the self-hosted macOS runner, uploading to TestFlight / Firebase App Distribution.
 
-The EAS build workflows require the one-time `eas init` described above plus an `EXPO_TOKEN` repository
-secret. Until both are in place, they will fail — everything else runs out of the box.
+Both build families are `workflow_dispatch`-only so neither EAS minutes nor a shared runner are consumed by
+an ordinary push; adding a `push:` trigger is a one-line change. They require the credentials listed under
+"Self-hosted builds (fastlane)" above — until those are set, the build workflows will fail while
+`code-quality`, `pr-coverage` and `gitleaks` run out of the box.
 
 ---
 

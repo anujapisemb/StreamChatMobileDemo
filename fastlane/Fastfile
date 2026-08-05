@@ -1,0 +1,170 @@
+# fastlane/Fastfile — self-hosted release lanes.
+#
+#   bundle exec fastlane ios beta env:qa        # → TestFlight
+#   bundle exec fastlane android beta env:qa    # → Firebase App Distribution
+#
+# Both lanes run `expo prebuild --clean` for the requested flavor first, so the
+# native projects are always regenerated from app.config.ts rather than assumed
+# to be present and correct. `ios/` and `android/` are gitignored by design.
+#
+# fastlane's working directory is this `fastlane/` folder, so every relative path
+# below is written from here — `../ios`, `../android`, `../android-signing` all
+# resolve to the repo root.
+
+require 'json'
+
+default_platform(:ios)
+
+FLAVORS = %w[dev qa stage uat prod].freeze
+
+def validate_env!(env)
+  UI.user_error!("Pass env:#{FLAVORS.join('|')}") if env.nil? || env.to_s.empty?
+  return if FLAVORS.include?(env)
+
+  UI.user_error!("Unknown env '#{env}'. Valid: #{FLAVORS.join(', ')}")
+end
+
+# Resolve the flavor's config from app.config.ts rather than duplicating bundle
+# ids in this file. app.config.ts is the single source of truth; a second copy
+# here would drift the first time someone renames a bundle id.
+def expo_config(env)
+  raw = nil
+  Dir.chdir('..') do
+    raw = `APP_ENV=#{env} npx expo config --type public --json`
+    UI.user_error!("`expo config` failed for env '#{env}'") unless $?.success?
+  end
+  JSON.parse(raw)
+rescue JSON::ParserError => e
+  UI.user_error!("Could not parse `expo config` output for env '#{env}': #{e.message}")
+end
+
+def run_prebuild(platform, env)
+  Dir.chdir('..') do
+    # `expo prebuild` has no --non-interactive flag (it warns "use $CI=1 instead"),
+    # so CI=1 is what actually suppresses its prompts.
+    sh({ 'APP_ENV' => env, 'CI' => '1' }, "npx expo prebuild --clean --platform #{platform}")
+  end
+end
+
+def ios_xcodeproj
+  project = Dir.glob('../ios/*.xcodeproj').first
+  UI.user_error!('No .xcodeproj under ios/ — did `expo prebuild` run?') if project.nil?
+  project
+end
+
+def ios_workspace
+  workspace = Dir.glob('../ios/*.xcworkspace').first
+  UI.user_error!('No .xcworkspace under ios/ — did `pod install` run?') if workspace.nil?
+  workspace
+end
+
+# Expo derives the Xcode project (and therefore scheme) name from `name` in
+# app.config.ts with non-alphanumerics stripped — "RN Boilerplate QA" becomes
+# "RNBoilerplateQA". Deriving it from the generated project keeps every flavor
+# working; hardcoding a per-flavor scheme silently breaks the moment a display
+# name changes.
+def ios_scheme
+  File.basename(ios_xcodeproj, '.xcodeproj')
+end
+
+def require_env!(key)
+  value = ENV[key]
+  UI.user_error!("Missing required environment variable #{key}") if value.nil? || value.empty?
+  value
+end
+
+platform :ios do
+  desc 'Build and upload an iOS build to TestFlight for a given flavor'
+  lane :beta do |options|
+    env = options[:env]
+    validate_env!(env)
+
+    bundle_id = expo_config(env).dig('ios', 'bundleIdentifier')
+    UI.user_error!("No ios.bundleIdentifier resolved for env '#{env}'") if bundle_id.nil?
+    team_id = require_env!('APPLE_TEAM_ID')
+
+    run_prebuild('ios', env)
+    cocoapods(podfile: '../ios/Podfile', clean_install: true)
+
+    api_key = app_store_connect_api_key(
+      key_id: require_env!('APP_STORE_KEY_ID'),
+      issuer_id: require_env!('APP_STORE_ISSUER_ID'),
+      key_content: require_env!('APP_STORE_KEY_BASE64'),
+      is_key_content_base64: true
+    )
+
+    # Requires the app record to already exist in App Store Connect for this
+    # bundle id; initial_build_number covers the "record exists, no builds yet" case.
+    next_build_number = latest_testflight_build_number(
+      app_identifier: bundle_id,
+      api_key: api_key,
+      initial_build_number: 0
+    ).to_i + 1
+
+    increment_build_number(
+      xcodeproj: ios_xcodeproj,
+      build_number: next_build_number.to_s
+    )
+
+    # Xcode-style automatic signing: xcodebuild creates/selects the certificate and
+    # provisioning profile itself via the App Store Connect API key, non-interactively —
+    # the CI equivalent of "Automatically manage signing" + picking the team in Xcode's UI.
+    gym(
+      workspace: ios_workspace,
+      scheme: ios_scheme,
+      destination: 'generic/platform=iOS', # == "Any iOS Device (arm64)"
+      export_method: 'app-store',
+      export_options: {
+        signingStyle: 'automatic',
+        teamID: team_id
+      },
+      xcargs: "-allowProvisioningUpdates DEVELOPMENT_TEAM=#{team_id} CODE_SIGN_STYLE=Automatic"
+    )
+
+    upload_to_testflight(
+      app_identifier: bundle_id,
+      api_key: api_key,
+      skip_waiting_for_build_processing: true
+    )
+  end
+end
+
+platform :android do
+  desc 'Build and upload an Android build to Firebase App Distribution for a given flavor'
+  lane :beta do |options|
+    env = options[:env]
+    validate_env!(env)
+
+    firebase_app_id = require_env!("FIREBASE_APP_ID_#{env.upcase}")
+    firebase_token = require_env!('FIREBASE_TOKEN')
+
+    run_prebuild('android', env)
+
+    keystore_path = File.expand_path('../android-signing/upload-keystore.jks')
+    unless File.exist?(keystore_path)
+      UI.user_error!(
+        "Missing keystore at #{keystore_path}. In CI it is decoded from the " \
+        'ANDROID_KEYSTORE_BASE64 secret; locally, place your upload keystore there.'
+      )
+    end
+
+    gradle(
+      task: 'assemble',
+      build_type: 'Release',
+      project_dir: '../android',
+      properties: {
+        'android.injected.signing.store.file' => keystore_path,
+        'android.injected.signing.store.password' => require_env!('ANDROID_KEYSTORE_PASSWORD'),
+        'android.injected.signing.key.alias' => require_env!('ANDROID_KEY_ALIAS'),
+        'android.injected.signing.key.password' => require_env!('ANDROID_KEY_PASSWORD')
+      }
+    )
+
+    firebase_app_distribution(
+      app: firebase_app_id,
+      apk_path: lane_context[SharedValues::GRADLE_APK_OUTPUT_PATH],
+      firebase_cli_token: firebase_token,
+      groups: ENV['FIREBASE_TESTER_GROUPS'] || 'qa-testers'
+    )
+  end
+end
