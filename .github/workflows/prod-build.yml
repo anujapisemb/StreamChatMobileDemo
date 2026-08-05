@@ -1,0 +1,53 @@
+name: PROD Build (EAS)
+
+# Manual trigger only — a boilerplate should not burn EAS build minutes on every push.
+# Requires: a one-time `eas init` (fills extra.eas.projectId in app.config.ts) and an
+# EXPO_TOKEN secret on the `prod` environment.
+
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: 'Platform to build'
+        required: false
+        type: choice
+        options:
+          - all
+          - ios
+          - android
+        default: all
+
+concurrency:
+  group: prod-build-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Trigger EAS Build (prod)
+    runs-on: ubuntu-latest
+    environment: prod
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: yarn
+
+      - name: Install dependencies
+        run: yarn install --frozen-lockfile --ignore-engines
+
+      - name: Run EAS build for prod profile
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          npx eas-cli build \
+            --profile prod \
+            --platform ${{ github.event.inputs.platform || 'all' }} \
+            --non-interactive

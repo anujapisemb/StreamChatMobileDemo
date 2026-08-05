@@ -21,7 +21,7 @@ jest-results.json
 # logs
 npm-debug.*
 yarn-debug.*
-bun-debug.*
+yarn-error.*
 
 # macOS
 .DS_Store

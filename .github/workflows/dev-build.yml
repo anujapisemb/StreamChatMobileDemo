@@ -1,0 +1,53 @@
+name: DEV Build (EAS)
+
+# Manual trigger only — a boilerplate should not burn EAS build minutes on every push.
+# Requires: a one-time `eas init` (fills extra.eas.projectId in app.config.ts) and an
+# EXPO_TOKEN secret on the `dev` environment.
+
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: 'Platform to build'
+        required: false
+        type: choice
+        options:
+          - all
+          - ios
+          - android
+        default: all
+
+concurrency:
+  group: dev-build-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Trigger EAS Build (dev)
+    runs-on: ubuntu-latest
+    environment: dev
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: yarn
+
+      - name: Install dependencies
+        run: yarn install --frozen-lockfile --ignore-engines
+
+      - name: Run EAS build for dev profile
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          npx eas-cli build \
+            --profile dev \
+            --platform ${{ github.event.inputs.platform || 'all' }} \
+            --non-interactive

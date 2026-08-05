@@ -1,0 +1,53 @@
+name: UAT Build (EAS)
+
+# Manual trigger only — a boilerplate should not burn EAS build minutes on every push.
+# Requires: a one-time `eas init` (fills extra.eas.projectId in app.config.ts) and an
+# EXPO_TOKEN secret on the `uat` environment.
+
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: 'Platform to build'
+        required: false
+        type: choice
+        options:
+          - all
+          - ios
+          - android
+        default: all
+
+concurrency:
+  group: uat-build-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Trigger EAS Build (uat)
+    runs-on: ubuntu-latest
+    environment: uat
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: yarn
+
+      - name: Install dependencies
+        run: yarn install --frozen-lockfile --ignore-engines
+
+      - name: Run EAS build for uat profile
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          npx eas-cli build \
+            --profile uat \
+            --platform ${{ github.event.inputs.platform || 'all' }} \
+            --non-interactive
