@@ -19,18 +19,19 @@
  *       import ja from './ja.json';
  *       resources: { ..., ja: { translation: ja } }
  *
- *  5. Mirror the change in app.json (native build-time config):
- *       "supportedLocales": { "ios": ["en", "de", "ja"], "android": [...] }
- *       Then run: bunx expo prebuild (or rebuild the native app)
+ *  5. Mirror the change in app.config.ts (native build-time config):
+ *       supportedLocales: { ios: ['en', 'de', 'ja'], android: [...] }
+ *       Then run: npx expo prebuild (or rebuild the native app)
  *
  * ─── Native vs JS config ──────────────────────────────────────────────────
  *
- *  app.json supportedLocales → build-time only → tells the OS which
+ *  app.config.ts supportedLocales → build-time only → tells the OS which
  *    languages exist so it selects the right locale for getLocales().
  *
  *  This file → runtime → drives i18next init, type-safety, and Settings UI.
  *
- *  The two must stay in sync manually. app.json cannot be read at runtime.
+ *  The two must stay in sync manually — the native config is baked in at
+ *  build time and cannot be read at runtime.
  */
 
 /** All languages the app supports. Derive everything else from this array. */

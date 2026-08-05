@@ -27,6 +27,7 @@ module.exports = [
       '**/*.d.ts',
       'eslint.config.cjs',
       'babel.config.js',
+      'commitlint.config.js',
       'jest.config.js',
     ],
   },

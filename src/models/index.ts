@@ -5,7 +5,8 @@ import { ImageProps, ImageSourcePropType } from 'react-native';
 import { SvgProps } from 'react-native-svg';
 
 // ─── Language ────────────────────────────────────────────────────────────────
-export type SupportedLanguage = 'en' | 'de';
+// `SupportedLanguage` lives in `src/i18n/config.ts`, derived from SUPPORTED_LANGUAGES
+// so the type and the runtime list can never disagree. Import it from there.
 
 // ─── User ────────────────────────────────────────────────────────────────────
 export interface User {

@@ -21,7 +21,25 @@ jest-results.json
 # logs
 npm-debug.*
 yarn-debug.*
-bun-debug.*
+yarn-error.*
+
+# fastlane
+# Gemfile.lock is deliberately not committed: the self-hosted runner and local
+# machines routinely differ in Ruby version, and a lock pinned from the wrong one
+# breaks `bundle install` on the other.
+Gemfile.lock
+fastlane/report.xml
+fastlane/Preview.html
+fastlane/test_output/
+
+# signing material & build artifacts — never commit these
+android-signing/
+*.p8
+*.jks
+*.keystore
+*.ipa
+*.apk
+*.aab
 
 # macOS
 .DS_Store

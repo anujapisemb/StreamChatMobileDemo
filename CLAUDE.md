@@ -20,7 +20,7 @@ any screen — the short version: check `src/components/` first, reuse what exis
 components when nothing already covers the need.
 
 **Tech Stack:**
-- Expo SDK 55 + React Native 0.83.2 + React 19.2 + TypeScript 5.9 (strict)
+- Expo SDK 57 + React Native 0.86.2 + React 19.2 + TypeScript 6.0 (strict)
 - `expo-router` for file-based navigation (`src/app/`)
 - MVVM per feature: View (`*.tsx`) / ViewModel (`*.viewmodel.ts`) / Styles (`*.styles.ts`)
 - MMKV for synchronous local storage (theme, language, auth token) via a subscriber-pattern store
@@ -29,20 +29,46 @@ components when nothing already covers the need.
 - Axios via `ApiClient` (`src/services/`) for all HTTP calls, with token-refresh interceptors
 - Poppins (4 weights) via `expo-font`, applied automatically through `ThemedText`
 - i18next + react-i18next + expo-localization for internationalization (English, German)
-- ESLint 9 + Prettier
+- Jest (`jest-expo` preset) + `@testing-library/react-native` for testing
+- ESLint 9 (flat config) + Prettier + Husky + lint-staged + commitlint
+
+**Package manager: `yarn` (classic v1).** The repo commits `yarn.lock`; use `yarn`/`npx`, not `bun`/`bunx`,
+so local runs match CI. Every command below assumes yarn.
 
 ## Common Commands
 
 ### Development
 ```bash
-bun run start                      # Start Expo dev server (Metro)
-bun run android                    # Build & run on Android (expo run:android)
-bun run ios                        # Build & run on iOS (expo run:ios, macOS only)
-bun run web                        # Run in a browser
+yarn start                         # Start Expo dev server (Metro)
+yarn android                       # Build & run on Android (expo run:android)
+yarn ios                           # Build & run on iOS (expo run:ios, macOS only)
+yarn web                           # Run in a browser
 ```
 
-There's no CLI-style `android:*`/`ios:*` flavor scripts — environment/build variants should be handled via
-EAS Build profiles (`eas.json`) if/when they're introduced, not native build flavors.
+### Environment flavors
+Five flavors — `dev`/`qa`/`stage`/`uat`/`prod` — selected by the `APP_ENV` env var that `app.config.ts`
+reads (see "Environment & Native Config" below). Each has a matching script; the bare `yarn start` above
+resolves to `dev`:
+```bash
+yarn start:qa                      # APP_ENV=qa expo start
+yarn android:uat                   # APP_ENV=uat expo run:android
+yarn ios:prod                      # APP_ENV=prod expo run:ios
+yarn build:prod                    # npx eas-cli build --profile prod --platform all
+```
+
+### Code Quality
+```bash
+yarn lint                          # Run ESLint
+yarn prettier                      # Format with Prettier
+```
+
+### Testing
+```bash
+yarn test                          # Run tests once
+yarn test --watch                  # Watch mode
+yarn test:coverage                 # Coverage report
+yarn test:ci                       # CI mode (coverage + jest-results.json for the PR comment)
+```
 
 ### Native projects
 This project does not check in `android/` or `ios/`. Generate them on demand when you need to run a full
@@ -55,6 +81,20 @@ cd ios && pod install && cd ..   # iOS only, macOS
 Don't hand-pin exact versions for `react-native`/`react-native-screens`/`react-native-svg`/
 `react-native-safe-area-context` etc. — run `npx expo install --fix` after adding or bumping any
 native dependency so versions stay aligned with the current Expo SDK.
+
+**Use `~`/exact ranges on SDK-managed deps, never `^`.** A caret lets a native dep float past the version
+Expo verified for the SDK, and the failure mode is ugly: `react-native-screens@4.26.2` under SDK 55 floated
+past `~4.23.0` and broke `pod install` with an opaque `[Codegen] Error: ... must be of type
+React.ElementRef<>` — the library had moved to a codegen API that RN 0.83's parser didn't accept yet.
+`expo install --fix` writes the correct ranges; `code-quality.yml` runs `npx expo install --check` on every
+PR so this drift fails CI instead of someone's prebuild. Note `--fix` needs a second pass to pick up
+`devDependencies` (`babel-preset-expo`, `jest-expo`, `eslint-config-expo`, `typescript`) — run it until
+`--check` reports clean.
+
+Packages Expo does **not** manage — `react-native-nitro-modules`, `react-native-mmkv`,
+`@gorhom/bottom-sheet`, `@react-native/jest-preset`, `test-renderer` — are invisible to both commands and
+must be bumped by hand on an SDK upgrade. All declare wildcard peer ranges, so nothing warns when they
+mismatch; the resolver will not catch it, only a build or test run will.
 
 ## Architecture & Directory Structure
 
@@ -150,8 +190,10 @@ resources — state naturally shaped as `{ data, loading, error }`):
 ### Internationalization
 - `src/i18n/index.ts` bootstraps i18next once, imported as a side effect from `src/app/_layout.tsx`.
 - Language priority: persisted MMKV preference → device locale (`expo-localization`) → `DEFAULT_LANGUAGE`.
-- Add a language by dropping a new JSON file in `src/i18n/`, registering it in the `resources` object in
-  `src/i18n/index.ts`, and extending the `SupportedLanguage` union in `src/models/index.ts`.
+- **`src/i18n/config.ts` is the single source of truth** — `SUPPORTED_LANGUAGES`, the `SupportedLanguage`
+  type derived from it, `DEFAULT_LANGUAGE`, and `LANGUAGE_LABELS` all live there, and its header comment has
+  the step-by-step for adding a locale. Don't reintroduce a parallel union in `src/models/index.ts`; a
+  duplicate lived there unused for a while and is exactly the kind of second source of truth that drifts.
 
 ### Theming
 - `useThemeColors` (`src/hooks/useThemeColors.ts`) resolves colors from system `useColorScheme()`, overridden
@@ -162,8 +204,10 @@ resources — state naturally shaped as `{ data, loading, error }`):
 - `src/services/ApiClient.ts` is the axios-based HTTP client — **all network calls go through it** (`ApiClient.get/post/put/delete`), no `fetch`/raw `axios` calls from ViewModels, Redux thunks, or components.
 - `src/services/Endpoints.ts` holds relative path constants (the axios instance already carries `baseURL`) —
   add new resources there rather than hardcoding path strings at call sites.
-- **Base URL**: read from `app.json`'s `expo.extra.apiBaseUrl` via `expo-constants` (no `.env.*`/
-  `react-native-config` system exists — real per-environment values are a future EAS-Build-profiles concern).
+- **Base URL**: read from `app.config.ts`'s per-flavor `expo.extra.apiBaseUrl` via `expo-constants`. There is
+  no `.env.*`/`react-native-config` system — per-environment URLs are selected by the `APP_ENV` env var that
+  `app.config.ts` reads (see "Environment & Native Config" below). Today's URLs are `example.com`
+  placeholders; a fork replaces them with its real endpoints.
 - **Auth token handling** is fully delegated to `authStore` (`src/store/authStore.ts`) — `ApiClient` never
   touches MMKV directly. Request interceptor attaches `Authorization: Bearer <token>`. On a 401, concurrent
   requests queue behind a single in-flight token refresh and replay once it resolves; on refresh failure or a
@@ -275,6 +319,13 @@ layout anyway (it just renders an oversized phone layout). Two separate, opt-in 
 5. **Compose existing components before writing raw `View`/`Text`/`TextInput`.** If a design shows a labeled
    switch, that's `ThemedToggle`, not a hand-built `Switch` + `Text` row. If it shows a card list, that's
    `Card` (+ `PaginatedList` if paginated/async), not a bespoke `FlatList`.
+6. **Every interactive element needs an accessible name.** An icon-only control and a `Pressable` row both
+   announce as a bare "button" without one. Beware the inverse too: putting `accessibilityLabel` on a
+   container *silences its children*, so a row label must carry everything the row says, not just its title.
+
+### Row-list cards own their padding
+A `Card` holding a list of rows takes `padding={false}` and each row supplies its own. A card's inset
+stacking on top of a row's is the recurring cause of "too much padding at the top and bottom".
 
 ### Adding a new component
 Only do this when the inventory above genuinely has no match (or an existing component would need to change
@@ -325,11 +376,37 @@ screens:
 ### TypeScript (`tsconfig.json`)
 - Extends `expo/tsconfig.base`, strict mode on.
 - `@/*` path alias maps to `src/*` (mirrored in `babel.config.js` via `babel-plugin-module-resolver`).
+- `types` is `["jest", "node"]` — `node` is what lets `app.config.ts` read `process.env.APP_ENV`.
 
-### ESLint
-- No `eslint.config.cjs`/`.prettierrc.json` are checked in yet, even though `eslint`/`eslint-config-expo`/
-  `prettier` are already listed as devDependencies — see `ESLint + Prettier + Pre-commit Hook Setup.md` in
-  the repo root for the proposed (not yet implemented) setup.
+### ESLint (`eslint.config.cjs`)
+- Flat config (ESLint v9), TypeScript-aware via `parserOptions.project`.
+- Root-level plain JS/CJS config files (`babel.config.js`, `commitlint.config.js`, `jest.config.js`,
+  `eslint.config.cjs`) are excluded from typed linting since they aren't included in `tsconfig.json`.
+- Enforces import ordering (external → internal `@/**` → sibling/parent → index) and alphabetized imports.
+- Unused vars are flagged unless prefixed with `_`.
+
+### Prettier (`.prettierrc.json`)
+- Tab width 2, print width 120, single quotes, trailing commas, arrow parens always.
+
+### Jest (`jest.config.js`)
+- `jest-expo` preset, pinned to Jest 29.x — `jest-expo`'s internals aren't compatible with Jest 30 yet;
+  don't bump the root `jest` devDependency without checking `jest-expo`'s pinned versions first. (Still
+  true on SDK 57: `jest-expo@57` depends on `@jest/globals`/`jest-snapshot` at `^29.2.1`.)
+- Two peer packages must stay installed or the suite won't even start: **`@react-native/jest-preset`**
+  (pinned to the RN version — `jest-expo` moved the RN preset out into it and now peer-depends on it) and
+  **`test-renderer`** (`@testing-library/react-native` v13+ replaced `react-test-renderer` with it). Neither
+  is auto-installed, and neither is covered by `expo install --check`.
+- `@testing-library/react-native`'s `render()` is **async** since v14 — `await render(...)` in every test,
+  or queries land on a `Promise` instead of the result.
+- `jest.setup.ts` mocks `react-native-mmkv` with an in-memory `Map` so storage-backed hooks/stores are
+  testable without a native MMKV binding.
+- `@/*` alias mapped via `moduleNameMapper`.
+- Coverage collected from `src/**`, excluding test files and `src/app/**` (routing glue, not logic).
+
+### Git hooks (`.husky/`) & commitlint
+- `pre-commit` runs `npx lint-staged` → ESLint `--fix` + Prettier on staged `.{js,jsx,ts,tsx}`.
+- `commit-msg` runs commitlint with `@commitlint/config-conventional`, so commit subjects must be
+  conventional (`feat:`, `fix:`, `chore:` …). Config lives in `commitlint.config.js`.
 
 ### Babel (`babel.config.js`)
 - `babel-preset-expo` + `babel-plugin-module-resolver` (`@` → `./src`) + `react-native-reanimated/plugin`
@@ -355,16 +432,88 @@ screens:
 5. Add a thin route file under `src/app/` (inside `(auth)` or `(tabs)` as appropriate, or a new route group
    if the design introduces a new top-level flow) that imports and renders the feature component. Routes
    contain no UI or logic of their own.
-6. Run `bunx tsc --noEmit` before considering the screen done (no lint config exists yet to also run).
+6. Run `yarn lint`, `npx tsc --noEmit`, and `yarn test` before considering the screen done.
+
+### Testing
+- Test files are colocated with the source they test (e.g. `ThemedText.test.tsx` next to `ThemedText.tsx`).
+- Use `@testing-library/react-native`'s `render`/`screen` queries; avoid snapshot-only tests.
+- Mock native/Expo modules at the `jest.setup.ts` level if a new dependency needs it (follow the
+  `react-native-mmkv` mock as the pattern), rather than mocking inline per test file.
 
 ## Environment & Native Config
 
-- No `react-native-config`/`.env.*` per-flavor setup and no checked-in native projects. All native
-  configuration (bundle identifier, icons, splash screen, plugins) lives in `app.json`.
+- No `react-native-config`/`.env.*` per-flavor setup and no checked-in native projects — intentionally so,
+  since this stays a managed Expo project. All config (bundle identifier, display name, icons, splash screen,
+  plugins) lives in **`app.config.ts`**, which replaced `app.json` so the config can be computed per flavor.
+- **Flavors**: `app.config.ts` reads `process.env.APP_ENV` (`dev`/`qa`/`stage`/`uat`/`prod`, defaulting to
+  `dev`) and resolves `name`, `ios.bundleIdentifier`/`android.package`, and `extra.apiBaseUrl` from a single
+  `FLAVORS` map. Non-prod flavors get a suffixed bundle id (`…​.qa`, `…​.uat`) so all five can be installed
+  side by side; `prod` keeps the unsuffixed, store-registered id. A fork changes `BASE_BUNDLE_ID`, the display
+  names and the placeholder `example.com` API URLs — nothing else.
 - `expo-router`, `expo-localization`, and `expo-splash-screen` are registered as Expo config plugins in
-  `app.json`.
-- If real multi-environment builds or Firebase/Sentry/biometrics integrations are needed, add them as Expo
-  config plugins and/or EAS Build profiles.
+  `app.config.ts`.
+- **Builds**: `eas.json` carries a matching profile per flavor. `dev`/`qa`/`stage`/`uat` are
+  `distribution: internal` (Android APK + ad-hoc iOS device builds); `prod` is `distribution: store` (Android
+  app-bundle, `autoIncrement: true`). Run them via `yarn build:<flavor>`.
+- Running an actual EAS build requires a one-time `eas init` — it links the Expo project and prints a
+  `projectId` you must paste into `extra.eas.projectId` by hand, since EAS CLI can only auto-patch `app.json`,
+  not a `.ts` config — plus an `EXPO_TOKEN` secret in CI. Neither is set up in the boilerplate.
+- Sentry/biometrics integrations remain out of scope; add them as Expo config plugins if needed. Firebase
+  appears only as an App Distribution *target* for the Android release lane — there is no Firebase SDK in the app.
+
+### Release pipelines
+
+Two independent paths ship a build. Both read the same `app.config.ts` flavor config, so a build produced by
+either carries identical bundle ids and API URLs.
+
+| | EAS (cloud) | Self-hosted (fastlane) |
+|---|---|---|
+| Runs on | `ubuntu-latest`, builds in Expo's cloud | `[self-hosted, macmini]` |
+| Workflows | `<flavor>-build.yml` | `<flavor>-selfhosted.yml` |
+| iOS target | store/internal via `eas submit` (opt-in `submit` input) | TestFlight via `upload_to_testflight` |
+| Android target | Play Console via `eas submit` | Firebase App Distribution |
+| Needs | `EXPO_TOKEN`, `eas init` | Apple API key, Android keystore, Firebase token |
+
+**`fastlane/Fastfile` conventions** — two lanes, `ios beta` and `android beta`, both taking `env:<flavor>`:
+
+- **It reads `app.config.ts`, it does not restate it.** `expo_config(env)` shells out to
+  `APP_ENV=<env> npx expo config --type public --json` and parses the result, so the bundle identifier used
+  for signing/upload always matches what the app was actually built with. Don't reintroduce a hardcoded
+  per-flavor map of bundle ids — that's a second source of truth that silently drifts.
+- **The iOS scheme is derived, never hardcoded.** Expo names the Xcode project from `name` with
+  non-alphanumerics stripped, so "RN Boilerplate QA" becomes `RNBoilerplateQA.xcodeproj`. `ios_scheme` reads
+  that name off the generated project. A hardcoded scheme string breaks the moment a display name changes,
+  and is wrong for every flavor whose name contains a space.
+- **Prebuild is non-interactive via `CI=1`**, not `--non-interactive` — `expo prebuild` has no such flag and
+  warns as much.
+- `firebase_app_distribution` comes from a fastlane **plugin**; it's declared in `fastlane/Pluginfile` and
+  pulled in by the root `Gemfile`'s `eval_gemfile`. Without that the Android lane fails with "Could not find
+  action".
+- `Gemfile.lock` is intentionally not committed — the runner and local machines differ in Ruby version.
+
+## Continuous Integration (`.github/workflows/`)
+
+- `code-quality.yml` — `expo install --check` + lint + `tsc --noEmit` on push/PR to `main`/`develop`. It
+  deliberately does **not** run tests; `pr-coverage.yml` owns that. The dependency check runs first because
+  it's the cheapest step and a drifted native dep invalidates the other two signals anyway — see
+  "Native projects" above for what it's guarding against.
+- `pr-coverage.yml` — runs `yarn test:ci` on PRs and posts a test/coverage summary comment, then fails the
+  job only if tests failed. It consumes `jest-results.json` and `coverage/coverage-summary.json`, both
+  produced by the `test:ci` script and `jest.config.js`'s `json-summary` reporter.
+- `gitleaks.yml` (+ `.gitleaks.toml`) — secret scanning on push/PR.
+- `{dev,qa,stage,uat,prod}-build.yml` — `workflow_dispatch`-only EAS builds per flavor (no auto-build on
+  push, by design). Two inputs: `platform` (`all`/`ios`/`android`) and `submit` (boolean, default `false`)
+  which appends `--auto-submit`. Blocked on the `eas init` / `EXPO_TOKEN` setup noted above.
+- `{dev,qa,stage,uat,prod}-selfhosted.yml` — `workflow_dispatch`-only fastlane builds on the mac mini runner.
+  Two jobs (`ios`, `android`) gated on the `platform` input; the Android job decodes
+  `ANDROID_KEYSTORE_BASE64` into `android-signing/upload-keystore.jks` before the lane and removes it after
+  (`if: always()`). Required secrets are tabulated in `README.md`.
+
+All workflows use `actions/setup-node` (Node 22, yarn cache) + `yarn install --frozen-lockfile --ignore-engines`.
+
+**A `boolean` `workflow_dispatch` input is not a shell boolean.** In an `if:`/`${{ }}` expression compare it
+explicitly (`inputs.submit == true`); interpolated into a `run:` step it renders as the string
+`true`/`false`, which is truthy either way in shell.
 
 ## Important Notes
 

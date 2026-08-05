@@ -12,7 +12,7 @@ Project path:
 
 Project type:
 - React Native app
-- Expo SDK 55
+- Expo SDK 57
 - TypeScript
 - expo-router
 - MVVM-inspired architecture
@@ -116,7 +116,7 @@ Project path:
 
 Project type:
 - React Native app
-- Expo SDK 55
+- Expo SDK 57
 - TypeScript
 - expo-router
 - MVVM-inspired architecture
