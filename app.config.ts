@@ -16,7 +16,7 @@ type Flavor = 'dev' | 'qa' | 'stage' | 'uat' | 'prod';
 const DEFAULT_FLAVOR: Flavor = 'dev';
 const FLAVOR = (process.env.APP_ENV as Flavor | undefined) ?? DEFAULT_FLAVOR;
 
-const BASE_BUNDLE_ID = 'com.mindbowser.rnexpoboilerplate';
+const BASE_BUNDLE_ID = 'com.mindbowser.rn.expoboilerplate';
 
 /**
  * Placeholder API URLs — replace per project. `prod` intentionally carries no

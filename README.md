@@ -125,11 +125,11 @@ Non-prod flavors get a suffixed bundle identifier so all five can be installed s
 
 | Flavor  | Display name         | Bundle ID                                | API base URL                     |
 | ------- | -------------------- | ---------------------------------------- | -------------------------------- |
-| `dev`   | RN Boilerplate Dev   | `com.mindbowser.rnexpoboilerplate.dev`   | `https://dev-api.example.com`    |
-| `qa`    | RN Boilerplate QA    | `com.mindbowser.rnexpoboilerplate.qa`    | `https://qa-api.example.com`     |
-| `stage` | RN Boilerplate Stage | `com.mindbowser.rnexpoboilerplate.stage` | `https://stage-api.example.com`  |
-| `uat`   | RN Boilerplate UAT   | `com.mindbowser.rnexpoboilerplate.uat`   | `https://uat-api.example.com`    |
-| `prod`  | RN Boilerplate       | `com.mindbowser.rnexpoboilerplate`       | `https://api.example.com`        |
+| `dev`   | RN Boilerplate Dev   | `com.mindbowser.rn.expoboilerplate.dev`   | `https://dev-api.example.com`   |
+| `qa`    | RN Boilerplate QA    | `com.mindbowser.rn.expoboilerplate.qa`    | `https://qa-api.example.com`    |
+| `stage` | RN Boilerplate Stage | `com.mindbowser.rn.expoboilerplate.stage` | `https://stage-api.example.com` |
+| `uat`   | RN Boilerplate UAT   | `com.mindbowser.rn.expoboilerplate.uat`   | `https://uat-api.example.com`   |
+| `prod`  | RN Boilerplate       | `com.mindbowser.rn.expoboilerplate`       | `https://api.example.com`       |
 
 > The URLs above are **placeholders**. When forking, change `BASE_BUNDLE_ID`, the display names, and the API
 > URLs in `app.config.ts` — that's the only file that needs editing.
