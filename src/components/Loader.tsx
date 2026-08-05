@@ -75,7 +75,7 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.xl,
   },
   overlay: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     backgroundColor: 'rgba(0,0,0,0.35)',
     alignItems: 'center',
     justifyContent: 'center',

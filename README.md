@@ -1,10 +1,10 @@
 # React Native Expo MVVM Boilerplate (TypeScript) 🚀
 
-A production-ready React Native boilerplate built using **Expo SDK 55**, **TypeScript**, and a clean, scalable **MVVM** architecture tailored for modern React Native development.
+A production-ready React Native boilerplate built using **Expo SDK 57**, **TypeScript**, and a clean, scalable **MVVM** architecture tailored for modern React Native development.
 
 ## 🌟 Key Features
 
-- **Expo SDK 55**: The latest and greatest from Expo, optimized for performance, scalability, and stability.
+- **Expo SDK 57**: The latest and greatest from Expo (React Native 0.86), optimized for performance, scalability, and stability.
 - **TypeScript First**: Strictly typed codebase for a better developer experience and fewer runtime errors.
 - **Clean MVVM Architecture**: Clear separation of concerns between Views (UI components), ViewModels (custom hooks for business logic), and Models (data definitions).
 - **File-based Navigation (expo-router)**: Intuitive and scalable routing using the built-in `src/app/` directory.
@@ -29,7 +29,7 @@ This boilerplate uses a hybrid MVVM (Model-View-ViewModel) pattern adapted speci
 
 ## 📂 Folder Structure
 
-The boilerplate strictly adheres to an organized SDK 55 `src/` directory convention:
+The boilerplate strictly adheres to an organized SDK 57 `src/` directory convention:
 
 ```text
 src/
@@ -63,10 +63,10 @@ Follow these steps to generate and run this project locally.
 
 ### Prerequisites
 
-- [Node.js](https://nodejs.org/) (v22+)
+- [Node.js](https://nodejs.org/) (v22+ — Expo SDK 57 / React Native 0.86 requires ≥ 20.19.4)
 - `yarn` (classic v1) — this repo commits `yarn.lock`, so use yarn rather than npm/bun to keep the lockfile and CI consistent.
 - [Expo Go](https://expo.dev/client) app installed on your physical iOS or Android device (for on-device testing).
-- (Optional) [Xcode](https://developer.apple.com/xcode/) for running the iOS Simulator.
+- (Optional, iOS builds) [Xcode](https://developer.apple.com/xcode/) **26.4+** on macOS **13.4+** — SDK 57 raised these minimums and targets iOS 16.4+.
 - (Optional) [Android Studio](https://developer.android.com/studio) for running an Android Emulator.
 
 ### Installation
@@ -105,6 +105,34 @@ Follow these steps to generate and run this project locally.
    ```bash
    yarn start
    ```
+
+### Troubleshooting prebuild / `pod install`
+
+**`pod install` fails with a `[Codegen] Error: ... must be of type React.ElementRef<>` (or any other codegen error).**
+A native dependency has floated off the version Expo verified for this SDK, and its codegen spec now targets
+a newer React Native than the one installed. Check first, then realign:
+
+```bash
+npx expo install --check
+```
+
+If it reports drift, fix it with Expo's resolver rather than hand-editing versions — and run it twice, since
+the first pass only covers `dependencies` and a second is needed for `devDependencies`:
+
+```bash
+npx expo install --fix
+```
+
+CI runs `expo install --check` on every PR, so this should rarely reach your machine. Note that
+`react-native-nitro-modules`, `react-native-mmkv`, `@gorhom/bottom-sheet`, `@react-native/jest-preset`, and
+`test-renderer` are **not** Expo-managed — neither command touches them, so bump them by hand when upgrading
+the SDK.
+
+**`pod install` fails with `Unicode Normalization not appropriate for ASCII-8BIT`.**
+CocoaPods needs a UTF-8 locale. Either add `export LANG=en_US.UTF-8` to your shell profile, or run the
+command as `LANG=en_US.UTF-8 pod install`.
+
+**Anything else.** `npx expo-doctor@latest` covers config-schema and dependency problems the above two miss.
 
 ### Running the App
 
@@ -297,7 +325,7 @@ That directory, along with `*.jks`/`*.p8`/`*.ipa`/`*.apk`/`*.aab`, is gitignored
 
 GitHub Actions workflows in `.github/workflows/`:
 
-- **`code-quality.yml`** — lint + typecheck on push/PR to `main`/`develop`. It deliberately skips tests; `pr-coverage.yml` owns those.
+- **`code-quality.yml`** — Expo dependency-drift check (`expo install --check`) + lint + typecheck on push/PR to `main`/`develop`. It deliberately skips tests; `pr-coverage.yml` owns those.
 - **`pr-coverage.yml`** — runs the Jest suite on PRs and posts a test + coverage summary comment, failing only if tests failed.
 - **`gitleaks.yml`** — secret scanning on push/PR (config in `.gitleaks.toml`).
 - **`{dev,qa,stage,uat,prod}-build.yml`** — manual (`workflow_dispatch`) EAS cloud builds per flavor, with an opt-in `submit` input.

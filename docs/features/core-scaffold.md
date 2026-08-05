@@ -16,7 +16,7 @@ TypeScript, folder structure, theming, and env/flavor config that every other mo
 Foundation — the base every generated project needs regardless of which Selectable/Health modules are picked.
 
 ## Dependencies & setup
-Already in place: Expo SDK 55 + TypeScript strict, MVVM folder structure (`src/features/<domain>/<Feature>/`),
+Already in place: Expo SDK 57 + TypeScript strict, MVVM folder structure (`src/features/<domain>/<Feature>/`),
 `useThemeColors`/MMKV-backed theming, path aliases (`@/*`), ESLint/Prettier/Husky/Jest tooling (see
 `eslint.config.cjs`, `.prettierrc.json`, `.husky/`).
 

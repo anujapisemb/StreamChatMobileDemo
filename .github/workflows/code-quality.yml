@@ -1,7 +1,8 @@
 name: Code Quality
 
-# Lint + typecheck only. Tests are not run here — pr-coverage.yml runs the suite
-# and reports it on the PR; duplicating it would double CI time for no extra signal.
+# Dependency-drift check + lint + typecheck. Tests are not run here — pr-coverage.yml
+# runs the suite and reports it on the PR; duplicating it would double CI time for no
+# extra signal.
 
 on:
   push:
@@ -33,6 +34,12 @@ jobs:
 
       - name: Install dependencies
         run: yarn install --frozen-lockfile --ignore-engines
+
+      # Fails if any SDK-managed dependency has floated off the version Expo verified
+      # for this SDK. Without this, drift only surfaces as an opaque codegen crash
+      # during `expo prebuild` on a developer's machine.
+      - name: Check Expo dependency versions
+        run: npx expo install --check
 
       - name: Lint
         run: yarn lint

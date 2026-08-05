@@ -20,7 +20,7 @@ any screen — the short version: check `src/components/` first, reuse what exis
 components when nothing already covers the need.
 
 **Tech Stack:**
-- Expo SDK 55 + React Native 0.83.2 + React 19.2 + TypeScript 5.9 (strict)
+- Expo SDK 57 + React Native 0.86.2 + React 19.2 + TypeScript 6.0 (strict)
 - `expo-router` for file-based navigation (`src/app/`)
 - MVVM per feature: View (`*.tsx`) / ViewModel (`*.viewmodel.ts`) / Styles (`*.styles.ts`)
 - MMKV for synchronous local storage (theme, language, auth token) via a subscriber-pattern store
@@ -81,6 +81,20 @@ cd ios && pod install && cd ..   # iOS only, macOS
 Don't hand-pin exact versions for `react-native`/`react-native-screens`/`react-native-svg`/
 `react-native-safe-area-context` etc. — run `npx expo install --fix` after adding or bumping any
 native dependency so versions stay aligned with the current Expo SDK.
+
+**Use `~`/exact ranges on SDK-managed deps, never `^`.** A caret lets a native dep float past the version
+Expo verified for the SDK, and the failure mode is ugly: `react-native-screens@4.26.2` under SDK 55 floated
+past `~4.23.0` and broke `pod install` with an opaque `[Codegen] Error: ... must be of type
+React.ElementRef<>` — the library had moved to a codegen API that RN 0.83's parser didn't accept yet.
+`expo install --fix` writes the correct ranges; `code-quality.yml` runs `npx expo install --check` on every
+PR so this drift fails CI instead of someone's prebuild. Note `--fix` needs a second pass to pick up
+`devDependencies` (`babel-preset-expo`, `jest-expo`, `eslint-config-expo`, `typescript`) — run it until
+`--check` reports clean.
+
+Packages Expo does **not** manage — `react-native-nitro-modules`, `react-native-mmkv`,
+`@gorhom/bottom-sheet`, `@react-native/jest-preset`, `test-renderer` — are invisible to both commands and
+must be bumped by hand on an SDK upgrade. All declare wildcard peer ranges, so nothing warns when they
+mismatch; the resolver will not catch it, only a build or test run will.
 
 ## Architecture & Directory Structure
 
@@ -376,7 +390,14 @@ screens:
 
 ### Jest (`jest.config.js`)
 - `jest-expo` preset, pinned to Jest 29.x — `jest-expo`'s internals aren't compatible with Jest 30 yet;
-  don't bump the root `jest` devDependency without checking `jest-expo`'s pinned versions first.
+  don't bump the root `jest` devDependency without checking `jest-expo`'s pinned versions first. (Still
+  true on SDK 57: `jest-expo@57` depends on `@jest/globals`/`jest-snapshot` at `^29.2.1`.)
+- Two peer packages must stay installed or the suite won't even start: **`@react-native/jest-preset`**
+  (pinned to the RN version — `jest-expo` moved the RN preset out into it and now peer-depends on it) and
+  **`test-renderer`** (`@testing-library/react-native` v13+ replaced `react-test-renderer` with it). Neither
+  is auto-installed, and neither is covered by `expo install --check`.
+- `@testing-library/react-native`'s `render()` is **async** since v14 — `await render(...)` in every test,
+  or queries land on a `Promise` instead of the result.
 - `jest.setup.ts` mocks `react-native-mmkv` with an in-memory `Map` so storage-backed hooks/stores are
   testable without a native MMKV binding.
 - `@/*` alias mapped via `moduleNameMapper`.
@@ -472,8 +493,10 @@ either carries identical bundle ids and API URLs.
 
 ## Continuous Integration (`.github/workflows/`)
 
-- `code-quality.yml` — lint + `tsc --noEmit` on push/PR to `main`/`develop`. It deliberately does **not** run
-  tests; `pr-coverage.yml` owns that.
+- `code-quality.yml` — `expo install --check` + lint + `tsc --noEmit` on push/PR to `main`/`develop`. It
+  deliberately does **not** run tests; `pr-coverage.yml` owns that. The dependency check runs first because
+  it's the cheapest step and a drifted native dep invalidates the other two signals anyway — see
+  "Native projects" above for what it's guarding against.
 - `pr-coverage.yml` — runs `yarn test:ci` on PRs and posts a test/coverage summary comment, then fails the
   job only if tests failed. It consumes `jest-results.json` and `coverage/coverage-summary.json`, both
   produced by the `test:ci` script and `jest.config.js`'s `json-summary` reporter.
