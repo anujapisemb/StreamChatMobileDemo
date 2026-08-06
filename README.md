@@ -88,8 +88,12 @@ Follow these steps to generate and run this project locally.
    Since this boilerplate uses custom native configurations (e.g., `react-native-mmkv`, `expo-router`), you need to generate the `ios` and `android` directories if you plan to build the app locally or run it on a simulator/device without Expo Go.
 
    ```bash
-   npx expo prebuild --clean
+   yarn prebuild:dev
    ```
+
+   Pick the flavor you intend to run — `prebuild:dev|qa|stage|uat|prod`. The bundle id and app name are baked
+   into the generated projects, so **re-run this whenever you switch flavors**. See
+   [Environments](#-environments) for the full explanation.
 
 4. **Install iOS Pods (macOS only)**:
    If you are developing for iOS, you must install the CocoaPods dependencies after prebuilding.
@@ -162,19 +166,103 @@ Non-prod flavors get a suffixed bundle identifier so all five can be installed s
 > The URLs above are **placeholders**. When forking, change `BASE_BUNDLE_ID`, the display names, and the API
 > URLs in `app.config.ts` — that's the only file that needs editing.
 
-Each flavor has matching scripts; a bare `yarn start` resolves to `dev`:
+### How `APP_ENV` works
+
+`APP_ENV` is the **only** switch. `app.config.ts` reads it at config-evaluation time and resolves `name`,
+`ios.bundleIdentifier`/`android.package` and `extra.apiBaseUrl` from its `FLAVORS` map. Every flavor script
+is just that variable prefixed onto an ordinary Expo command — there is no `.env` file and no
+`react-native-config`:
 
 ```bash
-yarn start:qa        # APP_ENV=qa expo start
-yarn android:uat     # APP_ENV=uat expo run:android
-yarn ios:prod        # APP_ENV=prod expo run:ios
+yarn start:qa        # === APP_ENV=qa expo start
 ```
 
-To verify what a flavor resolves to without building:
+If `APP_ENV` is unset it falls back to `dev`, which is why a bare `yarn start` works.
+
+### Day-to-day commands
+
+```bash
+yarn start:qa        # Metro against the QA config
+yarn android:uat     # build & run the UAT flavor on Android
+yarn ios:prod        # build & run the prod flavor on iOS
+```
+
+### Prebuilding a flavor
+
+The native `ios/`/`android/` projects are **generated**, not committed, and the flavor's bundle id and app
+name are baked into them. So when you switch flavors you must regenerate:
+
+```bash
+yarn prebuild:qa
+```
+
+That is shorthand for `APP_ENV=qa expo prebuild --clean`. One platform at a time:
+
+```bash
+APP_ENV=uat npx expo prebuild --clean --platform ios
+APP_ENV=prod npx expo prebuild --clean --platform android
+```
+
+iOS needs pods afterwards:
+
+```bash
+cd ios && pod install && cd ..
+```
+
+Three things to know:
+
+- **Always pass `--clean` when switching flavors.** Without it you keep the previous flavor's native project
+  while the JS config moves on — the resulting bundle-id mismatch usually surfaces much later as a confusing
+  signing or upload failure.
+- **In scripts and CI, use `CI=1` — not `--non-interactive`.** `expo prebuild` has no such flag; it prints
+  `--non-interactive is not supported, use $CI=1 instead` and carries on prompting. This is what
+  `fastlane/Fastfile` does:
+  ```bash
+  APP_ENV=qa CI=1 npx expo prebuild --clean --platform ios
+  ```
+- **The Xcode project name changes per flavor.** Expo derives it from the display name with
+  non-alphanumerics stripped, so `APP_ENV=qa` produces `ios/RNBoilerplateQA.xcodeproj`, not a fixed name.
+  Never hardcode a scheme; derive it (see `ios_scheme` in `fastlane/Fastfile`).
+
+### Verifying a flavor
+
+Check what a flavor resolves to without building anything:
 
 ```bash
 APP_ENV=qa npx expo config --type public
 ```
+
+Expect the QA display name, a `.qa`-suffixed bundle id, and the QA `apiBaseUrl`. Add `--json` for a
+machine-readable form — that is exactly how the fastlane lanes read the bundle id, so `app.config.ts` stays
+the single source of truth.
+
+### Where `APP_ENV` comes from in each context
+
+You never set `APP_ENV` by hand outside a local shell — each entry point supplies it, and all four converge on
+the same `app.config.ts`:
+
+| Context | How the flavor is set |
+| --- | --- |
+| Local scripts | The script itself — `"start:qa": "APP_ENV=qa expo start"` in `package.json` |
+| EAS cloud build | `eas.json` → the profile's `"env": { "APP_ENV": "qa" }` block |
+| Self-hosted fastlane | The lane argument — `bundle exec fastlane ios beta env:qa`, which `run_prebuild` turns into `APP_ENV=qa` |
+| Bare `expo` command | Whatever you export; unset falls back to `dev` |
+
+Because a build only ever gets its identity from `app.config.ts`, an artifact produced by EAS and one produced
+by the self-hosted runner for the same flavor carry identical bundle ids and API URLs.
+
+### Adding or changing a flavor
+
+Edit the `FLAVORS` map in `app.config.ts`, then mirror it in three places or the new flavor will be
+half-wired:
+
+1. `eas.json` — a `build` profile (and a `submit` profile if it will be uploaded) with the matching `env`.
+2. `package.json` — the `start:`/`android:`/`ios:`/`prebuild:`/`build:` scripts.
+3. `.github/workflows/` — a `<flavor>-build.yml` and `<flavor>-selfhosted.yml`, plus a GitHub environment of
+   that name holding the secrets.
+
+`fastlane/Fastfile` needs only its `FLAVORS` list extended — it reads bundle ids from `app.config.ts` rather
+than restating them.
 
 ---
 
@@ -301,7 +389,10 @@ That directory, along with `*.jks`/`*.p8`/`*.ipa`/`*.apk`/`*.aab`, is gitignored
 - `yarn start` — start the Expo dev server (resolves to the `dev` flavor).
 - `yarn android` / `yarn ios` / `yarn web` — build and run natively / in a browser.
 - `yarn start:<flavor>` / `yarn android:<flavor>` / `yarn ios:<flavor>` — same, for a specific flavor.
-- `npx expo prebuild` — auto-generate the `ios` and `android` native folders from `app.config.ts`.
+- `yarn prebuild:<flavor>` — regenerate `ios/` and `android/` from `app.config.ts` for that flavor
+  (`APP_ENV=<flavor> expo prebuild --clean`). Required whenever you switch flavors.
+
+`<flavor>` is one of `dev`/`qa`/`stage`/`uat`/`prod` throughout.
 
 **Quality**
 

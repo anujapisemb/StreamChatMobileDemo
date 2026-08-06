@@ -53,8 +53,12 @@ resolves to `dev`:
 yarn start:qa                      # APP_ENV=qa expo start
 yarn android:uat                   # APP_ENV=uat expo run:android
 yarn ios:prod                      # APP_ENV=prod expo run:ios
+yarn prebuild:qa                   # APP_ENV=qa expo prebuild --clean
 yarn build:prod                    # npx eas-cli build --profile prod --platform all
 ```
+
+`APP_ENV` is the only switch — there is no `.env` file. Every flavor script is that variable prefixed onto
+an ordinary Expo command, and `app.config.ts` reads it at config-evaluation time. Unset ⇒ `dev`.
 
 ### Code Quality
 ```bash
@@ -72,11 +76,23 @@ yarn test:ci                       # CI mode (coverage + jest-results.json for t
 
 ### Native projects
 This project does not check in `android/` or `ios/`. Generate them on demand when you need to run a full
-native build (e.g. adding a config plugin that needs a rebuild):
+native build (e.g. adding a config plugin that needs a rebuild). **Prebuild is flavor-specific** — the bundle
+id and app name are baked into the generated projects, so pass the flavor and re-run when switching:
 ```bash
-npx expo prebuild --clean
+yarn prebuild:qa                 # === APP_ENV=qa expo prebuild --clean
 cd ios && pod install && cd ..   # iOS only, macOS
 ```
+Single platform: `APP_ENV=uat npx expo prebuild --clean --platform ios`.
+
+Three prebuild rules that have each already cost someone time:
+- **Always `--clean` when switching flavors.** Otherwise the previous flavor's native project survives while
+  the JS config moves on, and the bundle-id mismatch only surfaces at signing/upload.
+- **Non-interactive means `CI=1`, not `--non-interactive`.** `expo prebuild` has no such flag — it prints
+  `--non-interactive is not supported, use $CI=1 instead` and keeps prompting. See `run_prebuild` in
+  `fastlane/Fastfile`.
+- **The Xcode project/scheme name is flavor-dependent.** Expo strips non-alphanumerics from the display name,
+  so `APP_ENV=qa` yields `ios/RNBoilerplateQA.xcodeproj`. Never hardcode a scheme — derive it, as `ios_scheme`
+  does.
 
 Don't hand-pin exact versions for `react-native`/`react-native-screens`/`react-native-svg`/
 `react-native-safe-area-context` etc. — run `npx expo install --fix` after adding or bumping any
