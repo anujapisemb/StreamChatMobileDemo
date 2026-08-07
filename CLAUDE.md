@@ -170,7 +170,7 @@ the real source.
 - `src/app/_layout.tsx` is the root layout: initializes i18n as a side-effect import, loads Poppins fonts
   behind an `expo-splash-screen` gate, wraps the tree in `GestureHandlerRootView` → Redux `Provider` →
   `SafeAreaProvider` → `ToastProvider`, and renders the root `Stack`.
-- `experiments.typedRoutes` is enabled in `app.json`, so route names are typed — prefer `router.push('/...')`
+- `experiments.typedRoutes` is enabled in `app.config.ts`, so route names are typed — prefer `router.push('/...')`
   with the generated route types over hardcoded strings where possible.
 
 ### State Management
@@ -297,7 +297,7 @@ layout anyway (it just renders an oversized phone layout). Two separate, opt-in 
   branching** (column counts, side-by-side vs. stacked, navigation shape) rather than number-scaling.
   Reactive via `useWindowDimensions()` (updates live on rotation/iPad Split View), breakpoint is
   `Math.min(width, height) >= 600` (Android's `sw600dp` convention — orientation-independent).
-  `app.json`'s `orientation` is `"default"` (not locked to portrait) so rotation can actually happen.
+  `app.config.ts`'s `orientation` is `"default"` (not locked to portrait) so rotation can actually happen.
 
 **Already applied, not just available** — two real usages to copy from rather than inventing the pattern:
 - `AppPageTemplate` (used by every screen) caps content at a max width and centers it on tablet via
