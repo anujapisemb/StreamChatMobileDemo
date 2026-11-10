@@ -543,3 +543,20 @@ import { Button } from '../../components'; // ❌ Avoid
 ### Storage Keys
 Keep storage key constants colocated with the module that owns them (see `authStore.ts`,
 `useThemeColors.ts`) rather than centralizing them in a shared enum — this keeps ownership of each key clear.
+
+## Claude workflow pack (`.claude/`)
+
+Project skills/agents for Expo work — this `CLAUDE.md` wins wherever they disagree. Repo-specific overrides
+of their generic advice (MMKV session token, typed route literals, web `localStorage` shim) live at the top
+of `.claude/lessons.md`.
+
+| Skill | Use when |
+|---|---|
+| `expo-planning` | "add X", a ticket, anything >2 files |
+| `ship-feature` | 3+ files / multiple screens — runs `standards-auditor` → `implementer`s + `test-writer` → `reviewer` |
+| `expo-code-review` | PR number/URL, "is this ok to merge" |
+| `root-cause` | "I changed it and nothing happened" |
+| `run-expo` | start Metro, simulators, jest |
+| `expo-ui-consistency` | responsive / visual QA across screens |
+
+Regenerate `.claude/metrics.md` with `bash .claude/scripts/measure.sh`. Don't commit `.claude/settings.local.json`.
