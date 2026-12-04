@@ -466,8 +466,14 @@ screens:
   `FLAVORS` map. Non-prod flavors get a suffixed bundle id (`…​.qa`, `…​.uat`) so all five can be installed
   side by side; `prod` keeps the unsuffixed, store-registered id. A fork changes `BASE_BUNDLE_ID`, the display
   names and the placeholder `example.com` API URLs — nothing else.
-- `expo-router`, `expo-localization`, and `expo-splash-screen` are registered as Expo config plugins in
-  `app.config.ts`.
+- `expo-router`, `expo-localization`, `expo-splash-screen` and `expo-build-properties` are registered as Expo
+  config plugins in `app.config.ts`.
+- **iOS 27 / Xcode 27 — scene lifecycle.** Apps built with the iOS 27 SDK are terminated at launch unless
+  they adopt the UIKit scene lifecycle. SDK 57's template doesn't, so `app.config.ts` sets
+  `expo-build-properties` → `ios.enableSceneSupport: true` (needs `expo` ≥ 57.0.23). It adds
+  `UIApplicationSceneManifest` to `Info.plist` and moves React Native startup to `EXExpoAppSceneDelegate`.
+  Never hand-edit `ios/` to fix this — `prebuild --clean` wipes it. **Remove the option when upgrading to
+  Expo SDK 58+**, which includes scene support in its template (the option becomes a no-op there).
 - **Builds**: `eas.json` carries a matching profile per flavor. `dev`/`qa`/`stage`/`uat` are
   `distribution: internal` (Android APK + ad-hoc iOS device builds); `prod` is `distribution: store` (Android
   app-bundle, `autoIncrement: true`). Run them via `yarn build:<flavor>`.
