@@ -1,6 +1,6 @@
 import React from 'react';
 import { render } from '@testing-library/react-native';
-import { ThemedText } from './ThemedText';
+import { ThemedText } from '@/components';
 
 describe('ThemedText', () => {
   it('renders its children', async () => {

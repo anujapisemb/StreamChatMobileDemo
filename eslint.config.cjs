@@ -92,4 +92,11 @@ module.exports = [
       'no-control-regex': 0,
     },
   },
+  // Jest mock factories must use require() — jest.mock() is hoisted above ES imports.
+  {
+    files: ['jest.setup.ts', '__tests__/**'],
+    rules: {
+      '@typescript-eslint/no-require-imports': 'off',
+    },
+  },
 ];
