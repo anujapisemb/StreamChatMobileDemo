@@ -74,6 +74,9 @@ yarn test:coverage                 # Coverage report
 yarn test:ci                       # CI mode (coverage + jest-results.json for the PR comment)
 ```
 
+Tests live in the root `__tests__/` folder, mirroring `src/`. See "Testing" under "Development Workflow"
+for the structure and rules.
+
 ### Native projects
 This project does not check in `android/` or `ios/`. Generate them on demand when you need to run a full
 native build (e.g. adding a config plugin that needs a rebuild). **Prebuild is flavor-specific** — the bundle
@@ -448,13 +451,66 @@ screens:
 5. Add a thin route file under `src/app/` (inside `(auth)` or `(tabs)` as appropriate, or a new route group
    if the design introduces a new top-level flow) that imports and renders the feature component. Routes
    contain no UI or logic of their own.
-6. Run `yarn lint`, `npx tsc --noEmit`, and `yarn test` before considering the screen done.
+6. Add a ViewModel test at `__tests__/features/<domain>/<Feature>.viewmodel.test.ts` (see "Testing" below)
+   covering validation, the happy path, and navigation.
+7. Run `yarn lint`, `npx tsc --noEmit`, and `yarn test` before considering the screen done.
 
 ### Testing
-- Test files are colocated with the source they test (e.g. `ThemedText.test.tsx` next to `ThemedText.tsx`).
-- Use `@testing-library/react-native`'s `render`/`screen` queries; avoid snapshot-only tests.
-- Mock native/Expo modules at the `jest.setup.ts` level if a new dependency needs it (follow the
-  `react-native-mmkv` mock as the pattern), rather than mocking inline per test file.
+
+**Where tests go.** All tests live in the root `__tests__/` folder, mirroring `src/` — never next to the source
+file. Only files named `*.test.ts(x)` run.
+
+```
+__tests__/
+├── components/<Component>.test.tsx               # src/components/<Component>.tsx
+├── hooks/<hook>.test.ts                          # src/hooks/<hook>.ts
+├── store/<store>.test.ts                         # src/store/<store>.ts
+├── services/<Service>.test.ts                    # src/services/<Service>.ts
+├── redux/<Slice>.test.ts                         # src/redux/reducer/<Slice>/index.ts
+├── i18n/<file>.test.ts                           # src/i18n/<file>.ts
+├── features/<domain>/<Feature>.viewmodel.test.ts # src/features/<domain>/<Feature>/<Feature>.viewmodel.ts
+└── utils/
+    ├── test-utils.tsx                            # helper, not a suite: renderWithProviders, createTestStore
+    └── <util>.test.ts                            # src/utils/<util>.ts
+```
+
+**What to test for each kind of file** — copy the existing test of the same kind as the template:
+
+| Source | What to cover | Template |
+|---|---|---|
+| ViewModel | Validation errors, happy path (state + side effect), navigation calls | `features/auth/Login.viewmodel.test.ts` |
+| Component | Renders content; props change behaviour (disabled, loading, variant) | `components/Button.test.tsx` |
+| Hook | Returned values, updates after `act()` | `hooks/useThemeColors.test.ts` |
+| MMKV store | Getters/setters, subscribers notified, unsubscribe | `store/authStore.test.ts` |
+| Redux slice | Thunk fulfilled + rejected (spy on `ApiClient`), each reducer | `redux/ExampleSlice.test.ts` |
+| ApiClient | Through the real interceptors, faking only axios' adapter | `services/ApiClient.test.ts` |
+
+**Rules**
+- Import source via the `@/` alias, through the module's `index.ts` barrel where one exists (`@/components`,
+  `@/services`) — the same public API the app uses.
+- Test ViewModels with `renderHook` rather than rendering the whole screen — that's where the logic lives.
+  Views only need a test when they have conditional rendering worth checking.
+- Use `@testing-library/react-native` queries (`screen.getByRole`/`getByText`); prefer role + accessible
+  name. No snapshot-only tests.
+- RNTL v14 is async: `await render(...)`, `await renderHook(...)`, `await fireEvent.press(...)`,
+  `await act(async () => ...)`.
+- Components that call `useToast()` or Redux hooks: render with `renderWithProviders` from
+  `__tests__/utils/test-utils.tsx`. When you register a new reducer in `src/redux/app/store.ts`, add it to
+  `createTestStore` there too.
+- Never call the network. Spy on `ApiClient` (`jest.spyOn(ApiClient, 'get').mockResolvedValue(...)`) in
+  slice/ViewModel tests; only `ApiClient.test.ts` goes one level lower, to axios.
+- Call `storage.clearAll()` in `beforeEach` in any test that touches MMKV (auth, theme, language). Restore
+  spies with `jest.restoreAllMocks()` in `afterEach`. `jest.clearAllMocks()` already runs after every test.
+- Use fake timers (`jest.useFakeTimers()` + `advanceTimersByTime`) for code with `setTimeout`, never real
+  waits.
+- Assert on visible text with `t('key')`, not hardcoded English — the real i18n runs in tests.
+
+**Mocks.** Every package mock lives in `jest.setup.ts` — never `jest.mock()` a package inside a test file,
+and no `__mocks__/` folder. Already mocked: `react-native-mmkv` (in-memory store), `expo-router` (get the
+shared `jest.fn()` router via the mocked `useRouter()`), reanimated, worklets, gesture-handler,
+safe-area-context. `jest-expo` already mocks `expo-*` modules and asset imports. When a new native
+dependency breaks tests, add its `jest.mock()` to `jest.setup.ts` — use the package's official jest mock if
+it ships one.
 
 ## Environment & Native Config
 
