@@ -1,0 +1,4 @@
+settings.local.json
+skills/run-expo/shots/
+**/__pycache__/
+*.pyc
