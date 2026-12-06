@@ -4256,15 +4256,6 @@ expo-asset@~57.0.22:
     "@expo/image-utils" "^0.11.7"
     expo-constants "~57.0.25"
 
-expo-build-properties@~57.0.24:
-  version "57.0.24"
-  resolved "https://registry.yarnpkg.com/expo-build-properties/-/expo-build-properties-57.0.24.tgz#1ec81208c842cbe0264f1d377e7f1ca628ce9c14"
-  integrity sha512-It3ffT/i0ebJpTA2yiKVPBsKpeBNB6c7MDnHElOTXJVkM8+TT29oG4N4y20wUlDbTNjcMGGnLxuDyF28305tmw==
-  dependencies:
-    "@expo/schema-utils" "^57.0.3"
-    resolve-from "^5.0.0"
-    semver "^7.6.0"
-
 expo-constants@~57.0.24, expo-constants@~57.0.25:
   version "57.0.25"
   resolved "https://registry.yarnpkg.com/expo-constants/-/expo-constants-57.0.25.tgz#96c853505cdbfc4890ac05b06f7260db8d83aa6f"
