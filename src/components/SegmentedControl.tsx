@@ -134,7 +134,7 @@ function Segment({ label, active, colors, onPress }: SegmentProps) {
     >
       <ThemedText
         variant="label"
-        style={dynamicStyles.text}
+        style={[styles.segmentText, dynamicStyles.text]}
       >
         {label}
       </ThemedText>
@@ -163,6 +163,11 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     alignItems: 'center',
     borderWidth: 1.5,
+    paddingHorizontal: Spacing.xs,
+    justifyContent: 'center',
+  },
+  segmentText: {
+    textAlign: 'center',
   },
   pressed: {
     opacity: 0.75,

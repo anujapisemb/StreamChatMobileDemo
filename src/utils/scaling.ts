@@ -1,7 +1,8 @@
 /**
  * Opt-in device-relative scaling helpers.
  *
- * Spacing/Typography/Radius tokens stay fixed by default — every screen is
+ * Spacing/Radius tokens stay fixed (Typography.fontSize is the exception —
+ * built from normalize() below). Every screen is
  * built and reviewed against their literal values. Reach for these helpers
  * only for specific elements that should scale with device size (e.g. a
  * hero image or logo), not as a blanket replacement for the design tokens.
@@ -31,5 +32,14 @@ export const moderateScale = (size: number, factor = 0.5): number => size + (sca
 export const moderateVerticalScale = (size: number, factor = 0.5): number =>
   size + (verticalScale(size) - size) * factor;
 
-/** Font-size scaling — a smaller damping factor plus pixel rounding for crisp text rendering. */
-export const normalize = (size: number): number => PixelRatio.roundToNearestPixel(moderateScale(size, 0.3));
+/**
+ * Font-size scaling — dampened (factor 0.3) and pixel-rounded for crisp text.
+ * Uses the device's SHORT side so the result doesn't depend on the
+ * orientation the app happened to launch in (a phone in landscape must not
+ * get tablet-sized fonts). Typography.fontSize is built from this.
+ */
+export const normalize = (size: number): number => {
+  const { width, height } = getWindow();
+  const ratio = Math.min(width, height) / BASE_WIDTH;
+  return PixelRatio.roundToNearestPixel(size + (size * ratio - size) * 0.3);
+};

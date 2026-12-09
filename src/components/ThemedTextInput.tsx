@@ -83,6 +83,7 @@ export function ThemedTextInput({
           onSubmitEditing={onSubmitEditing}
           editable={editable}
           autoCorrect={false}
+          maxFontSizeMultiplier={Typography.maxFontSizeMultiplier}
         />
         {secureTextEntry && (
           <Pressable

@@ -5,9 +5,11 @@
  * Tab bar styling is driven by the active theme colors.
  */
 import React from 'react';
-import { Platform } from 'react-native';
+import { Platform, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
+import { ThemedText } from '@/components';
+import { Typography } from '@/constants';
 import { useAppTranslation } from '@/hooks/useAppTranslation';
 import { useThemeColors } from '@/hooks/useThemeColors';
 
@@ -30,10 +32,15 @@ export default function TabLayout(): React.ReactElement {
           paddingBottom: Platform.OS === 'ios' ? 0 : 8,
           height: Platform.OS === 'ios' ? 88 : 64,
         },
-        tabBarLabelStyle: {
-          fontSize: 11,
-          fontWeight: '600',
-        },
+        // ThemedText = Poppins + capped OS font scale, so labels fit the fixed bar height.
+        tabBarLabel: ({ color, children }) => (
+          <ThemedText
+            variant="caption"
+            style={[styles.tabLabel, { color }]}
+          >
+            {children}
+          </ThemedText>
+        ),
       }}
     >
       <Tabs.Screen
@@ -65,3 +72,9 @@ export default function TabLayout(): React.ReactElement {
     </Tabs>
   );
 }
+
+const styles = StyleSheet.create({
+  tabLabel: {
+    fontFamily: Typography.fontFamily.semiBold,
+  },
+});
