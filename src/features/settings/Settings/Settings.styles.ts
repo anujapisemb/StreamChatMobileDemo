@@ -21,6 +21,7 @@ export const createSettingsStyles = (colors: ReturnType<typeof useThemeColors>['
       gap: Spacing.sm,
     },
     logoutText: {
+      flexShrink: 1,
       color: colors.danger,
       fontFamily: Typography.fontFamily.medium,
     },

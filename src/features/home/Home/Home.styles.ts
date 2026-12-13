@@ -27,6 +27,7 @@ export const createHomeStyles = (colors: ReturnType<typeof useThemeColors>['colo
       marginBottom: Spacing.sm,
     },
     greetingText: {
+      flexShrink: 1, // wrap at large text sizes instead of pushing the icon off screen
       marginRight: Spacing.sm,
     },
   });

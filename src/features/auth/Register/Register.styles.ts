@@ -24,6 +24,7 @@ export const createRegisterStyles = (colors: ReturnType<typeof useThemeColors>['
     },
     footer: {
       flexDirection: 'row',
+      flexWrap: 'wrap',
       justifyContent: 'center',
       alignItems: 'center',
       gap: Spacing.xs,

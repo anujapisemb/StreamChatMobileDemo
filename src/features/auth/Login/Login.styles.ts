@@ -37,6 +37,7 @@ export const createLoginStyles = (colors: ReturnType<typeof useThemeColors>['col
     },
     footer: {
       flexDirection: 'row',
+      flexWrap: 'wrap',
       justifyContent: 'center',
       alignItems: 'center',
       gap: Spacing.xs,
