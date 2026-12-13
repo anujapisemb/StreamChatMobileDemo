@@ -185,14 +185,14 @@ export function ToastProvider({ children }: { children: React.ReactNode }): Reac
                 {toast.title ? (
                   <Animated.Text
                     style={[styles.toastTitle, { color: colors.text }]}
-                    numberOfLines={1}
+                    maxFontSizeMultiplier={Typography.maxFontSizeMultiplier}
                   >
                     {toast.title}
                   </Animated.Text>
                 ) : null}
                 <Animated.Text
                   style={[styles.toastMessage, { color: colors.textMuted }]}
-                  numberOfLines={2}
+                  maxFontSizeMultiplier={Typography.maxFontSizeMultiplier}
                 >
                   {toast.message}
                 </Animated.Text>
@@ -251,12 +251,12 @@ const styles = StyleSheet.create({
   },
   toastTitle: {
     fontSize: Typography.fontSize.sm,
-    fontWeight: Typography.fontWeight.semiBold,
+    fontFamily: Typography.fontFamily.semiBold,
     marginBottom: 2,
   },
   toastMessage: {
     fontSize: Typography.fontSize.sm,
-    fontWeight: Typography.fontWeight.regular,
+    fontFamily: Typography.fontFamily.regular,
   },
   closeButton: {
     padding: Spacing.xs,

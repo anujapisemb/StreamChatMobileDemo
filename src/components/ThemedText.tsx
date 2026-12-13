@@ -41,6 +41,7 @@ export function ThemedText({
   return (
     <Text
       numberOfLines={numberOfLines}
+      maxFontSizeMultiplier={Typography.maxFontSizeMultiplier}
       style={[styles.base, variantStyles[variant], dynamicStyles.text, style]}
     >
       {children}

@@ -288,9 +288,23 @@ Shared hooks (`src/hooks/`):
 
 ### Responsive Scaling & Tablet Support
 
-`Spacing`/`Typography`/`Radius` stay **fixed, unscaled** by default — every screen is built and reviewed
-against their literal values, and uniformly inflating them on larger screens doesn't produce a good tablet
-layout anyway (it just renders an oversized phone layout). Two separate, opt-in tools instead:
+`Spacing`/`Radius` stay **fixed, unscaled** — uniformly inflating them on larger screens doesn't produce a
+good tablet layout (it just renders an oversized phone layout).
+
+**Font sizes are the exception — they scale twice:**
+- **Device size:** `Typography.fontSize.*` is built from `normalize()` at module load (dampened 0.3, based on
+  the screen's *short* side so landscape launch doesn't inflate fonts). Same idea as the old RN-CLI
+  boilerplate's `M_*` constants, gentler on tablets.
+- **User's OS font setting** (iOS Dynamic Type / Android font size): respected, but capped at
+  `Typography.maxFontSizeMultiplier` (1.3). `ThemedText`, `ThemedTextInput`, the toast and the tab-bar label
+  pass it. **Any new raw `<Text>`/`<TextInput>` must pass `maxFontSizeMultiplier={Typography.maxFontSizeMultiplier}`**
+  — never `allowFontScaling={false}` (breaks accessibility).
+  **Enforced by ESLint**: importing `Text`/`TextInput` from `react-native` or rendering `Animated.Text` under
+  `src/` fails `yarn lint`, except in the three files allow-listed in `eslint.config.cjs`.
+- **Never truncate to make big text fit** (`numberOfLines`/ellipsis). Text wraps; containers holding text use
+  `minHeight`/padding, never a fixed `height`.
+
+Two separate, opt-in layout tools besides that:
 
 - **`src/utils/scaling.ts`** (`scale`, `verticalScale`, `moderateScale`, `moderateVerticalScale`, `normalize`)
   — device-relative sizing for *specific elements* that need it (a hero image, a logo circle), computed from

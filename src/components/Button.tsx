@@ -100,5 +100,6 @@ const styles = StyleSheet.create({
   label: {
     fontSize: Typography.fontSize.md,
     fontFamily: Typography.fontFamily.semiBold,
+    textAlign: 'center', // long/large-font labels wrap centered instead of truncating
   } as TextStyle,
 });
