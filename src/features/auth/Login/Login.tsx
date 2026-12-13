@@ -5,12 +5,8 @@
  * ForgotPassword. All state and logic live in useLoginViewModel().
  */
 import React from 'react';
-import { Pressable, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import { AppPageTemplate } from '@/components/AppPageTemplate';
-import { Button } from '@/components/Button';
-import { ThemedText } from '@/components/ThemedText';
-import { ThemedTextInput } from '@/components/ThemedTextInput';
+import { View } from 'react-native';
+import { AppIcon, AppPageTemplate, Button, ThemedText, ThemedTextInput } from '@/components';
 import { Spacing } from '@/constants/Spacing';
 import { createLoginStyles } from './Login.styles';
 import { useLoginViewModel } from './Login.viewmodel';
@@ -42,7 +38,7 @@ export function Login(): React.ReactElement {
       {/* Logo */}
       <View style={styles.logoContainer}>
         <View style={styles.logoCircle}>
-          <Ionicons
+          <AppIcon
             name="lock-closed-outline"
             size={32}
             color={colors.primary}
@@ -91,14 +87,12 @@ export function Login(): React.ReactElement {
         />
 
         {/* Forgot Password link */}
-        <Pressable
+        <Button
+          variant="link"
+          title={t('auth.login.forgotPassword')}
           onPress={handleGoToForgotPassword}
-          style={styles.forgotPasswordRow}
-          accessibilityRole="button"
-          accessibilityLabel={t('auth.login.forgotPassword')}
-        >
-          <ThemedText style={styles.forgotPasswordText}>{t('auth.login.forgotPassword')}</ThemedText>
-        </Pressable>
+          style={styles.forgotPassword}
+        />
       </View>
 
       {/* Sign In button */}
@@ -119,13 +113,11 @@ export function Login(): React.ReactElement {
         >
           {t('auth.login.noAccount')}
         </ThemedText>
-        <Pressable
+        <Button
+          variant="link"
+          title={t('auth.login.signUp')}
           onPress={handleGoToRegister}
-          accessibilityRole="button"
-          accessibilityLabel={t('auth.login.signUp')}
-        >
-          <ThemedText style={styles.footerLink}>{t('auth.login.signUp')}</ThemedText>
-        </Pressable>
+        />
       </View>
     </AppPageTemplate>
   );

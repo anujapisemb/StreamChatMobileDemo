@@ -6,9 +6,8 @@
  */
 import React from 'react';
 import { Platform, StyleSheet } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
-import { ThemedText } from '@/components';
+import { AppIcon, ThemedText } from '@/components';
 import { Typography } from '@/constants';
 import { useAppTranslation } from '@/hooks/useAppTranslation';
 import { useThemeColors } from '@/hooks/useThemeColors';
@@ -48,7 +47,7 @@ export default function TabLayout(): React.ReactElement {
         options={{
           title: t('home.title'),
           tabBarIcon: ({ color }) => (
-            <Ionicons
+            <AppIcon
               name="home"
               size={28}
               color={color}
@@ -61,7 +60,7 @@ export default function TabLayout(): React.ReactElement {
         options={{
           title: t('settings.title'),
           tabBarIcon: ({ color }) => (
-            <Ionicons
+            <AppIcon
               name="settings"
               size={28}
               color={color}

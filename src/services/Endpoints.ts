@@ -1,5 +1,5 @@
 /**
- * API endpoint paths, relative to ApiClient's baseURL (see app.json's
+ * API endpoint paths, relative to ApiClient's baseURL (see app.config.ts's
  * expo.extra.apiBaseUrl). Add new resources here rather than hardcoding
  * path strings at call sites.
  */

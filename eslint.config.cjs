@@ -14,6 +14,18 @@ const cleanGlobalKeys = (globalsObj) =>
     return acc;
   }, {});
 
+const rawTextImport = {
+  name: 'react-native',
+  importNames: ['Text', 'TextInput'],
+  message:
+    'Use ThemedText / ThemedTextInput from @/components — they apply Poppins and the font-scale cap (MAX_FONT_SIZE_MULTIPLIER).',
+};
+
+const iconLibraryImport = {
+  name: '@expo/vector-icons',
+  message: 'Use AppIcon from @/components. Type icon names with AppIconName.',
+};
+
 /** @type {import('eslint').Linter.FlatConfig[]} */
 module.exports = [
   // Base configuration
@@ -92,31 +104,47 @@ module.exports = [
       'no-control-regex': 0,
     },
   },
-  // Font scaling guard: raw Text/TextInput skip Poppins and the OS font-scale cap
-  // (Typography.maxFontSizeMultiplier). Only the wrappers below may render them.
+  // Design-system guards. Flat config REPLACES a rule's options when a later block sets the
+  // same rule, so each file gets exactly one `no-restricted-imports` block: the general one,
+  // or the narrower one for the wrappers that must import the raw primitive.
   {
     files: ['src/**/*.{ts,tsx}'],
-    ignores: ['src/components/ThemedText.tsx', 'src/components/ThemedTextInput.tsx', 'src/providers/ToastProvider.tsx'],
     rules: {
-      'no-restricted-imports': [
-        'error',
-        {
-          paths: [
-            {
-              name: 'react-native',
-              importNames: ['Text', 'TextInput'],
-              message:
-                'Use ThemedText / ThemedTextInput from @/components — they apply Poppins and the font-scale cap (Typography.maxFontSizeMultiplier).',
-            },
-          ],
-        },
-      ],
+      'no-restricted-imports': ['error', { paths: [rawTextImport, iconLibraryImport] }],
+    },
+  },
+  {
+    files: ['src/components/ThemedText.tsx', 'src/components/ThemedTextInput.tsx'],
+    rules: {
+      'no-restricted-imports': ['error', { paths: [iconLibraryImport] }],
+    },
+  },
+  {
+    files: ['src/components/AppIcon.tsx'],
+    rules: {
+      'no-restricted-imports': ['error', { paths: [rawTextImport] }],
+    },
+  },
+  // Tokens are defined in src/constants, so raw values are allowed there and nowhere else.
+  {
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: ['src/constants/**'],
+    rules: {
       'no-restricted-syntax': [
         'error',
         {
           selector: "JSXMemberExpression[object.name='Animated'][property.name=/^(Text|TextInput)$/]",
           message:
-            'Animated.Text/TextInput bypass the font-scale cap. Use ThemedText, or pass maxFontSizeMultiplier={Typography.maxFontSizeMultiplier} and add the file to the eslint ignore list.',
+            'Animated.Text/TextInput bypass Poppins and the font-scale cap. Put ThemedText inside an Animated.View.',
+        },
+        {
+          selector: 'Literal[value=/^(#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})|rgba?\\(.*)$/i]',
+          message: 'No raw colours. Use useThemeColors().colors; add a token to src/constants/Colors.ts if none fits.',
+        },
+        {
+          selector: "Property[key.name='fontWeight']",
+          message:
+            'fontWeight is unreliable with static Poppins files. Use a ThemedText variant or Typography.fontFamily.*.',
         },
       ],
     },

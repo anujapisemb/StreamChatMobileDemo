@@ -5,12 +5,8 @@
  * All state and logic delegated to useSettingsViewModel().
  */
 import React from 'react';
-import { Pressable, View } from 'react-native';
-import { AppIcon } from '@/components/AppIcon';
-import { AppPageTemplate } from '@/components/AppPageTemplate';
-import { SegmentedControl } from '@/components/SegmentedControl';
-import { ThemedText } from '@/components/ThemedText';
-import { ThemedToggle } from '@/components/ThemedToggle';
+import { Pressable } from 'react-native';
+import { AppIcon, AppPageTemplate, Card, SegmentedControl, ThemedText, ThemedToggle } from '@/components';
 import { Spacing } from '@/constants/Spacing';
 import { createSettingsStyles } from './Settings.styles';
 import { useSettingsViewModel } from './Settings.viewmodel';
@@ -33,14 +29,17 @@ export function Settings(): React.ReactElement {
         {t('settings.appearance').toUpperCase()}
       </ThemedText>
 
-      <View style={styles.section}>
+      <Card
+        padding={false}
+        style={styles.section}
+      >
         <ThemedToggle
           icon="moon-outline"
           label={t('settings.darkMode')}
           value={isDark}
           onValueChange={toggleTheme}
         />
-      </View>
+      </Card>
 
       {/* ── Language Section ───────────────────────────────────── */}
       <ThemedText
@@ -51,14 +50,17 @@ export function Settings(): React.ReactElement {
         {t('settings.language').toUpperCase()}
       </ThemedText>
 
-      <View style={styles.section}>
+      <Card
+        padding={false}
+        style={styles.section}
+      >
         <SegmentedControl
           label={t('settings.selectLanguage')}
           options={LANGUAGES}
           value={language}
           onChange={changeLanguage}
         />
-      </View>
+      </Card>
 
       {/* ── Account Section ────────────────────────────────────── */}
       <ThemedText
@@ -69,7 +71,10 @@ export function Settings(): React.ReactElement {
         {t('settings.account').toUpperCase()}
       </ThemedText>
 
-      <View style={styles.section}>
+      <Card
+        padding={false}
+        style={styles.section}
+      >
         <Pressable
           onPress={handleLogout}
           style={({ pressed }) => [styles.logoutRow, { opacity: pressed ? 0.6 : 1 }]}
@@ -83,7 +88,7 @@ export function Settings(): React.ReactElement {
           />
           <ThemedText style={styles.logoutText}>{t('settings.logout')}</ThemedText>
         </Pressable>
-      </View>
+      </Card>
     </AppPageTemplate>
   );
 }

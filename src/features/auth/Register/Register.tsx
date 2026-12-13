@@ -5,12 +5,8 @@
  * All state and logic live in useRegisterViewModel().
  */
 import React from 'react';
-import { Pressable, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import { AppPageTemplate } from '@/components/AppPageTemplate';
-import { Button } from '@/components/Button';
-import { ThemedText } from '@/components/ThemedText';
-import { ThemedTextInput } from '@/components/ThemedTextInput';
+import { View } from 'react-native';
+import { AppPageTemplate, Button, ThemedText, ThemedTextInput } from '@/components';
 import { Spacing } from '@/constants/Spacing';
 import { createRegisterStyles } from './Register.styles';
 import { useRegisterViewModel } from './Register.viewmodel';
@@ -44,19 +40,13 @@ export function Register(): React.ReactElement {
       contentStyle={{ paddingVertical: Spacing.xxl }}
     >
       {/* Back button */}
-      <Pressable
+      <Button
+        variant="link"
+        icon="chevron-back"
+        title={t('auth.register.signIn')}
         onPress={handleGoToLogin}
         style={styles.backButton}
-        accessibilityRole="button"
-        accessibilityLabel={t('auth.register.signIn')}
-      >
-        <Ionicons
-          name="chevron-back"
-          size={18}
-          color={colors.primary}
-        />
-        <ThemedText style={styles.backText}>{t('auth.register.signIn')}</ThemedText>
-      </Pressable>
+      />
 
       {/* Header */}
       <View style={styles.header}>
@@ -137,13 +127,11 @@ export function Register(): React.ReactElement {
         >
           {t('auth.register.hasAccount')}
         </ThemedText>
-        <Pressable
+        <Button
+          variant="link"
+          title={t('auth.register.signIn')}
           onPress={handleGoToLogin}
-          accessibilityRole="button"
-          accessibilityLabel={t('auth.register.signIn')}
-        >
-          <ThemedText style={styles.footerLink}>{t('auth.register.signIn')}</ThemedText>
-        </Pressable>
+        />
       </View>
     </AppPageTemplate>
   );

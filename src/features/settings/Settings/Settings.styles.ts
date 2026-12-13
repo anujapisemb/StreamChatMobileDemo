@@ -1,12 +1,11 @@
 import { StyleSheet } from 'react-native';
 import { Spacing } from '@/constants/Spacing';
+import { Typography } from '@/constants/Typography';
 import type { useThemeColors } from '@/hooks/useThemeColors';
 
 export const createSettingsStyles = (colors: ReturnType<typeof useThemeColors>['colors']) =>
   StyleSheet.create({
     section: {
-      backgroundColor: colors.surface,
-      borderRadius: 16,
       overflow: 'hidden',
       marginBottom: Spacing.lg,
     },
@@ -23,7 +22,6 @@ export const createSettingsStyles = (colors: ReturnType<typeof useThemeColors>['
     },
     logoutText: {
       color: colors.danger,
-      fontSize: 16,
-      fontWeight: '500',
+      fontFamily: Typography.fontFamily.medium,
     },
   });
