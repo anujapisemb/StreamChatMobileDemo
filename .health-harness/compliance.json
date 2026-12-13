@@ -1,0 +1,12 @@
+{
+  "profile": "hipaa",
+  "dataClasses": ["phi", "pii", "secrets"],
+  "allow": [
+    {
+      "value": "noreply@anthropic.com",
+      "reason": "Public no-reply address in the Claude co-author line of commit messages. Not personal data.",
+      "at": "2026-12-13"
+    }
+  ],
+  "notes": "Profile is the default, not a deliberate choice. The boilerplate holds demo data only; forks set their own."
+}
