@@ -25,7 +25,9 @@
 import React from 'react';
 import { Modal, Pressable, StyleSheet, View, ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Radius } from '@/constants/Radius';
 import { Spacing } from '@/constants/Spacing';
+import { useAppTranslation } from '@/hooks/useAppTranslation';
 import { useThemeColors } from '@/hooks/useThemeColors';
 import { AppIcon } from './AppIcon';
 import { ThemedText } from './ThemedText';
@@ -63,6 +65,7 @@ export function Dialog({
   style,
 }: DialogProps): React.ReactElement {
   const { colors } = useThemeColors();
+  const { t } = useAppTranslation();
   const insets = useSafeAreaInsets();
 
   return (
@@ -75,7 +78,7 @@ export function Dialog({
     >
       {/* Backdrop — tapping it closes the dialog when closeOnBackdrop=true */}
       <Pressable
-        style={styles.backdrop}
+        style={[styles.backdrop, { backgroundColor: colors.overlay }]}
         onPress={closeOnBackdrop ? onClose : undefined}
         accessibilityRole="none"
       >
@@ -86,7 +89,7 @@ export function Dialog({
           }}
           style={[
             styles.card,
-            { backgroundColor: colors.surface },
+            { backgroundColor: colors.surface, shadowColor: colors.shadow },
             fullScreen && [
               styles.fullScreen,
               {
@@ -111,7 +114,7 @@ export function Dialog({
                 onPress={onClose}
                 style={styles.closeButton}
                 accessibilityRole="button"
-                accessibilityLabel="Close dialog"
+                accessibilityLabel={t('common.close')}
                 hitSlop={8}
               >
                 <AppIcon
@@ -133,17 +136,15 @@ export function Dialog({
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.55)',
     alignItems: 'center',
     justifyContent: 'center',
     padding: Spacing.lg,
   },
   card: {
     width: '100%',
-    borderRadius: 20,
+    borderRadius: Radius.xl,
     padding: Spacing.lg,
     // iOS shadow
-    shadowColor: '#000',
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.18,
     shadowRadius: 16,

@@ -13,6 +13,7 @@
  */
 import React from 'react';
 import { ActivityIndicator, StyleSheet, View, ViewStyle } from 'react-native';
+import { Radius } from '@/constants/Radius';
 import { Spacing } from '@/constants/Spacing';
 import { useThemeColors } from '@/hooks/useThemeColors';
 import { ThemedText } from './ThemedText';
@@ -46,7 +47,7 @@ export function Loader({ fullScreen = false, size = 'large', color, message, sty
         <ThemedText
           variant="caption"
           muted
-          style={styles.message}
+          style={[styles.message, fullScreen && { color: colors.overlayForeground }]}
         >
           {message}
         </ThemedText>
@@ -57,10 +58,10 @@ export function Loader({ fullScreen = false, size = 'large', color, message, sty
   if (fullScreen) {
     return (
       <View
-        style={[styles.overlay, style]}
+        style={[styles.overlay, { backgroundColor: colors.overlay }, style]}
         pointerEvents="box-none"
       >
-        <View style={styles.overlayCard}>{content}</View>
+        <View style={[styles.overlayCard, { backgroundColor: colors.overlay }]}>{content}</View>
       </View>
     );
   }
@@ -76,14 +77,12 @@ const styles = StyleSheet.create({
   },
   overlay: {
     ...StyleSheet.absoluteFill,
-    backgroundColor: 'rgba(0,0,0,0.35)',
     alignItems: 'center',
     justifyContent: 'center',
     zIndex: 999,
   },
   overlayCard: {
-    backgroundColor: 'rgba(0,0,0,0.7)',
-    borderRadius: 16,
+    borderRadius: Radius.lg,
     padding: Spacing.xl,
   },
   inner: {
@@ -92,6 +91,5 @@ const styles = StyleSheet.create({
   },
   message: {
     marginTop: Spacing.xs,
-    color: '#fff',
   },
 });

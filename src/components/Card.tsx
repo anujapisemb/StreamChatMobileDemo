@@ -21,6 +21,7 @@
  */
 import React, { useMemo } from 'react';
 import { Platform, Pressable, StyleSheet, View, ViewStyle } from 'react-native';
+import { Radius } from '@/constants/Radius';
 import { Spacing, type SpacingKey } from '@/constants/Spacing';
 import { useThemeColors } from '@/hooks/useThemeColors';
 
@@ -37,10 +38,22 @@ interface CardProps {
   padding?: SpacingKey | false;
   /** If provided the card renders as a Pressable with 0.85 opacity on press. */
   onPress?: () => void;
+  /**
+   * Screen-reader label, used only with `onPress`. It replaces what the children
+   * would announce, so include everything the card says.
+   */
+  accessibilityLabel?: string;
   style?: ViewStyle;
 }
 
-export function Card({ children, variant = 'default', padding = 'lg', onPress, style }: CardProps): React.ReactElement {
+export function Card({
+  children,
+  variant = 'default',
+  padding = 'lg',
+  onPress,
+  accessibilityLabel,
+  style,
+}: CardProps): React.ReactElement {
   const { colors } = useThemeColors();
 
   const variantStyle = useMemo<ViewStyle>(() => {
@@ -57,7 +70,7 @@ export function Card({ children, variant = 'default', padding = 'lg', onPress, s
           borderWidth: 0,
           ...Platform.select({
             ios: {
-              shadowColor: '#000',
+              shadowColor: colors.shadow,
               shadowOffset: { width: 0, height: 2 },
               shadowOpacity: 0.08,
               shadowRadius: 8,
@@ -85,6 +98,7 @@ export function Card({ children, variant = 'default', padding = 'lg', onPress, s
         onPress={onPress}
         style={({ pressed }) => [...containerStyle, pressed && styles.pressed]}
         accessibilityRole="button"
+        accessibilityLabel={accessibilityLabel}
       >
         {children}
       </Pressable>
@@ -96,7 +110,7 @@ export function Card({ children, variant = 'default', padding = 'lg', onPress, s
 
 const styles = StyleSheet.create({
   base: {
-    borderRadius: 16,
+    borderRadius: Radius.lg,
     marginBottom: Spacing.md,
   },
   pressed: {

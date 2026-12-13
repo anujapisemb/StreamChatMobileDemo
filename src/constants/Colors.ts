@@ -14,12 +14,18 @@ export const Colors = {
     textMuted: '#64748B',
     border: '#E2E8F0',
     danger: '#EF4444',
+    dangerForeground: '#FFFFFF',
     success: '#22C55E',
     warning: '#F59E0B',
     tabBar: '#FFFFFF',
     tabBarBorder: '#E2E8F0',
     tabIconDefault: '#94A3B8',
     tabIconSelected: '#6366F1',
+    /** Scrim behind modals and blocking loaders. */
+    overlay: 'rgba(0,0,0,0.55)',
+    /** Text placed directly on `overlay`. */
+    overlayForeground: '#FFFFFF',
+    shadow: '#000000',
   },
   dark: {
     background: '#0F172A',
@@ -32,12 +38,16 @@ export const Colors = {
     textMuted: '#94A3B8',
     border: '#334155',
     danger: '#F87171',
+    dangerForeground: '#FFFFFF',
     success: '#4ADE80',
     warning: '#FBBF24',
     tabBar: '#1E293B',
     tabBarBorder: '#334155',
     tabIconDefault: '#64748B',
     tabIconSelected: '#818CF8',
+    overlay: 'rgba(0,0,0,0.55)',
+    overlayForeground: '#FFFFFF',
+    shadow: '#000000',
   },
 } as const;
 

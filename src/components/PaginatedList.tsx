@@ -25,6 +25,8 @@
  */
 import React from 'react';
 import { FlatList, ListRenderItem, StyleSheet, View, ViewStyle } from 'react-native';
+import { Spacing } from '@/constants/Spacing';
+import { useAppTranslation } from '@/hooks/useAppTranslation';
 import { EmptyState, type EmptyStateProps } from './EmptyState';
 import { ErrorState, type ErrorStateProps } from './ErrorState';
 import { Loader } from './Loader';
@@ -55,7 +57,7 @@ interface PaginatedListProps<T> {
   hasMore?: boolean;
 
   // ─── Slot overrides ──────────────────────────────────────────────────────
-  /** Props forwarded to EmptyState. title defaults to 'No items found'. */
+  /** Props forwarded to EmptyState. title defaults to the translated `common.emptyTitle`. */
   emptyProps?: Partial<EmptyStateProps>;
   /** Props forwarded to ErrorState. */
   errorProps?: Partial<ErrorStateProps>;
@@ -88,6 +90,8 @@ export function PaginatedList<T>({
   ListHeaderComponent,
   style,
 }: PaginatedListProps<T>): React.ReactElement {
+  const { t } = useAppTranslation();
+
   // ── First-load ─────────────────────────────────────────────────────────
   if (isLoading && data.length === 0) {
     return <Loader />;
@@ -107,7 +111,7 @@ export function PaginatedList<T>({
   if (!isLoading && data.length === 0) {
     return (
       <EmptyState
-        title="No items found"
+        title={t('common.emptyTitle')}
         {...emptyProps}
       />
     );
@@ -152,7 +156,7 @@ const styles = StyleSheet.create({
     flexGrow: 1,
   },
   footer: {
-    paddingVertical: 12,
+    paddingVertical: Spacing.sm + Spacing.xs,
     alignItems: 'center',
   },
 });

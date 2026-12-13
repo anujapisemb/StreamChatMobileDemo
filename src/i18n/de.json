@@ -88,7 +88,14 @@
   "common": {
     "save": "Speichern",
     "cancel": "Abbrechen",
-    "loading": "Wird geladen..."
+    "loading": "Wird geladen...",
+    "close": "Schließen",
+    "retry": "Erneut versuchen",
+    "errorTitle": "Etwas ist schiefgelaufen",
+    "emptyTitle": "Keine Einträge gefunden",
+    "showPassword": "Passwort anzeigen",
+    "hidePassword": "Passwort verbergen",
+    "dismissNotification": "Benachrichtigung schließen"
   },
   "network": {
     "server": {

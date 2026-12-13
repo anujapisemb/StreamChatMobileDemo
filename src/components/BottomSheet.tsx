@@ -32,7 +32,9 @@ import GorhomBottomSheet, {
   type BottomSheetBackdropProps,
   BottomSheetView,
 } from '@gorhom/bottom-sheet';
+import { Radius } from '@/constants/Radius';
 import { Spacing } from '@/constants/Spacing';
+import { useAppTranslation } from '@/hooks/useAppTranslation';
 import { useThemeColors } from '@/hooks/useThemeColors';
 import { AppIcon } from './AppIcon';
 import { ThemedText } from './ThemedText';
@@ -61,6 +63,7 @@ export function BottomSheet({
   style,
 }: BottomSheetProps): React.ReactElement {
   const { colors } = useThemeColors();
+  const { t } = useAppTranslation();
   const sheetRef = useRef<GorhomBottomSheet>(null);
 
   // Sync visible prop → imperative sheet API
@@ -93,7 +96,7 @@ export function BottomSheet({
       onClose={onClose}
       backdropComponent={renderBackdrop}
       backgroundStyle={{ backgroundColor: colors.surface }}
-      handleIndicatorStyle={styles.handle}
+      handleIndicatorStyle={[styles.handle, { backgroundColor: colors.border }]}
     >
       <BottomSheetView style={[styles.container, style]}>
         {/* Optional header */}
@@ -109,7 +112,7 @@ export function BottomSheet({
               onPress={onClose}
               style={styles.closeButton}
               accessibilityRole="button"
-              accessibilityLabel="Close"
+              accessibilityLabel={t('common.close')}
               hitSlop={8}
             >
               <AppIcon
@@ -129,10 +132,9 @@ export function BottomSheet({
 
 const styles = StyleSheet.create({
   handle: {
-    backgroundColor: '#CBD5E1',
     width: 40,
     height: 4,
-    borderRadius: 2,
+    borderRadius: Radius.xs,
   },
   container: {
     paddingHorizontal: Spacing.lg,
