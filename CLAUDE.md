@@ -437,8 +437,9 @@ screens:
   `eslint.config.cjs`) are excluded from typed linting since they aren't included in `tsconfig.json`.
 - Enforces import ordering (external → internal `@/**` → sibling/parent → index) and alphabetized imports.
 - Unused vars are flagged unless prefixed with `_`.
-- **Design-system guards under `src/`**: no `Text`/`TextInput` from `react-native`, no `@expo/vector-icons`, no
-  `Animated.Text`, no `allowFontScaling={false}`, no hex/`rgba()` literals, no `fontWeight`. Each has an exemption only for the file that owns it
+- **Design-system guards under `src/`**: no `Text`/`TextInput` from `react-native`, no `@expo/vector-icons`
+  (deep paths included), no `Animated.Text`, no `allowFontScaling={false}`, no raw colours (hex, `rgb()`, `hsl()`, or
+  a named colour on a colour key or prop), no `fontWeight`. Each has an exemption only for the file that owns it
   (`ThemedText`, `ThemedTextInput`, `AppIcon`, `src/constants/`). Flat config *replaces* a rule's options when a later
   block sets the same rule, so add a new ban to the existing `no-restricted-*` blocks, never in a new one.
 

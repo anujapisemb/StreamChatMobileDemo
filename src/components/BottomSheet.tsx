@@ -96,7 +96,7 @@ export function BottomSheet({
       onClose={onClose}
       backdropComponent={renderBackdrop}
       backgroundStyle={{ backgroundColor: colors.surface }}
-      handleIndicatorStyle={[styles.handle, { backgroundColor: colors.border }]}
+      handleIndicatorStyle={[styles.handle, { backgroundColor: colors.textMuted }]}
     >
       <BottomSheetView style={[styles.container, style]}>
         {/* Optional header */}

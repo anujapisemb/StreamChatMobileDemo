@@ -26,6 +26,15 @@ const iconLibraryImport = {
   message: 'Use AppIcon from @/components. Type icon names with AppIconName.',
 };
 
+// `paths` matches the package root only; this covers '@expo/vector-icons/Ionicons' and the like.
+const iconLibraryDeepImport = {
+  group: ['@expo/vector-icons/*'],
+  message: iconLibraryImport.message,
+};
+
+const rawColourMessage =
+  'No raw colours. Use useThemeColors().colors; add a token to src/constants/Colors.ts if none fits.';
+
 /** @type {import('eslint').Linter.FlatConfig[]} */
 module.exports = [
   // Base configuration
@@ -110,13 +119,16 @@ module.exports = [
   {
     files: ['src/**/*.{ts,tsx}'],
     rules: {
-      'no-restricted-imports': ['error', { paths: [rawTextImport, iconLibraryImport] }],
+      'no-restricted-imports': [
+        'error',
+        { paths: [rawTextImport, iconLibraryImport], patterns: [iconLibraryDeepImport] },
+      ],
     },
   },
   {
     files: ['src/components/ThemedText.tsx', 'src/components/ThemedTextInput.tsx'],
     rules: {
-      'no-restricted-imports': ['error', { paths: [iconLibraryImport] }],
+      'no-restricted-imports': ['error', { paths: [iconLibraryImport], patterns: [iconLibraryDeepImport] }],
     },
   },
   {
@@ -143,11 +155,24 @@ module.exports = [
             "allowFontScaling={false} ignores the device's text size, smaller sizes included. Remove it; maxFontSizeMultiplier already limits large sizes.",
         },
         {
-          selector: 'Literal[value=/^(#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})|rgba?\\(.*)$/i]',
-          message: 'No raw colours. Use useThemeColors().colors; add a token to src/constants/Colors.ts if none fits.',
+          selector: 'Literal[value=/^(#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})|(rgb|hsl)a?\\(.*)$/i]',
+          message: rawColourMessage,
         },
         {
-          selector: "Property[key.name='fontWeight']",
+          selector: 'TemplateElement[value.raw=/^(#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})|(rgb|hsl)a?\\(.*)$/i]',
+          message: rawColourMessage,
+        },
+        // Named colours ('white'), only where the key or prop is a colour. 'transparent' is fine.
+        {
+          selector: 'Property[key.name=/color$/i] > Literal[value=/^(?!transparent$)[a-z]+$/i]',
+          message: rawColourMessage,
+        },
+        {
+          selector: 'JSXAttribute[name.name=/color$/i] > Literal[value=/^(?!transparent$)[a-z]+$/i]',
+          message: rawColourMessage,
+        },
+        {
+          selector: "Property:matches([key.name='fontWeight'], [key.value='fontWeight'])",
           message:
             'fontWeight is unreliable with static Poppins files. Use a ThemedText variant or Typography.fontFamily.*.',
         },
