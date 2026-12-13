@@ -21,8 +21,11 @@ Check, in order:
    View/Text, missing labels on new icon buttons.
 4. **Unverified claims**: "done" with no jest output, or visual work with
    no iOS+Android evidence.
-5. **Duplication**: new toast/empty-state/button that should have reused
-   an existing one from the auditor's reuse map.
+5. **Duplication**: read `docs/COMPONENTS.md`. Flag anything new that
+   copies a listed component, such as a `Pressable` + text that is a
+   `Button`, or a bordered `View` that is a `Card`, and name the component
+   to use. Also flag a new or changed shared component whose guide entry
+   was not updated.
 
 Get the diff: `git diff <base>...HEAD --stat` then read the files.
 

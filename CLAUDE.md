@@ -15,12 +15,11 @@ delivery phases. See **"Feature Branch Conventions"** below before starting work
 it's what keeps every selectable-feature combination composable instead of a merge-conflict minefield.
 
 This repo is also the base used to turn design screens/prompts into working code with Claude. See
-**"Component Reuse Policy"** and **"Building a screen from a design or prompt"** below before implementing
-any screen — the short version: check `src/components/` first, reuse what exists, and only build new
-components when nothing already covers the need.
+**"Working agreement"**, **"Component Reuse Policy"** and **"Building a screen from a design or prompt"** below
+before implementing any screen.
 
 **Tech Stack:**
-- Expo SDK 57 + React Native 0.86.2 + React 19.2 + TypeScript 6.0 (strict)
+- Expo SDK 57 + React Native 0.86.3 + React 19.2 + TypeScript 6.0 (strict)
 - `expo-router` for file-based navigation (`src/app/`)
 - MVVM per feature: View (`*.tsx`) / ViewModel (`*.viewmodel.ts`) / Styles (`*.styles.ts`)
 - MMKV for synchronous local storage (theme, language, auth token) via a subscriber-pattern store
@@ -34,6 +33,19 @@ components when nothing already covers the need.
 
 **Package manager: `yarn` (classic v1).** The repo commits `yarn.lock`; use `yarn`/`npx`, not `bun`/`bunx`,
 so local runs match CI. Every command below assumes yarn.
+
+## Working agreement
+
+1. **Never assume. Ask.** If the request leaves open what a screen shows, where its data comes from, what a button
+   does, or how an empty, loading or error state looks, ask before writing code. Put all open questions in one
+   message, each with a recommended answer. Don't invent copy, endpoints, fields or colours to fill a gap.
+2. **Reuse, then extend, then create — in that order.** Check [`docs/COMPONENTS.md`](docs/COMPONENTS.md) first. Use
+   what fits; add a prop or variant to what nearly fits; build something new only when nothing does, and get a yes
+   from the user before you do.
+3. **Refactor the duplication you touch.** If your change would add a second copy of something, move it to one shared
+   place in the same change. Mention duplication elsewhere; don't widen the change to fix it.
+4. **Keep the docs true.** A changed component updates its guide entry, and a changed rule updates this file, in the
+   same commit.
 
 ## Common Commands
 
@@ -247,44 +259,35 @@ building a new one.** Before writing any new UI element, check the inventory bel
 Only create a new component when nothing in the inventory covers the need — and when you do, follow the
 conventions in "Adding a new component" below so it becomes reusable too.
 
-### Component inventory (`src/components/`, all exported from `src/components/index.ts`)
+### Component inventory
 
-| Component | Use it for | Key props |
-|---|---|---|
-| `ThemedText` | Any text | `variant`: `title`\|`subtitle`\|`body`\|`caption`\|`label`, `muted`, `numberOfLines` |
-| `ThemedView` | Any container that needs theme-aware background | `variant`: `background`\|`surface` |
-| `Button` | Primary/secondary/destructive actions | `title`, `onPress`, `variant`, `disabled`, `loading` |
-| `ThemedTextInput` | Any text field — **`secureTextEntry` fields get a built-in show/hide eye-icon toggle automatically, don't hand-build one** | `label`, `value`, `onChangeText`, `error`, `secureTextEntry`, `keyboardType` |
-| `ThemedToggle` | Labeled switch row (settings, preferences) | `label`, `value`, `onValueChange`, `icon`, `description` |
-| `Card` | Grouped content block / list row container | `variant`, `padding` (Spacing key or `false`), `onPress` |
-| `AppIcon` | **All icons** — never import `Ionicons`/an icon lib directly | `name` (Ionicons glyph) or `customIcon` (SVG element), `size`, `color` |
-| `AppPageTemplate` | Screen-level wrapper (scroll, keyboard-avoid, centering, padding, **tablet width constraint**) | `scrollable`, `avoidKeyboard`, `centered`, `padHorizontal`, `constrainWidthOnTablet` |
-| `Dialog` | Centered modal (confirmations, forms) | `visible`, `onClose`, `title`, `fullScreen`, `closeOnBackdrop` |
-| `BottomSheet` | Bottom-anchored modal (pickers, actions) | `visible`, `onClose`, `snapPoints`, `title` |
-| `SegmentedControl` | Tab-like single-choice control | `options`, `value`, `onChange`, `label` |
-| `EmptyState` | "No data" placeholder | `icon`, `title`, `message`, `ctaLabel`, `onCta` |
-| `ErrorState` | Fetch/error placeholder | `icon`, `title`, `message`, `retryLabel`, `onRetry` |
-| `Loader` | Spinner (inline or full-screen overlay) | `fullScreen`, `size`, `message` |
-| `PaginatedList` | Infinite-scroll list with loading/empty/error built in | `data`, `renderItem`, `keyExtractor`, `isLoading`, `isLoadingMore`, `isError`, `hasMore`, `onLoadMore`, `onRetry`, `emptyProps`, `errorProps` |
-| `CustomImage` | Image that may be a URI, local asset, or SVG component | `source` (`ImageSourcePropType` or `React.FC<SvgProps>`) |
+All exported from `src/components/index.ts`. **Props, defaults, examples and "don't use it for" notes live in
+[`docs/COMPONENTS.md`](docs/COMPONENTS.md)** — read the entry before using a component, and don't copy props here.
 
-Design tokens (`src/constants/`, exported from `src/constants/index.ts`):
-- **`Colors`** — never read directly; always go through `useThemeColors().colors` so light/dark both work.
-- **`Spacing`** — `xs`(4) `sm`(8) `md`(16) `lg`(24) `xl`(32) `xxl`(48). Use these for all margin/padding/gap
-  values instead of hardcoded numbers.
-- **`Typography`** — `fontSize`, `fontWeight`, `lineHeight`, `fontFamily` (Poppins) scales. `ThemedText`
-  variants already apply `fontSize`/`fontFamily`/`lineHeight`; reach for the raw tokens only when styling
-  something `ThemedText` doesn't cover. See "Typography & Fonts" below for the font details.
-- **`Radius`** — `xs`(4) `sm`(8) `md`(12) `lg`(16) `xl`(24) `full`(9999). Use for `borderRadius` instead of
-  hardcoded numbers. Exception: a perfect-circle radius (`width / 2` on a square element) is a computed
-  relationship to that element's own size, not an independent constant — leave those inline.
+| Component | Purpose |
+|---|---|
+| `AppPageTemplate` | Wrapper for every screen: safe area, scroll, keyboard, padding, tablet width |
+| `Card` | Grouped content, or a container for rows |
+| `ThemedView` | Container that needs a theme background |
+| `ThemedText` | All text |
+| `AppIcon` | All icons |
+| `CustomImage` | Images from a URL, a file or an SVG component |
+| `Button` | Filled actions, text links and back links |
+| `ThemedTextInput` | Text and password fields |
+| `ThemedToggle` | Labelled switch row |
+| `SegmentedControl` | One choice from a few visible options |
+| `Dialog` | Centred modal: confirmations, short forms |
+| `BottomSheet` | Bottom panel: pickers, filters, action menus |
+| `PaginatedList` | API list with loading, empty and error states built in |
+| `EmptyState` / `ErrorState` | "No data" / "request failed" placeholders |
+| `Loader` | Inline or full-screen spinner |
 
-Shared hooks (`src/hooks/`):
-- `useThemeColors()` — active palette + `isDark` + `toggleTheme`/`setTheme`.
-- `useAppTranslation()` — `t()` for all user-facing copy (see i18n rule below).
-- `useAuthStore()` — auth state (`isAuthenticated`, `login`, `logout`).
-- `useToast()` — success/error/info toasts via `ToastProvider`.
-- `useIsTablet()` — reactive tablet/layout-branching check. See "Responsive Scaling & Tablet Support" below.
+**Design tokens** (`Spacing`, `Radius`, `Typography`, `MAX_FONT_SIZE_MULTIPLIER`) come from `@/constants`; colours
+come from `useThemeColors().colors`, never from `Colors` directly, so light and dark both work. One exception: a
+perfect-circle radius (`width / 2` on a square element) is computed from that element's own size — leave it inline.
+
+**Shared hooks** (`src/hooks/`): `useThemeColors`, `useAppTranslation`, `useAuthStore`, `useToast`, `useIsTablet`.
+Token values and hook return values are listed in the guide.
 
 ### Responsive Scaling & Tablet Support
 
@@ -296,13 +299,18 @@ good tablet layout (it just renders an oversized phone layout).
   the screen's *short* side so landscape launch doesn't inflate fonts). Same idea as the old RN-CLI
   boilerplate's `M_*` constants, gentler on tablets.
 - **User's OS font setting** (iOS Dynamic Type / Android font size): respected, but capped at
-  `Typography.maxFontSizeMultiplier` (1.3). `ThemedText`, `ThemedTextInput`, the toast and the tab-bar label
-  pass it. **Any new raw `<Text>`/`<TextInput>` must pass `maxFontSizeMultiplier={Typography.maxFontSizeMultiplier}`**
+  `MAX_FONT_SIZE_MULTIPLIER` (1.25, exported from `@/constants`). `ThemedText` and `ThemedTextInput` pass it, and
+  everything else composes them. **Any new raw `<Text>`/`<TextInput>` must pass
+  `maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}`**
   — never `allowFontScaling={false}` (breaks accessibility).
   **Enforced by ESLint**: importing `Text`/`TextInput` from `react-native` or rendering `Animated.Text` under
-  `src/` fails `yarn lint`, except in the three files allow-listed in `eslint.config.cjs`.
+  `src/` fails `yarn lint`, except in `ThemedText.tsx` and `ThemedTextInput.tsx`. To animate text, put `ThemedText`
+  inside an `Animated.View`, as `ToastProvider` does.
 - **Never truncate to make big text fit** (`numberOfLines`/ellipsis). Text wraps; containers holding text use
-  `minHeight`/padding, never a fixed `height`.
+  `minHeight`/padding, never a fixed `height`. Text in a row needs `flexShrink: 1`/`flex: 1`, or the row needs
+  `flexWrap: 'wrap'`; otherwise it pushes its neighbours off screen. Check at the largest OS text size, in German.
+- **Known issue:** React Native can clip text when the OS text size changes *while the app is open*. It is correct
+  after a relaunch, so relaunch before judging a large-text layout.
 
 Two separate, opt-in layout tools besides that:
 
@@ -343,10 +351,11 @@ Two separate, opt-in layout tools besides that:
 
 ### Non-negotiable rules when building a screen
 1. **No hardcoded colors, spacing, or font sizes.** Use `useThemeColors()`, `Spacing`, and `Typography`/
-   `ThemedText` variants. A hex color or a raw `16`/`24` in a `StyleSheet` is a bug, not a style choice.
+   `ThemedText` variants. A hex color or a raw `16`/`24` in a `StyleSheet` is a bug, not a style choice. ESLint rejects
+   raw colors and `fontWeight` outside `src/constants/`; raw spacing is on you.
 2. **No hardcoded user-facing strings.** Add a key to `src/i18n/en.json` (and `de.json`), then read it via
    `useAppTranslation().t('namespace.key')`.
-3. **No direct icon-library imports.** Always render icons through `AppIcon`.
+3. **No direct icon-library imports.** Always render icons through `AppIcon` (enforced by ESLint).
 4. **Wrap every screen body in `AppPageTemplate`** unless it's a full-bleed view (map/camera) — don't hand-roll
    `ScrollView`/`KeyboardAvoidingView` per screen.
 5. **Compose existing components before writing raw `View`/`Text`/`TextInput`.** If a design shows a labeled
@@ -362,7 +371,7 @@ stacking on top of a row's is the recurring cause of "too much padding at the to
 
 ### Adding a new component
 Only do this when the inventory above genuinely has no match (or an existing component would need to change
-shape, not just add a prop, to fit).
+shape, not just add a prop, to fit). The `create-reusable-component` skill walks through this.
 1. **Global/reusable across features** → `src/components/<Name>.tsx`, and export it from
    `src/components/index.ts` (with its props type, if consumers will need it — see existing exports as the
    pattern).
@@ -372,7 +381,9 @@ shape, not just add a prop, to fit).
    (support both themes), and follow the prop-naming conventions already in use (`onPress`, `onChange`,
    `variant`, `label`, etc. — match the existing components' vocabulary rather than inventing new terms for
    the same concept).
-4. If an existing component is *close* but missing a variant/prop, extend it (add a prop/variant) rather than
+4. Add its entry to `docs/COMPONENTS.md` and a test in `__tests__/components/`. `__tests__/docs/components-guide.test.ts`
+   fails while the entry is missing.
+5. If an existing component is *close* but missing a variant/prop, extend it (add a prop/variant) rather than
    duplicating it as a new component.
 
 ## Feature Branch Conventions
@@ -417,6 +428,10 @@ screens:
   `eslint.config.cjs`) are excluded from typed linting since they aren't included in `tsconfig.json`.
 - Enforces import ordering (external → internal `@/**` → sibling/parent → index) and alphabetized imports.
 - Unused vars are flagged unless prefixed with `_`.
+- **Design-system guards under `src/`**: no `Text`/`TextInput` from `react-native`, no `@expo/vector-icons`, no
+  `Animated.Text`, no hex/`rgba()` literals, no `fontWeight`. Each has an exemption only for the file that owns it
+  (`ThemedText`, `ThemedTextInput`, `AppIcon`, `src/constants/`). Flat config *replaces* a rule's options when a later
+  block sets the same rule, so add a new ban to the existing `no-restricted-*` blocks, never in a new one.
 
 ### Prettier (`.prettierrc.json`)
 - Tab width 2, print width 120, single quotes, trailing commas, arrow parens always.
@@ -448,8 +463,9 @@ screens:
 ## Development Workflow
 
 ### Building a screen from a design or prompt
-1. **Inventory first.** Read `src/components/index.ts` and the "Component inventory" table under
-   "Component Reuse Policy" above. List which existing components cover the design, and which (if any)
+Use the `create-screen` skill; it runs these steps and asks about whatever the prompt leaves open.
+
+1. **Inventory first.** Read `docs/COMPONENTS.md`. List which existing components cover the design, and which (if any)
    genuinely have no match.
 2. Create the feature folder under `src/features/<domain>/<Feature>/` with `.tsx`, `.viewmodel.ts`,
    `.styles.ts`, and `index.ts`, following the existing `Login`/`Home`/`Settings` features as a template.
@@ -481,6 +497,7 @@ __tests__/
 ├── store/<store>.test.ts                         # src/store/<store>.ts
 ├── services/<Service>.test.ts                    # src/services/<Service>.ts
 ├── redux/<Slice>.test.ts                         # src/redux/reducer/<Slice>/index.ts
+├── docs/components-guide.test.ts                 # docs/COMPONENTS.md covers every component
 ├── i18n/<file>.test.ts                           # src/i18n/<file>.ts
 ├── features/<domain>/<Feature>.viewmodel.test.ts # src/features/<domain>/<Feature>/<Feature>.viewmodel.ts
 └── utils/
@@ -628,8 +645,11 @@ of `.claude/lessons.md`.
 
 | Skill | Use when |
 |---|---|
-| `expo-planning` | "add X", a ticket, anything >2 files |
-| `ship-feature` | 3+ files / multiple screens — runs `standards-auditor` → `implementer`s + `test-writer` → `reviewer` |
+| `expo-planning` | "add X", a ticket, anything >2 files that isn't just one new screen |
+| `create-screen` | A new screen from a written prompt — asks about gaps, maps it to existing components, builds it |
+| `create-reusable-component` | A new shared component, or a new prop/variant on one — decides reuse / extend / create |
+| `apply-design-tokens` | Replacing raw colors, spacing, radii or fonts with tokens |
+| `ship-feature` | Multiple screens, or 3+ files that aren't just one new screen — runs `standards-auditor` → `implementer`s + `test-writer` → `reviewer` |
 | `expo-code-review` | PR number/URL, "is this ok to merge" |
 | `root-cause` | "I changed it and nothing happened" |
 | `run-expo` | start Metro, simulators, jest |

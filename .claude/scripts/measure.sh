@@ -57,6 +57,6 @@ print(f"{'Image without label / accessible=false':<52} {img_bare}")
 PY
 
 hdr "Testing"
-row "test files" "$(find "$SRC" -name '*.test.ts' -o -name '*.test.tsx' -o -name '*.spec.ts' -o -name '*.spec.tsx' | wc -l | tr -d ' ')"
+row "test files" "$(find __tests__ -name '*.test.ts' -o -name '*.test.tsx' -o -name '*.spec.ts' -o -name '*.spec.tsx' | wc -l | tr -d ' ')"
 
 printf '\nUpdate .claude/metrics.md with any figure that has drifted.\n'

@@ -21,8 +21,11 @@ Load only if StyleSheet / layout / theme churn is the largest area.
   way that double-counts insets (see `lessons.md`).
 - **Width.** `useWindowDimensions()` inside the component. Module-scope
   `Dimensions.get('window')` is stale on rotate / fold / split view.
-- **Font scale.** Don't disable `maxFontSizeMultiplier` globally to "make
-  it fit." Truncate with `numberOfLines` + test at the OS large-text setting.
+- **Font scale.** Text wraps; it is never truncated to make it fit
+  (`numberOfLines`, ellipsis) and never opts out with
+  `allowFontScaling={false}`. Containers holding text use `minHeight`, not
+  `height`; text in a row needs `flexShrink: 1`. Raw text passes
+  `MAX_FONT_SIZE_MULTIPLIER` (1.25). Test at the largest OS text size.
 - **Lists.** `FlatList` / `FlashList` for anything unbounded. `ScrollView`
   mapping 200 rows is a should-fix on new code. `keyExtractor` stable.
 - **Dark mode.** If the app has a theme context, a hardcoded `#fff`

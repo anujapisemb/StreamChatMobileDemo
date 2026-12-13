@@ -1,5 +1,5 @@
 /**
- * Typography scale — font sizes, weights, and line heights.
+ * Typography scale — font sizes, line heights, and font families.
  *
  * Font sizes go through two independent scalings:
  *  1. Device size — `normalize()` (dampened, short-side based) at module load,
@@ -25,12 +25,6 @@ export const Typography = {
     lg: normalize(20),
     xl: normalize(24),
     xxl: normalize(32),
-  },
-  fontWeight: {
-    regular: '400' as const,
-    medium: '500' as const,
-    semiBold: '600' as const,
-    bold: '700' as const,
   },
   lineHeight: {
     tight: 1.2,
