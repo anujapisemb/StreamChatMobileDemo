@@ -31,7 +31,7 @@ Work out each line from the prompt. Anything you can't point to in the prompt or
 | States | Loading, empty, error, and success after an action |
 | Actions | What every button, link and row does, and which need confirmation |
 | Validation | Rules and message for each field |
-| Copy | Exact English text, and German. If there is no German, offer a draft and mark it for review |
+| Copy | Exact English text, and German. If there is no German, offer a draft and mark it for review. How dates, times and amounts are written |
 | Tablet | Same single column (the default), or a different layout |
 
 Ask in **one message**, most important first, each with a recommended answer so the user can reply "yes to all". Use the

@@ -54,7 +54,7 @@ tablets.
 | `centered` | `boolean` | `false` | Centres content vertically |
 | `padHorizontal` | `boolean` | `true` | `Spacing.lg` on both sides |
 | `constrainWidthOnTablet` | `boolean` | `true` | Caps the column at 640 on tablets |
-| `edges` | `Edge[]` | `['top']` | Safe-area edges to inset |
+| `edges` | `Edge[]` | `['top']` | Safe-area edges to inset. Outside the tabs, use `['top', 'bottom']` when something sits at the bottom |
 | `contentStyle` | `ViewStyle` | | Per-screen vertical padding |
 | `style` | `ViewStyle` | | Outer container; prefer `contentStyle` |
 
