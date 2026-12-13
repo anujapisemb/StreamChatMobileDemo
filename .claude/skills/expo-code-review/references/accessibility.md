@@ -15,8 +15,8 @@ Load only if templates with interactive elements / images / forms churn.
   disabled }}`. A selected tab that only changes color is invisible to
   VoiceOver.
 - **Contrast + font scale.** New text on a colored pill: check contrast.
-  `allowFontScaling={false}` on body copy is a should-fix unless it's a
-  badge that truly cannot wrap.
+  `allowFontScaling={false}` is blocking on any text, badges included. See
+  "Font scale" in `styling.md` for the rule (device size, up to 1.25x).
 - **Modals / sheets.** Focus should move in; Android back and iOS swipe
   should dismiss. Gorhom / RN Modal: don't leave `accessible` traps on
   the screen behind.

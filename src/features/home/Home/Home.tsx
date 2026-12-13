@@ -6,10 +6,7 @@
  */
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { AppIcon, type AppIconName } from '@/components/AppIcon';
-import { AppPageTemplate } from '@/components/AppPageTemplate';
-import { Card } from '@/components/Card';
-import { ThemedText } from '@/components/ThemedText';
+import { AppIcon, type AppIconName, AppPageTemplate, Card, ThemedText } from '@/components';
 import { Spacing } from '@/constants/Spacing';
 import { useIsTablet } from '@/hooks/useIsTablet';
 import { createHomeStyles } from './Home.styles';
@@ -19,7 +16,6 @@ export function Home(): React.ReactElement {
   const { greeting, subtitle, description, colors, t } = useHomeViewModel();
   const styles = createHomeStyles(colors);
   const isTablet = useIsTablet();
-  // colors still needed for badge/greetingRow styles
 
   return (
     <AppPageTemplate contentStyle={{ paddingTop: Spacing.xxl, paddingBottom: Spacing.xxl }}>

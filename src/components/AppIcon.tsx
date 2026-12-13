@@ -16,7 +16,7 @@
  *   <AppIcon customIcon={<MyLogoSvg />} size={40} />
  */
 import React from 'react';
-import { View, ViewStyle } from 'react-native';
+import { ColorValue, View, ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useThemeColors } from '@/hooks/useThemeColors';
 
@@ -30,7 +30,7 @@ type AppIconProps = ({ name: AppIconName; customIcon?: never } | { name?: never;
    * Icon colour. Applies to vector icons only (customIcon controls its own colour).
    * Defaults to the active theme's text colour.
    */
-  color?: string;
+  color?: ColorValue;
   /** Accessibility label for screen readers. */
   accessibilityLabel?: string;
   /** Additional styles on the wrapping View (customIcon) or icon element. */

@@ -38,7 +38,10 @@ it unattended. Prefer the repo's documented target (`yarn test`, Nx, etc.).
 2. Same screen on **Android emulator**.
 3. If the ticket mentions tablet / landscape, do those too.
 4. Keyboard: tap an input and confirm the CTA is still reachable.
-5. Large text: iOS Settings → Accessibility → Larger Text, one notch up.
+5. Text size: check the smallest and the largest, relaunching the app after
+   each change. Smaller sizes apply as-is; larger ones stop at 1.25x.
+   `xcrun simctl ui booted content_size extra-small` (then
+   `accessibility-extra-extra-extra-large`, and `large` to reset).
 
 There is no Chrome driver here — native UI is not Expo web. Screenshot
 the simulator (`⌘S` on iOS sim, or `xcrun simctl io booted screenshot`)

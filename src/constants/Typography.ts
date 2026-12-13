@@ -1,15 +1,24 @@
 /**
- * Typography scale — font sizes, weights, and line heights.
+ * Typography scale — font sizes, line heights, and font families.
  *
  * Font sizes go through two independent scalings:
  *  1. Device size — `normalize()` (dampened, short-side based) at module load,
  *     so a 16 on the 375pt baseline is ~15 on a small phone and ~21 on a tablet.
  *  2. User's OS font-size setting (iOS Dynamic Type / Android font scale) —
- *     applied by the OS at render time, capped at `maxFontSizeMultiplier`.
- *     Every text-rendering component must pass it (ThemedText,
- *     ThemedTextInput and the toast already do).
+ *     applied at render time. Smaller sizes apply as-is; larger ones stop at
+ *     `MAX_FONT_SIZE_MULTIPLIER`.
  */
 import { normalize } from '@/utils/scaling';
+
+/**
+ * Upper limit on the device's text-size setting. Any setting up to 1.25x,
+ * including smaller than default, applies as-is; anything above renders at 1.25x.
+ *
+ * Pass it as `maxFontSizeMultiplier` on every raw Text/TextInput (ThemedText and
+ * ThemedTextInput already do). Never set `allowFontScaling={false}`: that ignores
+ * the device setting completely, smaller sizes included.
+ */
+export const MAX_FONT_SIZE_MULTIPLIER = 1.25;
 
 export const Typography = {
   fontSize: {
@@ -19,19 +28,6 @@ export const Typography = {
     lg: normalize(20),
     xl: normalize(24),
     xxl: normalize(32),
-  },
-  /**
-   * Cap on the OS accessibility font scale. Text still grows with the user's
-   * setting (accessibility), but stops at 1.3x so layouts don't explode at the
-   * largest sizes — the same approach WhatsApp/Instagram-style apps take.
-   * Tune here if design wants more/less headroom.
-   */
-  maxFontSizeMultiplier: 1.3,
-  fontWeight: {
-    regular: '400' as const,
-    medium: '500' as const,
-    semiBold: '600' as const,
-    bold: '700' as const,
   },
   lineHeight: {
     tight: 1.2,

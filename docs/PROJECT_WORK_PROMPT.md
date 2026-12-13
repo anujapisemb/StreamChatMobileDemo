@@ -1,151 +1,69 @@
-# Reusable Project Prompt
+# How to write a screen prompt
 
-Use the following prompt whenever you want an AI assistant or contributor to work on this project in a way that stays aligned with the existing architecture.
+For anyone who describes a screen and has Claude build it. You don't need to mention architecture, file names or
+colours: Claude reads those rules from `CLAUDE.md` by itself.
 
-## Copy-Paste Prompt
+## Before you start
 
-```md
-You are working on the project `reactnative-expo-boilerplate-ts`.
+1. Open this repository in Claude Code.
+2. Skim "Which component do I need?" in [COMPONENTS.md](COMPONENTS.md). Using its names ("a `Card` for each order")
+   gets you closer to what you want the first time.
 
-Project path:
-/Users/mindbowser/Documents/Bitbucket/reactnative-expo-boilerplate-ts
+## The prompt
 
-Project type:
-- React Native app
-- Expo SDK 57
-- TypeScript
-- expo-router
-- MVVM-inspired architecture
+Copy this and fill in what you know. **Leave a line as "not sure" instead of guessing**: Claude will ask about it.
 
-Architecture rules:
-- Keep `src/app/` for routing only
-- Keep feature UI inside `src/features/<feature>/<Screen>/<Screen>.tsx`
-- Keep business logic inside `*.viewmodel.ts`
-- Keep styles inside `*.styles.ts`
-- Put shared UI in `src/components/`
-- Put API and external integration logic in `src/services/`
-- Put shared types in `src/models/`
-- Reuse existing tokens from `src/constants/`
-- Reuse and extend existing hooks before creating new patterns
+```text
+/create-screen
 
-Current project status:
-- Navigation, theming, i18n, and starter auth screens already exist
-- Auth currently uses mock logic and needs real backend integration
-- `src/services/` is still mostly a placeholder
-- Testing and CI are not fully set up yet
+Screen: <name>
+Purpose: <who uses it, and the one thing they do here>
+How people get here: <from which screen or tab>
+Where they go next: <after the main action, and on back>
 
-When working on this project:
-- First inspect the existing implementation before changing anything
-- Follow the current file and naming conventions
-- Do not move logic into route files
-- Prefer extending the current architecture over introducing a new one
-- Avoid unnecessary dependencies
-- Keep code production-oriented, typed, and readable
-- Add concise comments only where they materially help understanding
-- If changing UI, preserve the current theme and translation support
-- If changing forms or auth, handle loading, validation, and error states
-- If integrating APIs, create or extend services rather than placing fetch logic in components
+On the screen, top to bottom:
+1. <section: what it shows>
+2. <section>
 
-Expected workflow:
-1. Review the relevant files and summarize the current state
-2. Explain the implementation approach briefly
-3. Make the code changes
-4. Verify with lint/tests/manual checks when available
-5. Summarize what changed, any risks, and any next steps
-
-Output expectations:
-- Provide actual code changes, not only suggestions
-- Keep the solution aligned with Expo and React Native best practices
-- Highlight any assumptions if backend contracts or missing details require them
-
-Task to complete:
-[Replace this line with the exact feature, bug fix, refactor, or enhancement request]
+Buttons and links: <what each one does; which ones ask "are you sure?">
+Data: <where it comes from, or "not sure">
+When it is loading / empty / failing: <what to show, or "the usual">
+Text: <exact wording in English, and German if you have it>
+On a tablet: <same layout, or what changes>
 ```
 
-## Prompt Variants
+## Example
 
-### For New Feature Work
+```text
+/create-screen
 
-Add this under `Task to complete:`:
+Screen: Notifications
+Purpose: a signed-in user reads recent notifications and clears them.
+How people get here: a bell icon at the top of Home.
+Where they go next: back to Home. Tapping a notification does nothing for now.
 
-```md
-Build a new feature in the existing MVVM structure. Create only the files needed, reuse shared components where possible, and keep route files minimal.
+On the screen, top to bottom:
+1. Title "Notifications"
+2. A list. Each row: icon, title, one line of text, how long ago
+3. "Clear all" at the bottom, only when the list is not empty
+
+Buttons and links: "Clear all" asks for confirmation first.
+Data: no API yet, use sample data.
+When it is loading / empty / failing: the usual. Empty says "You're all caught up".
+Text: as above. German: not sure.
+On a tablet: same layout.
 ```
 
-### For API Integration
+## What happens next
 
-Add this under `Task to complete:`:
+1. **Claude asks questions** about anything missing, each with a recommended answer. Reply "yes to all" or correct it.
+2. **Claude shows a table** of which existing component it will use for each part, and what would be new. Check this
+   closely: it is the cheapest moment to change your mind.
+3. **Claude builds and tests the screen**, then tells you what it did and what it could not check.
 
-```md
-Replace mock data or mock handlers with real API integration. Add typed request and response models, centralized service functions, error handling, and loading states.
-```
+To change the result, say what is wrong and where: "More space between the title and the list" works better than "make
+it nicer".
 
-### For Refactoring
+## After your first screen
 
-Add this under `Task to complete:`:
-
-```md
-Refactor the existing implementation without changing user-facing behavior unless explicitly requested. Reduce duplication, improve maintainability, and keep the current architecture intact.
-```
-
-### For Testing
-
-Add this under `Task to complete:`:
-
-```md
-Add automated coverage for the selected feature using the project’s existing architecture and patterns. Prefer meaningful tests over snapshot-heavy tests.
-```
-
-## Recommended Prompt Add-Ons
-
-Depending on the task, append one or more of these:
-
-- `Also update translations if any UI text changes.`
-- `Preserve backward compatibility with existing routes and components.`
-- `Do not introduce a global state library unless it is necessary for the task.`
-- `If a backend contract is missing, make the smallest safe assumption and clearly document it.`
-- `Keep changes scoped to the requested task and avoid unrelated refactors.`
-
-## Example Task Prompt
-
-```md
-You are working on the project `reactnative-expo-boilerplate-ts`.
-
-Project path:
-/Users/mindbowser/Documents/Bitbucket/reactnative-expo-boilerplate-ts
-
-Project type:
-- React Native app
-- Expo SDK 57
-- TypeScript
-- expo-router
-- MVVM-inspired architecture
-
-Architecture rules:
-- Keep `src/app/` for routing only
-- Keep feature UI inside `src/features/<feature>/<Screen>/<Screen>.tsx`
-- Keep business logic inside `*.viewmodel.ts`
-- Keep styles inside `*.styles.ts`
-- Put shared UI in `src/components/`
-- Put API and external integration logic in `src/services/`
-- Put shared types in `src/models/`
-- Reuse existing tokens from `src/constants/`
-
-Current project status:
-- Navigation, theming, i18n, and starter auth screens already exist
-- Login, register, and forgot-password handlers still use mock logic
-- `src/services/` needs real service implementations
-
-Task to complete:
-Replace the mock login flow with a real API integration using a centralized auth service. Keep the current screen structure, add typed request/response handling, user-friendly error states, and preserve theme and translation support.
-```
-
-## Maintenance Note
-
-Update this prompt file whenever the project architecture changes significantly, especially if you add:
-
-- a formal API client
-- a testing stack
-- CI/CD workflows
-- state management beyond the current auth storage pattern
-- release tooling such as EAS, analytics, or crash reporting
+Fill in [designer-feedback.md](designer-feedback.md). It is how the skills get better.
