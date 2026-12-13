@@ -443,7 +443,9 @@ map so storage-backed hooks and stores are testable without a native binding. Ru
 For future project work and AI-assisted development, use these repo docs:
 
 - `docs/PROJECT_ROADMAP.md` → phased roadmap for productizing and scaling this boilerplate
-- `docs/PROJECT_WORK_PROMPT.md` → reusable prompt template for future implementation tasks
+- `docs/COMPONENTS.md` → every shared component, with props and examples
+- `docs/PROJECT_WORK_PROMPT.md` → how to write a prompt for a new screen
+- `docs/designer-feedback.md` → form to fill in after building a screen with Claude
 - `docs/boilerplate-plan.html` → selectable-feature module catalog and branching model
 
 ---

@@ -1,6 +1,6 @@
 ---
 name: ship-feature
-description: Ship a multi-screen Expo feature using parallel subagents — standards audit, file allowlist, implementers + test-writer, reviewer gate, jest. Use for tickets or any change spanning 3+ files.
+description: Ship a multi-screen Expo feature using parallel subagents — standards audit, file allowlist, implementers + test-writer, reviewer gate, jest. Use for tickets or any change spanning 3+ files, except one new screen (create-screen).
 ---
 
 # /ship-feature — parallel multi-agent delivery

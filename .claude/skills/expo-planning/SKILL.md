@@ -1,6 +1,6 @@
 ---
 name: expo-planning
-description: Plan a code change in an Expo / React Native app before writing any of it — appetite, affected screens, iOS vs Android, slices. Use when the user describes work still to be done ("add X", "implement Y", a ticket id) rather than work already done. Not for reviewing a PR.
+description: Plan a code change in an Expo / React Native app before writing any of it — appetite, affected screens, iOS vs Android, slices. Use when the user describes work still to be done ("add X", "implement Y", a ticket id) rather than work already done. Not for one new screen from a description (create-screen), and not for reviewing a PR.
 ---
 
 # Planning a change in an Expo app
