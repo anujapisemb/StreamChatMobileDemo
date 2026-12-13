@@ -298,17 +298,26 @@ good tablet layout (it just renders an oversized phone layout).
 - **Device size:** `Typography.fontSize.*` is built from `normalize()` at module load (dampened 0.3, based on
   the screen's *short* side so landscape launch doesn't inflate fonts). Same idea as the old RN-CLI
   boilerplate's `M_*` constants, gentler on tablets.
-- **User's OS font setting** (iOS Dynamic Type / Android font size): respected, but capped at
-  `MAX_FONT_SIZE_MULTIPLIER` (1.25, exported from `@/constants`). `ThemedText` and `ThemedTextInput` pass it, and
-  everything else composes them. **Any new raw `<Text>`/`<TextInput>` must pass
-  `maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}`**
-  — never `allowFontScaling={false}` (breaks accessibility).
+- **User's device text size** (iOS Dynamic Type / Android font size): always followed, up to 1.25x.
+
+  | Device setting | Text renders at |
+  |---|---|
+  | Smaller than default (e.g. 0.85x) | The device size, as-is. There is no lower limit |
+  | Default to 1.25x | The device size, as-is |
+  | Above 1.25x (e.g. 2x, 3x) | 1.25x |
+
+  `maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}` (exported from `@/constants`) does this; it only limits the upper
+  end. `ThemedText` and `ThemedTextInput` pass it, and everything else composes them. **Any new raw
+  `<Text>`/`<TextInput>` must pass it too.** Leave `allowFontScaling` out: its default, `true`, is what makes text
+  follow the device. **Never set it to `false`** — that ignores the device setting completely, smaller sizes included.
+  Text drawn by the OS itself, such as `Alert.alert`, can't be limited; use `Dialog` where the limit matters.
   **Enforced by ESLint**: importing `Text`/`TextInput` from `react-native` or rendering `Animated.Text` under
   `src/` fails `yarn lint`, except in `ThemedText.tsx` and `ThemedTextInput.tsx`. To animate text, put `ThemedText`
   inside an `Animated.View`, as `ToastProvider` does.
 - **Never truncate to make big text fit** (`numberOfLines`/ellipsis). Text wraps; containers holding text use
   `minHeight`/padding, never a fixed `height`. Text in a row needs `flexShrink: 1`/`flex: 1`, or the row needs
-  `flexWrap: 'wrap'`; otherwise it pushes its neighbours off screen. Check at the largest OS text size, in German.
+  `flexWrap: 'wrap'`; otherwise it pushes its neighbours off screen. Check at the smallest and largest device text
+  sizes, in German.
 - **Known issue:** React Native can clip text when the OS text size changes *while the app is open*. It is correct
   after a relaunch, so relaunch before judging a large-text layout.
 
@@ -429,7 +438,7 @@ screens:
 - Enforces import ordering (external → internal `@/**` → sibling/parent → index) and alphabetized imports.
 - Unused vars are flagged unless prefixed with `_`.
 - **Design-system guards under `src/`**: no `Text`/`TextInput` from `react-native`, no `@expo/vector-icons`, no
-  `Animated.Text`, no hex/`rgba()` literals, no `fontWeight`. Each has an exemption only for the file that owns it
+  `Animated.Text`, no `allowFontScaling={false}`, no hex/`rgba()` literals, no `fontWeight`. Each has an exemption only for the file that owns it
   (`ThemedText`, `ThemedTextInput`, `AppIcon`, `src/constants/`). Flat config *replaces* a rule's options when a later
   block sets the same rule, so add a new ban to the existing `no-restricted-*` blocks, never in a new one.
 

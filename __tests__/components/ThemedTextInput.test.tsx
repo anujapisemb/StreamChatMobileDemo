@@ -5,7 +5,7 @@ import { MAX_FONT_SIZE_MULTIPLIER } from '@/constants';
 import i18n from '@/i18n';
 
 describe('ThemedTextInput', () => {
-  it('caps OS font scaling', async () => {
+  it('follows the device text size, limited to 1.25x', async () => {
     await render(
       <ThemedTextInput
         value="hello"
@@ -14,6 +14,8 @@ describe('ThemedTextInput', () => {
     );
 
     expect(screen.getByDisplayValue('hello').props.maxFontSizeMultiplier).toBe(MAX_FONT_SIZE_MULTIPLIER);
+    // false would ignore the device's text size, including smaller settings
+    expect(screen.getByDisplayValue('hello').props.allowFontScaling).not.toBe(false);
   });
 
   it('toggles password visibility', async () => {

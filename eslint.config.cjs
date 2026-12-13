@@ -138,6 +138,11 @@ module.exports = [
             'Animated.Text/TextInput bypass Poppins and the font-scale cap. Put ThemedText inside an Animated.View.',
         },
         {
+          selector: "JSXAttribute[name.name='allowFontScaling'] Literal[value=false]",
+          message:
+            "allowFontScaling={false} ignores the device's text size, smaller sizes included. Remove it; maxFontSizeMultiplier already limits large sizes.",
+        },
+        {
           selector: 'Literal[value=/^(#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})|rgba?\\(.*)$/i]',
           message: 'No raw colours. Use useThemeColors().colors; add a token to src/constants/Colors.ts if none fits.',
         },

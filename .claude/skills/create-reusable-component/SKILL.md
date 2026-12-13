@@ -51,5 +51,5 @@ Then:
 yarn lint && npx tsc --noEmit && yarn test
 ```
 
-Look at it in light and dark, and at the largest text size. When extending, also check the screens that already use the
+Look at it in light and dark, and at the smallest and largest device text sizes. When extending, also check the screens that already use the
 component: nothing should change there.

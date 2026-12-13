@@ -72,8 +72,8 @@ If something new turns out to be unclear while building, stop and ask.
 yarn lint && npx tsc --noEmit && yarn test
 ```
 
-Then look at it with the `run-expo` skill: light, dark, German, and the largest text size after a relaunch. If you
-could not run the app, or only checked one platform, say so.
+Then look at it with the `run-expo` skill: light, dark, German, and the smallest and largest device text sizes
+(relaunch after each change). If you could not run the app, or only checked one platform, say so.
 
 ## 6. Report
 

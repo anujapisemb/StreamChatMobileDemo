@@ -106,7 +106,7 @@ A `View` with the theme background.
 
 ### `ThemedText`
 
-All text. Applies the Poppins font, theme colour and font-scale cap.
+All text. Applies the Poppins font and theme colour, and follows the device's text size up to 1.25×.
 
 **Don't use** React Native's `Text` (ESLint blocks it) or `fontWeight`. To change weight, change `variant` or set
 `fontFamily` from `Typography.fontFamily`.
@@ -396,7 +396,7 @@ Import from `@/constants`. ESLint rejects raw colours and `fontWeight` outside `
 | `Radius` | `xs` 4, `sm` 8, `md` 12, `lg` 16, `xl` 24, `full` |
 | `Typography.fontSize` | `xs` 12, `sm` 14, `md` 16, `lg` 20, `xl` 24, `xxl` 32 (scaled to the device) |
 | `Typography.fontFamily` | `regular`, `medium`, `semiBold`, `bold` |
-| `MAX_FONT_SIZE_MULTIPLIER` | `1.25`, the cap on the user's system text size |
+| `MAX_FONT_SIZE_MULTIPLIER` | `1.25`. The device's text size applies as-is up to this, smaller sizes included; larger ones stop here |
 
 Colours come from `useThemeColors().colors`, never from `Colors` directly:
 
