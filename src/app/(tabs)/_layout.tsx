@@ -1,7 +1,7 @@
 /**
  * src/app/(tabs)/_layout.tsx — Tab Navigator Layout
  *
- * Defines the two primary tabs: Home and Settings.
+ * Defines the three primary tabs: Home, Orders and Settings.
  * Tab bar styling is driven by the active theme colors.
  */
 import React from 'react';
@@ -49,6 +49,19 @@ export default function TabLayout(): React.ReactElement {
           tabBarIcon: ({ color }) => (
             <AppIcon
               name="home"
+              size={28}
+              color={color}
+            />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="orders/index"
+        options={{
+          title: t('orders.tab'),
+          tabBarIcon: ({ color }) => (
+            <AppIcon
+              name="receipt"
               size={28}
               color={color}
             />

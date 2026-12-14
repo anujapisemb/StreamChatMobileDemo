@@ -11,9 +11,10 @@ import { render, type RenderOptions } from '@testing-library/react-native';
 import { Provider } from 'react-redux';
 import { ToastProvider } from '@/providers/ToastProvider';
 import exampleReducer from '@/redux/reducer/ExampleSlice';
+import ordersReducer from '@/redux/reducer/OrdersSlice';
 
 /** Fresh store per test — never share state between tests. Mirror src/redux/app/store.ts reducers. */
-export const createTestStore = () => configureStore({ reducer: { example: exampleReducer } });
+export const createTestStore = () => configureStore({ reducer: { example: exampleReducer, orders: ordersReducer } });
 
 export function renderWithProviders(
   ui: React.ReactElement,
