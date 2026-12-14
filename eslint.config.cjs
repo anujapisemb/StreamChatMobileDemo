@@ -32,6 +32,12 @@ const iconLibraryDeepImport = {
   message: iconLibraryImport.message,
 };
 
+const mockImport = {
+  group: ['@/mocks', '@/mocks/**', '**/mocks/*'],
+  message:
+    'Views and routes never import mock data. Use it in the ViewModel, data hook or slice (CLAUDE.md, "Mock data").',
+};
+
 const rawColourMessage =
   'No raw colours. Use useThemeColors().colors; add a token to src/constants/Colors.ts if none fits.';
 
@@ -115,10 +121,10 @@ module.exports = [
     },
   },
   // Design-system guards. Flat config REPLACES a rule's options when a later block sets the
-  // same rule, so each file gets exactly one `no-restricted-imports` block: the general one,
-  // or the narrower one for the wrappers that must import the raw primitive.
+  // same rule, so each file gets exactly one `no-restricted-imports` block: the general one
+  // for .ts or .tsx, or the narrower one for the wrappers that must import the raw primitive.
   {
-    files: ['src/**/*.{ts,tsx}'],
+    files: ['src/**/*.ts'],
     rules: {
       'no-restricted-imports': [
         'error',
@@ -127,15 +133,24 @@ module.exports = [
     },
   },
   {
+    files: ['src/**/*.tsx'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        { paths: [rawTextImport, iconLibraryImport], patterns: [iconLibraryDeepImport, mockImport] },
+      ],
+    },
+  },
+  {
     files: ['src/components/ThemedText.tsx', 'src/components/ThemedTextInput.tsx'],
     rules: {
-      'no-restricted-imports': ['error', { paths: [iconLibraryImport], patterns: [iconLibraryDeepImport] }],
+      'no-restricted-imports': ['error', { paths: [iconLibraryImport], patterns: [iconLibraryDeepImport, mockImport] }],
     },
   },
   {
     files: ['src/components/AppIcon.tsx'],
     rules: {
-      'no-restricted-imports': ['error', { paths: [rawTextImport] }],
+      'no-restricted-imports': ['error', { paths: [rawTextImport], patterns: [mockImport] }],
     },
   },
   // Tokens are defined in src/constants, so raw values are allowed there and nowhere else.

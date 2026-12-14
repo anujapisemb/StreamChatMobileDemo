@@ -46,6 +46,7 @@ src/
 ├── constants/         # Cross-app values (Colors, Spacing, Typography, Radius)
 ├── hooks/             # Shared custom React hooks (i18n, Theme, useIsTablet, toast)
 ├── i18n/              # Translation files (en.json, de.json) and config
+├── mocks/             # All mock data, one file per resource. Delete as real APIs arrive
 ├── models/            # Shared TypeScript types and interfaces
 ├── providers/         # App-wide React providers (ToastProvider)
 ├── redux/             # Redux Toolkit: store, typed hooks, feature slices

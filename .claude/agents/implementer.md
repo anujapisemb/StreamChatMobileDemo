@@ -16,7 +16,7 @@ Hard rules:
    Migrate legacy only on lines you already touch.
 3. Follow the contract: theme tokens, Pressable + a11y, typed `router` routes,
    `@/services` for HTTP (published client first, then `ApiClient`), `authStore`
-   for the session token, `useWindowDimensions` not module-scope `Dimensions.get`.
+   for the session token, mock data only in `src/mocks/`, `useWindowDimensions` not module-scope `Dimensions.get`.
 4. **Verify before returning:** focused jest for files you touched. If the
    touch-point is visual, say screenshot verification is still pending —
    never claim native UI you did not look at.

@@ -149,6 +149,7 @@ src/
 ├── constants/                 # Colors, Spacing, Typography, Radius design tokens
 ├── hooks/                     # Shared hooks (useThemeColors, useAppTranslation, useAuthStore, useToast, useIsTablet)
 ├── i18n/                      # i18next config + translation JSON (en, de)
+├── mocks/                     # ALL mock data, one file per resource (see "Mock data")
 ├── models/                    # Shared TypeScript types/interfaces
 ├── providers/                  # App-wide React providers (ToastProvider)
 ├── redux/                      # Redux Toolkit: app/store.ts, hooks.ts, reducer/<Slice>/ (feature/domain API data)
@@ -222,6 +223,27 @@ resources — state naturally shaped as `{ data, loading, error }`):
 - Don't hardcode storage keys inline in components — keep the key constant next to the module that owns it
   (see `AUTH_KEY` in `authStore.ts`, `THEME_STORAGE_KEY` in `useThemeColors.ts`).
 
+### Mock data
+Designers build screens before the API exists, so mock data is fine. It must be easy to find and delete.
+
+- **All mock data lives in `src/mocks/`**, one `<resource>.mock.ts` per resource. No made-up records, fake tokens or fake
+  delays anywhere else in `src/`. Copy `src/mocks/auth.mock.ts`.
+- **It looks like the real API:** export an async function named `mock<ApiFunction>` (`mockListNotifications`) that returns
+  the data the API will return. Replacing it later changes one call, not the screen.
+- **Only ViewModels, data hooks and Redux slices import it**, by file path (there is no barrel). Views, routes and
+  components never do; ESLint rejects it in `.tsx` files.
+- **Types live outside the folder:** from `@/services` if the package has them, otherwise in `src/models/`.
+- **Synthetic data only:** no real names, customers or patients, even from a design file.
+- **UI copy is not mock data.** Titles, labels and messages go in `en.json`/`de.json`; only records go in `src/mocks/`.
+  Mock images go in `assets/mocks/`.
+- **To remove a mock:** swap the call for the real one and delete the file. `tsc` lists any caller you missed.
+
+Test data is separate: it stays in `__tests__/`.
+
+**Login, Register, ForgotPassword, Home and Settings are demo screens.** A project rebuilds them to its own requirements,
+**in the same folder and route**; never add a second login screen beside the first. Keep signing in through `authStore`,
+because the auth gate depends on it.
+
 ### Internationalization
 - `src/i18n/index.ts` bootstraps i18next once, imported as a side effect from `src/app/_layout.tsx`.
 - Language priority: persisted MMKV preference → device locale (`expo-localization`) → `DEFAULT_LANGUAGE`.
@@ -252,7 +274,7 @@ resources — state naturally shaped as `{ data, loading, error }`):
   the package's `AuthenticationManager.refresh()`, so there is one refresh request however many calls fail. If the
   server rejects the refresh token, or there is none, the session is cleared; a refresh that fails for another reason
   (timeout, 5xx) keeps it. `ApiClient` also clears it on a 403. Nothing navigates from here: the
-  `authStore.subscribe`-driven auth gate redirects. Login is still a mock and has no refresh token.
+  `authStore.subscribe`-driven auth gate redirects. Login is still a mock (`src/mocks/auth.mock.ts`) and has no refresh token.
 - **Responses must not be cached on disk.** Both clients send `API_HEADERS` (`configureApi.ts`), because iOS otherwise
   saves responses, tokens included, to an unencrypted file. Any new HTTP client needs them too.
 - **Log through `logger`** (`src/utils/logger.ts`), never `console`. It redacts tokens, passwords, emails and phone
@@ -449,7 +471,7 @@ screens:
 - Enforces import ordering (external → internal `@/**` → sibling/parent → index) and alphabetized imports.
 - Unused vars are flagged unless prefixed with `_`.
 - **Design-system guards under `src/`**: no `Text`/`TextInput` from `react-native`, no `@expo/vector-icons`
-  (deep paths included), no `Animated.Text`, no `allowFontScaling={false}`, no raw colours (hex, `rgb()`, `hsl()`, or
+  (deep paths included), no `@/mocks` in `.tsx` files, no `Animated.Text`, no `allowFontScaling={false}`, no raw colours (hex, `rgb()`, `hsl()`, or
   a named colour on a colour key or prop), no `fontWeight`. Each has an exemption only for the file that owns it
   (`ThemedText`, `ThemedTextInput`, `AppIcon`, `src/constants/`). Flat config *replaces* a rule's options when a later
   block sets the same rule, so add a new ban to the existing `no-restricted-*` blocks, never in a new one.
@@ -496,6 +518,7 @@ Use the `create-screen` skill; it runs these steps and asks about whatever the p
      view calls.
    - `<Feature>.styles.ts`: `StyleSheet.create` for layout only — colors/spacing still come from
      `useThemeColors()`/`Spacing` inside the component, not hardcoded in the stylesheet.
+   - No API yet? Put the data in `src/mocks/` and call it from the ViewModel or slice, per "Mock data" above.
 3. Add any new copy to `src/i18n/en.json` and `src/i18n/de.json` under a namespace matching the feature.
 4. Only build a new component per the "Adding a new component" rules above — and prefer extending an
    existing one over creating a near-duplicate.

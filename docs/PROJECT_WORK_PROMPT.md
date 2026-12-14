@@ -26,7 +26,7 @@ On the screen, top to bottom:
 2. <section>
 
 Buttons and links: <what each one does; which ones ask "are you sure?">
-Data: <where it comes from, or "not sure">
+Data: <where it comes from, "no API yet, use mock data", or "not sure">
 When it is loading / empty / failing: <what to show, or "the usual">
 Text: <exact wording in English, and German if you have it>
 On a tablet: <same layout, or what changes>
@@ -48,11 +48,24 @@ On the screen, top to bottom:
 3. "Clear all" at the bottom, only when the list is not empty
 
 Buttons and links: "Clear all" asks for confirmation first.
-Data: no API yet, use sample data.
+Data: no API yet, use mock data. Each notification has a title, a message, a time and read/unread. Examples:
+- "Appointment confirmed", "Tuesday at 10:00", 5 minutes ago, unread
+- "Profile updated", "Your changes are saved", yesterday, read
 When it is loading / empty / failing: the usual. Empty says "You're all caught up".
 Text: as above. German: not sure.
 On a tablet: same layout.
 ```
+
+## Mock data
+
+No API yet? Say "use mock data" and describe the fields, with two or three example rows. Claude keeps all of it in one
+folder, `src/mocks/`, so developers can replace it with the real API later without changing your screen.
+
+- **Make everything up.** Never paste real names, emails, patients or customers.
+- **To see another state,** ask: "show me the empty state" or "show me the error state". Ask Claude to put it back after.
+
+The Login, Register, Forgot password, Home and Settings screens are demos. Describe the one you need and Claude rebuilds
+it in place.
 
 ## What happens next
 

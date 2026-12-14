@@ -18,7 +18,8 @@ Check, in order:
    switching to `useWindowDimensions`.
 3. **CLAUDE.md hard-rule violations** on **added** lines: raw hex, HTTP in
    a screen, tokens outside `authStore`, HTTP outside `@/services`, `onPress` on
-   View/Text, missing labels on new icon buttons.
+   View/Text, missing labels on new icon buttons, made-up records, fake
+   tokens or fake delays outside `src/mocks/`.
 4. **Unverified claims**: "done" with no jest output, or visual work with
    no iOS+Android evidence.
 5. **Duplication**: read `docs/COMPONENTS.md`. Flag anything new that
