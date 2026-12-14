@@ -7,25 +7,48 @@ import 'react-native-gesture-handler/jestSetup';
 // Initialise i18next once so `t()` returns real English copy in tests.
 import '@/i18n';
 
-// MMKV is a native module — replace it with an in-memory Map exposing the same sync API.
-// Call `storage.clearAll()` in beforeEach when a test needs a clean slate.
+// MMKV is a native module — replace it with in-memory Maps exposing the same sync API, one per store id,
+// so a test can tell `storage` from `secureStorage`. Clear the one you use in beforeEach.
 jest.mock('react-native-mmkv', () => {
-  const store = new Map<string, string | number | boolean>();
+  const stores = new Map<string, Map<string, string | number | boolean>>();
   return {
-    createMMKV: () => ({
-      set: (key: string, value: string | number | boolean) => {
-        store.set(key, value);
-      },
-      getString: (key: string) => store.get(key) as string | undefined,
-      getBoolean: (key: string) => store.get(key) as boolean | undefined,
-      getNumber: (key: string) => store.get(key) as number | undefined,
-      remove: (key: string) => store.delete(key),
-      clearAll: () => store.clear(),
-      contains: (key: string) => store.has(key),
-      getAllKeys: () => Array.from(store.keys()),
+    createMMKV: jest.fn(({ id = 'default' }: { id?: string } = {}) => {
+      const store = stores.get(id) ?? new Map<string, string | number | boolean>();
+      stores.set(id, store);
+      return {
+        set: (key: string, value: string | number | boolean) => {
+          store.set(key, value);
+        },
+        getString: (key: string) => store.get(key) as string | undefined,
+        getBoolean: (key: string) => store.get(key) as boolean | undefined,
+        getNumber: (key: string) => store.get(key) as number | undefined,
+        remove: (key: string) => store.delete(key),
+        clearAll: () => store.clear(),
+        contains: (key: string) => store.has(key),
+        getAllKeys: () => Array.from(store.keys()),
+        importAllFrom: (other: { getAllKeys: () => string[]; getString: (key: string) => never }) => {
+          other.getAllKeys().forEach((key) => store.set(key, other.getString(key)));
+          return store.size;
+        },
+      };
+    }),
+    deleteMMKV: jest.fn((id: string) => {
+      stores.get(id)?.clear();
+      return stores.delete(id);
     }),
   };
 });
+
+// The Keychain / Keystore, in memory.
+jest.mock('expo-secure-store', () => {
+  const items = new Map<string, string>();
+  return {
+    AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY: 3,
+    getItem: jest.fn((key: string) => items.get(key) ?? null),
+    setItem: jest.fn((key: string, value: string) => void items.set(key, value)),
+  };
+});
+jest.mock('expo-crypto', () => ({ randomUUID: jest.fn(() => require('node:crypto').randomUUID()) }));
 
 // expo-router needs a real navigation tree. useRouter() returns one shared router of jest.fn()s,
 // so tests assert with: expect(useRouter().replace).toHaveBeenCalledWith('/(tabs)/home').

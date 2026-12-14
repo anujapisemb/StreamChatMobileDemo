@@ -1,7 +1,7 @@
 import axios from 'axios';
-import { ApiClient } from '@/services';
+import { ApiClient, listExamples } from '@/services';
 import { authStore } from '@/store/authStore';
-import { storage } from '@/utils/storage';
+import { secureStorage } from '@/utils/secureStorage';
 
 /**
  * Stubs axios' network adapter so the real interceptors in ApiClient run end to end.
@@ -32,7 +32,7 @@ const fail =
 
 describe('ApiClient', () => {
   beforeEach(() => {
-    storage.clearAll();
+    secureStorage.clearAll();
     mockAdapter.mockReset();
   });
 
@@ -69,5 +69,50 @@ describe('ApiClient', () => {
 
     await expect(ApiClient.get('/x')).rejects.toBeDefined();
     expect(authStore.isAuthenticated()).toBe(false);
+  });
+
+  describe('token refresh', () => {
+    const REFRESH_URL = '/api/v1/auth/refresh';
+    const session = { accessToken: 'new', refreshToken: 'new-refresh', expiresIn: 60 };
+    const refreshCalls = () => mockAdapter.mock.calls.filter(([config]) => config.url.endsWith(REFRESH_URL));
+
+    /** Accepts only the 'new' token; `onRefresh` answers the refresh call. */
+    const serve = (onRefresh: (config: never) => unknown) =>
+      mockAdapter.mockImplementation((config) => {
+        if (config.url.endsWith(REFRESH_URL)) return onRefresh(config as never);
+        if (config.headers.Authorization !== 'Bearer new') return fail(401)(config as never);
+        return Promise.resolve(config.url.endsWith('/examples') ? { ...ok(null), data: [] } : ok('done'));
+      });
+
+    beforeEach(() => authStore.setToken('old', 'old-refresh'));
+
+    it('sends one refresh for requests made through both clients', async () => {
+      serve(() => Promise.resolve({ ...ok(null), data: session }));
+
+      const [first, second, examples] = await Promise.all([
+        ApiClient.get('/a'),
+        ApiClient.get('/b'),
+        listExamples({ throwOnError: true }),
+      ]);
+
+      expect([first, second, examples.data]).toEqual(['done', 'done', []]);
+      expect(refreshCalls()).toHaveLength(1);
+      // Otherwise iOS writes the responses, tokens included, to an unencrypted cache file.
+      mockAdapter.mock.calls.forEach(([config]) => expect(config.headers['Cache-Control']).toBe('no-store'));
+      expect(authStore.getToken()).toBe('new');
+      expect(authStore.getRefreshToken()).toBe('new-refresh');
+    });
+
+    it('signs out when the server rejects the refresh token', async () => {
+      serve(fail(401));
+      await expect(ApiClient.get('/a')).rejects.toMatchObject({ status: 401 });
+      expect(authStore.isAuthenticated()).toBe(false);
+    });
+
+    it('keeps the session when the refresh call itself fails', async () => {
+      serve(fail(500));
+      await expect(ApiClient.get('/a')).rejects.toMatchObject({ status: 500 });
+      expect(authStore.getToken()).toBe('old');
+    });
   });
 });

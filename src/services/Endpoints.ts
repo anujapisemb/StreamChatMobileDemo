@@ -1,12 +1,8 @@
 /**
- * API endpoint paths, relative to ApiClient's baseURL (see app.config.ts's
- * expo.extra.apiBaseUrl). Add new resources here rather than hardcoding
- * path strings at call sites.
+ * Paths for `ApiClient`, relative to the API base URL in app.config.ts. Only for endpoints the published
+ * API client does not cover.
  */
 export const Endpoints = {
-  Auth: {
-    refresh: '/auth/refresh',
-  },
-  // TEMPLATE: placeholder for ExampleSlice — replace with real resources.
+  // TEMPLATE: replace with a real resource.
   Example: '/example',
 };

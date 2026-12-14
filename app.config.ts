@@ -83,6 +83,8 @@ export default (): ExpoConfig => ({
   plugins: [
     'expo-router',
     'expo-localization',
+    // Keeps the token encryption key out of Android backups. The app does not use Face ID.
+    ['expo-secure-store', { faceIDPermission: false }],
     ['expo-splash-screen', { image: './assets/splash-icon.png', resizeMode: 'contain', backgroundColor: '#ffffff' }],
     [
       'expo-build-properties',
