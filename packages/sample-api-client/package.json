@@ -1,0 +1,38 @@
+{
+  "name": "@mindbowser/rn-sample-api-client",
+  "version": "1.0.0",
+  "description": "Sample API client used by the React Native Expo boilerplate.",
+  "license": "UNLICENSED",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Mindbowser/reactnative-expo-boilerplate-ts.git",
+    "directory": "packages/sample-api-client"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist",
+    "openapi.json"
+  ],
+  "scripts": {
+    "check-version": "node scripts/check-version.cjs",
+    "generate": "openapi-ts",
+    "build": "node scripts/clean.cjs && yarn generate && tsc",
+    "prepack": "yarn check-version && yarn build",
+    "vendor": "npm pack --pack-destination ../../vendor"
+  },
+  "peerDependencies": {
+    "axios": "^1.18.0"
+  },
+  "devDependencies": {
+    "@hey-api/openapi-ts": "0.99.0",
+    "axios": "^1.18.1",
+    "typescript": "~5.9.3"
+  },
+  "engines": {
+    "node": ">=22.18.0"
+  }
+}

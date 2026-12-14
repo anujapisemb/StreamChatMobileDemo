@@ -1,8 +1,12 @@
 import { authStore } from '@/store/authStore';
+import { secureStorage } from '@/utils/secureStorage';
 import { storage } from '@/utils/storage';
 
 describe('authStore', () => {
-  beforeEach(() => storage.clearAll());
+  beforeEach(() => {
+    storage.clearAll();
+    secureStorage.clearAll();
+  });
 
   it('is unauthenticated by default', () => {
     expect(authStore.isAuthenticated()).toBe(false);
@@ -42,5 +46,27 @@ describe('authStore', () => {
     authStore.setToken('access');
 
     expect(listener).not.toHaveBeenCalled();
+  });
+
+  it('keeps tokens out of the unencrypted store', () => {
+    authStore.setToken('access', 'refresh', 123);
+
+    expect(storage.getAllKeys()).toEqual([]);
+    expect(authStore.getExpiresAt()).toBe(123);
+  });
+
+  it('moves tokens saved by an earlier version and keeps the other values', () => {
+    jest.isolateModules(() => {
+      const isolatedStorage = require('@/utils/storage').storage;
+      isolatedStorage.set('@auth_token', 'old-access');
+      isolatedStorage.set('@auth_refresh_token', 'old-refresh');
+      isolatedStorage.set('@theme_preference', 'dark');
+      const isolatedAuth = require('@/store/authStore').authStore;
+
+      expect(isolatedAuth.getToken()).toBe('old-access');
+      expect(isolatedAuth.getRefreshToken()).toBe('old-refresh');
+      expect(isolatedStorage.getAllKeys()).toEqual(['@theme_preference']);
+      expect(isolatedStorage.getString('@theme_preference')).toBe('dark');
+    });
   });
 });

@@ -17,7 +17,7 @@ Check, in order:
    Android branch, commented-out styles, `Dimensions.get` left after
    switching to `useWindowDimensions`.
 3. **CLAUDE.md hard-rule violations** on **added** lines: raw hex, HTTP in
-   a screen, AsyncStorage for tokens, HTTP outside `ApiClient`, `onPress` on
+   a screen, tokens outside `authStore`, HTTP outside `@/services`, `onPress` on
    View/Text, missing labels on new icon buttons.
 4. **Unverified claims**: "done" with no jest output, or visual work with
    no iOS+Android evidence.

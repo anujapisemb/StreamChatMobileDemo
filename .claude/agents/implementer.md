@@ -15,8 +15,8 @@ Hard rules:
 2. **Minimal diff.** No drive-by refactors, no formatting-only, no renames.
    Migrate legacy only on lines you already touch.
 3. Follow the contract: theme tokens, Pressable + a11y, typed `router` routes,
-   `ApiClient` for HTTP, `authStore` (MMKV) for the session token, `useWindowDimensions` not
-   module-scope `Dimensions.get`.
+   `@/services` for HTTP (published client first, then `ApiClient`), `authStore`
+   for the session token, `useWindowDimensions` not module-scope `Dimensions.get`.
 4. **Verify before returning:** focused jest for files you touched. If the
    touch-point is visual, say screenshot verification is still pending —
    never claim native UI you did not look at.

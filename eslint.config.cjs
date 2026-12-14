@@ -40,6 +40,7 @@ module.exports = [
   // Base configuration
   {
     ignores: [
+      'packages/',
       '**/node_modules/**',
       '**/build/**',
       '**/dist/**',

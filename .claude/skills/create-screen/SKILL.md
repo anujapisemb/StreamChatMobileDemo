@@ -59,8 +59,8 @@ Follow "Building a screen from a design or prompt" and "Non-negotiable rules" in
 1. Copy in `en.json` **and** `de.json`, under the feature's namespace.
 2. `<Feature>.viewmodel.ts` (all state and logic), `.styles.ts` (layout), `.tsx` (view only), `index.ts` (exports the
    view only).
-3. API data goes through `ApiClient` and a Redux slice copied from `ExampleSlice`. Register it in `store.ts` and in
-   `createTestStore`.
+3. API data: copy `ExampleSlice` and `useExampleData`, and call the published client's function for the endpoint. Use
+   `ApiClient` only if the package lacks it, and say so. Register the slice in `store.ts` and `createTestStore`.
 4. A thin route file in `src/app/`.
 5. A ViewModel test in `__tests__/features/<domain>/`, covering validation, the happy path and navigation.
 

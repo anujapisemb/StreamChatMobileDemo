@@ -1,16 +1,15 @@
 /**
  * src/services/ApiClient.ts
  *
- * Axios-based HTTP client. All network calls in the app should go through
- * this — no `fetch`/raw `axios` calls from ViewModels, thunks, or components.
+ * Axios-based HTTP client for endpoints the published API client (`./client`) does
+ * not cover. No `fetch`/raw `axios` calls from ViewModels, thunks, or components.
  *
- * Auth token handling is delegated entirely to `authStore` (src/store/authStore.ts):
- * this file never touches MMKV directly. On a 401, concurrent requests are
- * queued behind a single in-flight token refresh and replayed once it
- * resolves (the classic axios refresh-token-queue pattern). On a 403, or a
- * failed refresh, the session is cleared via `authStore.clearToken()` — the
- * existing `authStore.subscribe`-driven auth gate handles redirecting to
- * login reactively, so this file never navigates directly.
+ * Tokens are read from `authStore`. On a 401 this asks the package's
+ * `AuthenticationManager` to refresh, so both clients share a single refresh
+ * request. If the server rejects the refresh token, or there is none, the
+ * session is cleared; a failed refresh call alone does not sign the user out.
+ * A 403 also clears the session. The `authStore.subscribe`-driven auth gate
+ * then redirects to login, so this file never navigates.
  *
  * Errors are normalized into `ApiError` and thrown/rejected — this file does
  * NOT show toasts itself (useToast() is context-based and can't be called
@@ -26,39 +25,24 @@ import axios, {
   InternalAxiosRequestConfig,
   Method,
 } from 'axios';
-import Constants from 'expo-constants';
 import i18n from '@/i18n';
 import type { ApiError, ApiResponse } from '@/models';
 import { authStore } from '@/store/authStore';
-import { Endpoints } from './Endpoints';
+import { AuthenticationManager } from './client';
+import { API_BASE_URL, API_HEADERS } from './configureApi';
 
 interface RetryableRequestConfig extends InternalAxiosRequestConfig {
   _retry?: boolean;
 }
 
-const BASE_URL = (Constants.expoConfig?.extra?.apiBaseUrl as string | undefined) ?? '';
-
 const axiosInstance: AxiosInstance = axios.create({
-  baseURL: BASE_URL,
+  baseURL: API_BASE_URL,
   headers: {
     'Content-Type': 'application/json',
+    ...API_HEADERS,
   },
   timeout: 20000,
 });
-
-let isRefreshing = false;
-let failedQueue: { resolve: (token: string) => void; reject: (error: unknown) => void }[] = [];
-
-const processQueue = (error: unknown, token: string | null = null) => {
-  failedQueue.forEach((request) => {
-    if (token) {
-      request.resolve(token);
-    } else {
-      request.reject(error);
-    }
-  });
-  failedQueue = [];
-};
 
 // Attach the access token to every request.
 axiosInstance.interceptors.request.use((config: InternalAxiosRequestConfig) => {
@@ -76,31 +60,16 @@ axiosInstance.interceptors.response.use(
     const status = error.response?.status;
 
     if (status === 401 && originalRequest && !originalRequest._retry) {
-      if (!isRefreshing) {
-        isRefreshing = true;
-        originalRequest._retry = true;
-        try {
-          const newToken = await refreshAccessToken();
-          authStore.setToken(newToken);
-          processQueue(null, newToken);
-          originalRequest.headers.set('Authorization', `Bearer ${newToken}`);
-          return axiosInstance(originalRequest);
-        } catch (refreshError) {
-          processQueue(refreshError);
-          authStore.clearToken();
-          return Promise.reject(refreshError);
-        } finally {
-          isRefreshing = false;
-        }
+      originalRequest._retry = true;
+      try {
+        await AuthenticationManager.refresh();
+      } catch (refreshError) {
+        // Still signed in with a refresh token: the refresh call itself failed, so keep the session.
+        if (authStore.getRefreshToken()) return Promise.reject(refreshError);
+        if (authStore.isAuthenticated()) authStore.clearToken();
+        return Promise.reject(error);
       }
-
-      return new Promise<string>((resolve, reject) => {
-        failedQueue.push({ resolve, reject });
-      }).then((token) => {
-        originalRequest._retry = true;
-        originalRequest.headers.set('Authorization', `Bearer ${token}`);
-        return axiosInstance(originalRequest);
-      });
+      return axiosInstance(originalRequest); // the request interceptor attaches the new token
     }
 
     if (status === 403) {
@@ -111,21 +80,8 @@ axiosInstance.interceptors.response.use(
   },
 );
 
-// TODO: replace with a real refresh endpoint once the backend exists.
-async function refreshAccessToken(): Promise<string> {
-  const refreshToken = authStore.getRefreshToken();
-  if (!refreshToken) {
-    throw new Error('No refresh token found');
-  }
-
-  // Use the bare axios instance (not axiosInstance) to avoid re-triggering this interceptor.
-  const response = await axios.post<ApiResponse<{ token: string }>>(`${BASE_URL}${Endpoints.Auth.refresh}`, {
-    refreshToken,
-  });
-  return response.data.data.token;
-}
-
-function normalizeError(error: unknown): ApiError {
+/** Turns any request error into an `ApiError`. Also use it for calls made with the published client. */
+export function toApiError(error: unknown): ApiError {
   if (axios.isAxiosError(error)) {
     const status = error.response?.status;
     const message =
@@ -150,7 +106,7 @@ async function request<T>(
     const response = await axiosInstance.request<ApiResponse<T>>({ method, url, data, params, ...config });
     return response.data.data;
   } catch (error) {
-    throw normalizeError(error);
+    throw toApiError(error);
   }
 }
 

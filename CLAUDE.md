@@ -22,10 +22,10 @@ before implementing any screen.
 - Expo SDK 57 + React Native 0.86.3 + React 19.2 + TypeScript 6.0 (strict)
 - `expo-router` for file-based navigation (`src/app/`)
 - MVVM per feature: View (`*.tsx`) / ViewModel (`*.viewmodel.ts`) / Styles (`*.styles.ts`)
-- MMKV for synchronous local storage (theme, language, auth token) via a subscriber-pattern store
+- MMKV for synchronous local storage (theme, language) via a subscriber-pattern store; auth tokens in an encrypted one
 - Redux Toolkit (`src/redux/`) for feature/domain data fetched via the API — see "State Management" below for
   the scope boundary between this and the MMKV stores
-- Axios via `ApiClient` (`src/services/`) for all HTTP calls, with token-refresh interceptors
+- A published, typed API client package plus `ApiClient` (axios) for what it lacks, both from `@/services`
 - Poppins (4 weights) via `expo-font`, applied automatically through `ThemedText`
 - i18next + react-i18next + expo-localization for internationalization (English, German)
 - Jest (`jest-expo` preset) + `@testing-library/react-native` for testing
@@ -152,9 +152,9 @@ src/
 ├── models/                    # Shared TypeScript types/interfaces
 ├── providers/                  # App-wide React providers (ToastProvider)
 ├── redux/                      # Redux Toolkit: app/store.ts, hooks.ts, reducer/<Slice>/ (feature/domain API data)
-├── services/                   # ApiClient.ts (axios + interceptors), Endpoints.ts
+├── services/                   # client.ts (published package), configureApi.ts, ApiClient.ts (axios), Endpoints.ts
 ├── store/                      # Cross-cutting MMKV state (authStore — subscriber pattern)
-└── utils/                      # Helpers (storage.ts — MMKV instance; scaling.ts — opt-in responsive helpers)
+└── utils/                      # Helpers (storage.ts, secureStorage.ts — encrypted, logger.ts, scaling.ts)
 ```
 
 Routes under `src/app/` should stay thin: import a screen from `src/features/**` and render it. Business
@@ -205,9 +205,10 @@ resources — state naturally shaped as `{ data, loading, error }`):
 - `src/redux/hooks.ts` — `useTypedSelector` and `useAppDispatch` (typed wrappers — always use these, never
   raw `useSelector`/`useDispatch`).
 - `src/redux/reducer/ExampleSlice/` — **the template to copy** for a new slice (there is no codegen script —
-  this repo intentionally has none; copy the folder, rename it, adjust the data type/endpoint, and register
-  the new reducer in `store.ts`, the same way new screens are built by copying `Login`/`Home`/`Settings`).
-- ViewModels are the only place that dispatch thunks and handle their results (loading/error/toast) — Views
+  this repo intentionally has none; copy the folder, rename it, swap in your resource's generated function and
+  type, and register the new reducer in `store.ts`, the same way new screens are built by copying `Login`).
+  Copy `src/hooks/useExampleData.ts` with it: it returns `{ data, loading, error, refetch }` to ViewModels.
+- ViewModels (through such a hook) are the only place that dispatch thunks and handle their results (loading/error/toast) — Views
   never call `useTypedSelector`/`useAppDispatch` directly, consistent with Views never managing state.
 - Do **not** create a Redux slice for auth/theme/language — that duplicates `authStore`/`useThemeColors` and
   creates two competing sources of truth for the same state.
@@ -215,6 +216,9 @@ resources — state naturally shaped as `{ data, loading, error }`):
 ### Storage
 - `src/utils/storage.ts` exports a single MMKV instance (`storage`). On web it falls back to a
   `localStorage`-backed shim with the same API so the app doesn't crash in a browser.
+- `src/utils/secureStorage.ts` is a second, AES-256-encrypted MMKV store for **auth tokens only**. Its random key
+  lives in the Keychain/Keystore (`expo-secure-store`), so reads stay synchronous. A missing key means an empty
+  store and a new sign-in. **Never write a token to `storage`**: MMKV leaves removed values readable in its file. Web has no Keychain and uses `localStorage`.
 - Don't hardcode storage keys inline in components — keep the key constant next to the module that owns it
   (see `AUTH_KEY` in `authStore.ts`, `THEME_STORAGE_KEY` in `useThemeColors.ts`).
 
@@ -232,21 +236,28 @@ resources — state naturally shaped as `{ data, loading, error }`):
   directly wherever colors are needed.
 
 ### Services / API layer
-- `src/services/ApiClient.ts` is the axios-based HTTP client — **all network calls go through it** (`ApiClient.get/post/put/delete`), no `fetch`/raw `axios` calls from ViewModels, Redux thunks, or components.
-- `src/services/Endpoints.ts` holds relative path constants (the axios instance already carries `baseURL`) —
-  add new resources there rather than hardcoding path strings at call sites.
+- **Endpoints in the API spec: call the published client's function**, e.g. `listExamples({ throwOnError: true })`,
+  imported from `@/services`. Don't hand-write a type or a path the package already has.
+- **Anything the package lacks: `ApiClient.get/post/put/delete`**, with its path in `src/services/Endpoints.ts`. No
+  `fetch` or raw `axios` in ViewModels, thunks or components.
+- `src/services/client.ts` is the only file that names the package, and `configureApi.ts` the only one that configures
+  it. What a package must contain: `docs/API_CLIENT_CONTRACT.md`. Installing and upgrading: the README.
+- The default package is a sample, built from `packages/sample-api-client` and installed from `vendor/`. **Never repack
+  it under the same version**: Yarn caches local files by path, so others would keep the old copy.
 - **Base URL**: read from `app.config.ts`'s per-flavor `expo.extra.apiBaseUrl` via `expo-constants`. There is
   no `.env.*`/`react-native-config` system — per-environment URLs are selected by the `APP_ENV` env var that
   `app.config.ts` reads (see "Environment & Native Config" below). Today's URLs are `example.com`
   placeholders; a fork replaces them with its real endpoints.
-- **Auth token handling** is fully delegated to `authStore` (`src/store/authStore.ts`) — `ApiClient` never
-  touches MMKV directly. Request interceptor attaches `Authorization: Bearer <token>`. On a 401, concurrent
-  requests queue behind a single in-flight token refresh and replay once it resolves; on refresh failure or a
-  403, `authStore.clearToken()` is called (no direct navigation from the interceptor — the existing
-  `authStore.subscribe`-driven auth gate handles the redirect reactively). The refresh call itself
-  (`refreshAccessToken()` in `ApiClient.ts`) is a `// TODO` placeholder pending a real backend, matching the
-  mock-login convention already in `Login.viewmodel.ts`.
-- **Errors are normalized, not toasted, by `ApiClient`.** It throws a typed `ApiError { message, status }`
+- **Auth tokens** live only in `authStore` (`src/store/authStore.ts`), and both clients attach them. On a 401 both call
+  the package's `AuthenticationManager.refresh()`, so there is one refresh request however many calls fail. If the
+  server rejects the refresh token, or there is none, the session is cleared; a refresh that fails for another reason
+  (timeout, 5xx) keeps it. `ApiClient` also clears it on a 403. Nothing navigates from here: the
+  `authStore.subscribe`-driven auth gate redirects. Login is still a mock and has no refresh token.
+- **Responses must not be cached on disk.** Both clients send `API_HEADERS` (`configureApi.ts`), because iOS otherwise
+  saves responses, tokens included, to an unencrypted file. Any new HTTP client needs them too.
+- **Log through `logger`** (`src/utils/logger.ts`), never `console`. It redacts tokens, passwords, emails and phone
+  numbers, and is silent in release builds.
+- **Errors are normalized, not toasted.** `ApiClient` throws, and `toApiError(error)` gives for the published client, a typed `ApiError { message, status }`
   (`src/models/index.ts`) with an i18n-translated message (`network.*` keys in `src/i18n/en.json`/`de.json`).
   `useToast()` is context-based and can't be called from module-level interceptor code — catch the error in
   the calling ViewModel/thunk and show the toast there, the same way `Login.viewmodel.ts` owns its own error
@@ -523,7 +534,7 @@ __tests__/
 | Component | Renders content; props change behaviour (disabled, loading, variant) | `components/Button.test.tsx` |
 | Hook | Returned values, updates after `act()` | `hooks/useThemeColors.test.ts` |
 | MMKV store | Getters/setters, subscribers notified, unsubscribe | `store/authStore.test.ts` |
-| Redux slice | Thunk fulfilled + rejected (spy on `ApiClient`), each reducer | `redux/ExampleSlice.test.ts` |
+| Redux slice | Thunk fulfilled + rejected (mock the API function), each reducer | `redux/ExampleSlice.test.ts` |
 | ApiClient | Through the real interceptors, faking only axios' adapter | `services/ApiClient.test.ts` |
 
 **Rules**
@@ -538,16 +549,17 @@ __tests__/
 - Components that call `useToast()` or Redux hooks: render with `renderWithProviders` from
   `__tests__/utils/test-utils.tsx`. When you register a new reducer in `src/redux/app/store.ts`, add it to
   `createTestStore` there too.
-- Never call the network. Spy on `ApiClient` (`jest.spyOn(ApiClient, 'get').mockResolvedValue(...)`) in
-  slice/ViewModel tests; only `ApiClient.test.ts` goes one level lower, to axios.
-- Call `storage.clearAll()` in `beforeEach` in any test that touches MMKV (auth, theme, language). Restore
+- Never call the network. In slice/ViewModel tests, mock the package function as `ExampleSlice.test.ts` does, or spy
+  on `ApiClient` (`jest.spyOn(ApiClient, 'get').mockResolvedValue(...)`); only `ApiClient.test.ts` goes one level lower, to axios.
+- In `beforeEach`, call `storage.clearAll()` in tests that touch theme or language, and `secureStorage.clearAll()` for
+  auth. Restore
   spies with `jest.restoreAllMocks()` in `afterEach`. `jest.clearAllMocks()` already runs after every test.
 - Use fake timers (`jest.useFakeTimers()` + `advanceTimersByTime`) for code with `setTimeout`, never real
   waits.
 - Assert on visible text with `t('key')`, not hardcoded English — the real i18n runs in tests.
 
 **Mocks.** Every package mock lives in `jest.setup.ts` — never `jest.mock()` a package inside a test file,
-and no `__mocks__/` folder. Already mocked: `react-native-mmkv` (in-memory store), `expo-router` (get the
+and no `__mocks__/` folder. Already mocked: `react-native-mmkv` (one in-memory store per id), `expo-secure-store`, `expo-crypto`, `expo-router` (get the
 shared `jest.fn()` router via the mocked `useRouter()`), reanimated, worklets, gesture-handler,
 safe-area-context. `jest-expo` already mocks `expo-*` modules and asset imports. When a new native
 dependency breaks tests, add its `jest.mock()` to `jest.setup.ts` — use the package's official jest mock if
@@ -563,7 +575,7 @@ it ships one.
   `FLAVORS` map. Non-prod flavors get a suffixed bundle id (`…​.qa`, `…​.uat`) so all five can be installed
   side by side; `prod` keeps the unsuffixed, store-registered id. A fork changes `BASE_BUNDLE_ID`, the display
   names and the placeholder `example.com` API URLs — nothing else.
-- `expo-router`, `expo-localization`, `expo-splash-screen` and `expo-build-properties` are registered as Expo
+- `expo-router`, `expo-localization`, `expo-secure-store`, `expo-splash-screen` and `expo-build-properties` are registered as Expo
   config plugins in `app.config.ts`.
 - **iOS 27 / Xcode 27 — scene lifecycle.** Apps built with the iOS 27 SDK are terminated at launch unless
   they adopt the UIKit scene lifecycle. SDK 57's template doesn't, so `app.config.ts` sets
@@ -628,7 +640,12 @@ either carries identical bundle ids and API URLs.
   `ANDROID_KEYSTORE_BASE64` into `android-signing/upload-keystore.jks` before the lane and removes it after
   (`if: always()`). Required secrets are tabulated in `README.md`.
 
-All workflows use `actions/setup-node` (Node 22, yarn cache) + `yarn install --frozen-lockfile --ignore-engines`.
+- `publish-api-client.yml` — publishes the sample client to GitHub Packages on an `api-client-v*` tag, and is the
+  template for backend repos.
+
+Workflows that need dependencies use `.github/actions/install` (Node 22, yarn cache, `yarn install --frozen-lockfile
+--ignore-engines`). It signs in to GitHub Packages only when the optional `GH_PACKAGES_TOKEN` secret exists. Never
+reference that token in the committed `.npmrc`: Yarn 1 fails every command when the variable is unset.
 
 **A `boolean` `workflow_dispatch` input is not a shell boolean.** In an `if:`/`${{ }}` expression compare it
 explicitly (`inputs.submit == true`); interpolated into a `run:` step it renders as the string

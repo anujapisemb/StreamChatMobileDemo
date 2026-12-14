@@ -1,9 +1,9 @@
 import { act, renderHook } from '@testing-library/react-native';
 import { useAuthStore } from '@/hooks/useAuthStore';
-import { storage } from '@/utils/storage';
+import { secureStorage } from '@/utils/secureStorage';
 
 describe('useAuthStore', () => {
-  beforeEach(() => storage.clearAll());
+  beforeEach(() => secureStorage.clearAll());
 
   it('re-renders on login and logout', async () => {
     const { result } = await renderHook(() => useAuthStore());

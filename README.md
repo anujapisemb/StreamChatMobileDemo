@@ -12,7 +12,8 @@ A production-ready React Native boilerplate built using **Expo SDK 57**, **TypeS
 - **Built-in Theming**: Leverages `useColorScheme` from React Native with an abstraction layer that persists manual user overrides in `MMKV`. No heavy custom `ThemeProvider` overhead!
 - **Internationalization (i18n)**: Out-of-the-box support for multiple languages (English and German configured by default) using `i18next` and `expo-localization`.
 - **Redux Toolkit**: `src/redux/` for feature/domain data fetched via the API — kept separate from the MMKV-backed stores used for cross-cutting UI state (auth/theme/language).
-- **Axios API Client**: `src/services/ApiClient.ts` with request/response interceptors — Bearer token attach, 401 refresh-and-retry queue, 403 session clear.
+- **Published API Client**: typed functions from a package the backend team publishes, with `ApiClient` (axios) for anything it does not cover. Both share one token refresh.
+- **Encrypted Auth Tokens**: AES-256, with the key in the iOS Keychain / Android Keystore.
 - **Poppins Typography & Tablet Support**: 4-weight Poppins font family via `expo-font`, applied automatically through `ThemedText`, plus opt-in responsive scaling and a `useIsTablet()` hook for tablet/iPad layout branching.
 - **Quality Gates Wired Up**: ESLint 9 (flat config) + Prettier + Husky + lint-staged + commitlint, with Jest (`jest-expo`) and React Native Testing Library ready to go.
 - **CI Included**: GitHub Actions for lint/typecheck, PR test-coverage comments, secret scanning, and per-flavor EAS builds.
@@ -48,7 +49,7 @@ src/
 ├── models/            # Shared TypeScript types and interfaces
 ├── providers/         # App-wide React providers (ToastProvider)
 ├── redux/             # Redux Toolkit: store, typed hooks, feature slices
-├── services/          # ApiClient (axios) + Endpoints — see CLAUDE.md
+├── services/          # Published API client, ApiClient (axios), Endpoints — see CLAUDE.md
 ├── store/             # MMKV-backed cross-cutting state (auth, theme)
 └── utils/             # Helper / utility functions (incl. opt-in scaling.ts)
 ```
@@ -266,6 +267,69 @@ than restating them.
 
 ---
 
+## 🔌 API client package
+
+The app calls the API through a typed package that the backend team publishes. What that package must contain is in
+[`docs/API_CLIENT_CONTRACT.md`](docs/API_CLIENT_CONTRACT.md). By default the app uses a small sample from `vendor/`,
+so you need no token to clone, install or run CI.
+
+```ts
+import { listExamples } from '@/services';
+
+const { data } = await listExamples({ throwOnError: true });
+```
+
+Copy `ExampleSlice` and `useExampleData` for a new resource.
+
+### Use your project's package
+
+1. **Create a token.** On GitHub, create a **classic** personal access token with only `read:packages`. Fine-grained
+   tokens do not work with GitHub Packages. If your organization uses SSO, authorize the token for it.
+2. **Save it on your machine**, in `~/.npmrc` in your home folder. Never put it in the repo's `.npmrc`:
+   ```
+   //npm.pkg.github.com/:_authToken=YOUR_TOKEN
+   ```
+3. **Save it for builds** as a secret named `GH_PACKAGES_TOKEN`, in GitHub Actions and, if you use it, in EAS.
+4. **Point to your GitHub owner** in the repo's `.npmrc`, if it is not `@mindbowser`.
+5. **Swap the package:**
+   ```bash
+   yarn remove @mindbowser/rn-sample-api-client
+   yarn add @mindbowser/acme-api-client
+   ```
+6. **Change the name** in `src/services/client.ts`. No other file mentions the package.
+7. **Set your API URLs** in `app.config.ts`, then run `npx tsc --noEmit`. It lists the example code to replace.
+
+You can then delete `packages/`, `vendor/` and `publish-api-client.yml`.
+
+### Upgrade
+
+```bash
+yarn upgrade @mindbowser/acme-api-client
+```
+
+This stays within the current major version. **For a new major version**, ask for it by name, then fix what TypeScript
+reports: each error is a call the API change affects.
+
+```bash
+yarn add @mindbowser/acme-api-client@^2.0.0
+npx tsc --noEmit
+```
+
+### If it goes wrong
+
+| Problem | Cause |
+|---|---|
+| `401` or `403` during install | The token is missing, expired, lacks `read:packages`, or is not authorized for SSO |
+| `404` during install | The name is wrong, or your account cannot see the package |
+| `Integrity check failed` for a file in `vendor/` | The file was rebuilt with the same version. Yarn caches it by path, so always raise the version when repacking |
+
+### Change the sample
+
+Edit `packages/sample-api-client/openapi.json`, raise the version there and in its `package.json`, run `yarn install`
+and `yarn vendor` in that folder, then `yarn add` the new file from `vendor/`.
+
+---
+
 ## 📦 Release builds
 
 The environment flavor is selected by `APP_ENV` — use `prod` for store uploads; other flavors produce
@@ -365,6 +429,7 @@ Set these on the GitHub **environment** matching each flavor (`dev`/`qa`/`stage`
 | `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` | Android lane release signing |
 | `FIREBASE_TOKEN`, `FIREBASE_APP_ID_{DEV,QA,STAGE,UAT,PROD}` | Android lane → Firebase App Distribution |
 | `EXPO_TOKEN` | EAS build / submit workflows |
+| `GH_PACKAGES_TOKEN` | Every workflow that installs dependencies. Only when the API client comes from GitHub Packages |
 
 Optional: `FIREBASE_TESTER_GROUPS` overrides the App Distribution tester group (defaults to `qa-testers`).
 
@@ -431,9 +496,8 @@ an ordinary push; adding a `push:` trigger is a one-line change. They require th
 
 ## 🧪 Testing
 
-Jest is configured with the `jest-expo` preset. Test files are colocated with the code they cover (e.g.
-`ThemedText.test.tsx` next to `ThemedText.tsx`). `jest.setup.ts` mocks `react-native-mmkv` with an in-memory
-map so storage-backed hooks and stores are testable without a native binding. Run `yarn test` or
+Jest is configured with the `jest-expo` preset. Tests live in the root `__tests__/` folder, mirroring `src/`.
+`jest.setup.ts` mocks `react-native-mmkv` and the Keychain in memory, so storage-backed hooks and stores are testable without a native binding. Run `yarn test` or
 `yarn test:coverage`.
 
 ---
@@ -443,6 +507,7 @@ map so storage-backed hooks and stores are testable without a native binding. Ru
 For future project work and AI-assisted development, use these repo docs:
 
 - `docs/PROJECT_ROADMAP.md` → phased roadmap for productizing and scaling this boilerplate
+- `docs/API_CLIENT_CONTRACT.md` → what a published API client must contain
 - `docs/COMPONENTS.md` → every shared component, with props and examples
 - `docs/PROJECT_WORK_PROMPT.md` → how to write a prompt for a new screen
 - `docs/designer-feedback.md` → form to fill in after building a screen with Claude
