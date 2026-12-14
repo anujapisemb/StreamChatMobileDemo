@@ -55,8 +55,8 @@ visible control → one spec. Never "all the styles, then all the screens."
 Platform split is a slice only when iOS and Android genuinely diverge
 (permissions, back handler, keyboard). Otherwise one slice, verify on both.
 
-When the backend isn't ready: mock at the **service** boundary, never
-`if (!apiReady)` in the screen.
+When the backend isn't ready: put the mock in `src/mocks/` ("Mock data" in
+`CLAUDE.md`), never `if (!apiReady)` in the screen. Plan its removal as a slice.
 
 ## 5. Stopping test
 
