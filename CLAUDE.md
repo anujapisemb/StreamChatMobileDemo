@@ -135,10 +135,11 @@ src/
 │   ├── _layout.tsx          # Root layout: i18n bootstrap, font loading, Redux/Toast/SafeArea providers
 │   ├── index.tsx            # Entry redirect
 │   ├── (auth)/               # Auth group: login, register, forgot-password
-│   └── (tabs)/                # Tab group: home, settings
+│   └── (tabs)/                # Tab group: home, orders, settings
 ├── features/                # MVVM feature domains (business logic lives here)
 │   ├── auth/                # Login, Register, ForgotPassword
 │   ├── home/                 # Home
+│   ├── orders/                # MyOrders
 │   └── settings/              # Settings
 │       └── <Feature>/
 │           ├── <Feature>.tsx            # View — UI only, reads from the ViewModel hook

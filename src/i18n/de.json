@@ -25,6 +25,25 @@
       }
     }
   },
+  "orders": {
+    "title": "Meine Bestellungen",
+    "tab": "Bestellungen",
+    "filter": {
+      "all": "Alle",
+      "active": "Aktiv",
+      "delivered": "Geliefert"
+    },
+    "status": {
+      "onTheWay": "Unterwegs",
+      "delivered": "Geliefert",
+      "cancelled": "Storniert"
+    },
+    "empty": {
+      "all": "Noch keine Bestellungen",
+      "active": "Keine aktiven Bestellungen",
+      "delivered": "Keine gelieferten Bestellungen"
+    }
+  },
   "settings": {
     "title": "Einstellungen",
     "appearance": "Erscheinungsbild",

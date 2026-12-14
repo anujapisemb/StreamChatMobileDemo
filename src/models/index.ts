@@ -15,6 +15,19 @@ export interface User {
   email: string;
 }
 
+// ─── Order ───────────────────────────────────────────────────────────────────
+export type OrderStatus = 'onTheWay' | 'delivered' | 'cancelled';
+
+export interface Order {
+  number: string;
+  itemName: string;
+  /** Calendar date, `YYYY-MM-DD`. */
+  date: string;
+  /** In euros. */
+  total: number;
+  status: OrderStatus;
+}
+
 // ─── Api Response ────────────────────────────────────────────────────────────
 export interface ApiResponse<T> {
   data: T;
