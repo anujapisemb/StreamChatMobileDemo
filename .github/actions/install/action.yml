@@ -1,0 +1,30 @@
+name: Install dependencies
+description: Sets up Node and installs dependencies, signing in to GitHub Packages when a token is given.
+
+inputs:
+  packages-token:
+    description: Classic token with read:packages. Only needed when the API client comes from GitHub Packages.
+    required: false
+    default: ''
+
+runs:
+  using: composite
+  steps:
+    - name: Setup Node
+      uses: actions/setup-node@v4
+      with:
+        node-version: 22
+        cache: yarn
+
+    # The token goes in a temporary file that is deleted afterwards, so nothing stays on a self-hosted runner.
+    - name: Install dependencies
+      shell: bash
+      env:
+        PACKAGES_TOKEN: ${{ inputs.packages-token }}
+      run: |
+        if [ -n "$PACKAGES_TOKEN" ]; then
+          export NPM_CONFIG_USERCONFIG="$(mktemp "$RUNNER_TEMP/npmrc.XXXXXX")"
+          trap 'rm -f "$NPM_CONFIG_USERCONFIG"' EXIT
+          echo "//npm.pkg.github.com/:_authToken=$PACKAGES_TOKEN" > "$NPM_CONFIG_USERCONFIG"
+        fi
+        yarn install --frozen-lockfile --ignore-engines

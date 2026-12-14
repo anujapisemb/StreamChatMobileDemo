@@ -26,14 +26,10 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Setup Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: yarn
-
       - name: Install dependencies
-        run: yarn install --frozen-lockfile --ignore-engines
+        uses: ./.github/actions/install
+        with:
+          packages-token: ${{ secrets.GH_PACKAGES_TOKEN }}
 
       # Fails if any SDK-managed dependency has floated off the version Expo verified
       # for this SDK. Without this, drift only surfaces as an opaque codegen crash

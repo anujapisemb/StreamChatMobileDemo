@@ -23,7 +23,7 @@ Given a story or change description:
 Return, as structured text:
 
 - **Conventions**: rules that apply to THIS change (theme tokens, Pressable,
-  authStore/MMKV for session state, typed routes, MVVM triplet under `src/features/`,
+  authStore (encrypted) for session state, typed routes, MVVM triplet under `src/features/`,
   `takeUntilDestroyed`-equivalent: abort/cancel in `useEffect` cleanup).
   Cite CLAUDE.md rule numbers.
 - **Reuse**: exact import paths.

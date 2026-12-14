@@ -5,12 +5,12 @@ entries. Memory is for surprises — don't record what the code already shows.
 
 ## This repo (overrides generic Expo advice in skills/agents)
 
-- **Session token lives in MMKV via `authStore`, by design** — not SecureStore. Don't flag it or
-  "migrate" it unprompted; see CLAUDE.md "State Management".
+- **Session tokens live in `secureStorage` via `authStore`** — encrypted MMKV, with the key in SecureStore.
+  Don't move them into SecureStore directly, and never put them in plain `storage`.
 - **Routes are typed string literals** (`experiments.typedRoutes`), e.g. `router.replace('/(tabs)/home')`.
   There is no routes constants file — don't create one or flag literals.
 - **`src/utils/storage.ts` uses `localStorage` on purpose** — it's the web shim behind `Platform.OS === 'web'`.
-- **HTTP only through `ApiClient`** (`src/services/`), screens live in `src/features/<domain>/<Feature>/`.
+- **HTTP only through `@/services`** (the published client, or `ApiClient` for what it lacks), screens live in `src/features/<domain>/<Feature>/`.
 
 ## Starter (delete once you've got real ones)
 

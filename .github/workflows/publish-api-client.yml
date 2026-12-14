@@ -1,0 +1,64 @@
+name: Publish API Client
+
+# Publishes packages/sample-api-client to GitHub Packages when a tag such as api-client-v1.2.0 is pushed.
+# It is also the template for a backend repo: copy it and change PACKAGE_DIR. See docs/API_CLIENT_CONTRACT.md.
+
+on:
+  push:
+    tags: ['api-client-v*']
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: publish-api-client
+  cancel-in-progress: false
+
+env:
+  PACKAGE_DIR: packages/sample-api-client
+  OASDIFF_VERSION: 1.43.0
+  # From checksums.txt on the oasdiff release page. Update both lines together.
+  OASDIFF_SHA256: bbea2c3c731e5f68fca65d459a239cc8cd55b2e9a0b67322c001c0c2d1ffb4c5
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ${{ env.PACKAGE_DIR }}
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the previous tag holds the spec to compare with
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://npm.pkg.github.com
+
+      - name: Check that the tag, package and spec versions match
+        run: node scripts/check-version.cjs "$GITHUB_REF_NAME"
+
+      - name: Install oasdiff
+        working-directory: ${{ runner.temp }}
+        run: |
+          archive="oasdiff_${OASDIFF_VERSION}_linux_amd64.tar.gz"
+          curl -sSfL -o "$archive" "https://github.com/oasdiff/oasdiff/releases/download/v${OASDIFF_VERSION}/${archive}"
+          echo "${OASDIFF_SHA256}  ${archive}" | sha256sum --check
+          tar -xzf "$archive" oasdiff
+          sudo mv oasdiff /usr/local/bin/
+
+      - name: Require a major version for a breaking change
+        run: bash scripts/check-breaking.sh "$GITHUB_REF_NAME"
+
+      - name: Install dependencies
+        run: yarn install --frozen-lockfile
+
+      - name: Publish
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npm publish
