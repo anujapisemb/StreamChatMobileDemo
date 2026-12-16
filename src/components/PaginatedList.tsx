@@ -145,7 +145,7 @@ export function PaginatedList<T>({
           <View style={styles.footer}>
             <Loader size="small" />
           </View>
-        ) : null
+        ) : undefined
       }
     />
   );
