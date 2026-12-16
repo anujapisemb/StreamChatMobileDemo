@@ -65,7 +65,8 @@ export function AppIcon({
       // name is guaranteed non-undefined in this branch by the discriminated union
       name={name!}
       size={size}
-      color={resolvedColor}
+      // RN 0.88's ColorValue includes processed numbers and null, which Ionicons' types omit; it renders them fine.
+      color={resolvedColor as Exclude<ColorValue, number | null>}
       accessibilityLabel={accessibilityLabel}
       // Ionicons accepts style as any, cast through unknown
       style={style as unknown as object}

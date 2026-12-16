@@ -1,10 +1,10 @@
 # React Native Expo MVVM Boilerplate (TypeScript) 🚀
 
-A production-ready React Native boilerplate built using **Expo SDK 57**, **TypeScript**, and a clean, scalable **MVVM** architecture tailored for modern React Native development.
+A production-ready React Native boilerplate built using **Expo SDK 58**, **TypeScript**, and a clean, scalable **MVVM** architecture tailored for modern React Native development.
 
 ## 🌟 Key Features
 
-- **Expo SDK 57**: The latest and greatest from Expo (React Native 0.86), optimized for performance, scalability, and stability.
+- **Expo SDK 58**: The latest and greatest from Expo (React Native 0.88), optimized for performance, scalability, and stability.
 - **TypeScript First**: Strictly typed codebase for a better developer experience and fewer runtime errors.
 - **Clean MVVM Architecture**: Clear separation of concerns between Views (UI components), ViewModels (custom hooks for business logic), and Models (data definitions).
 - **File-based Navigation (expo-router)**: Intuitive and scalable routing using the built-in `src/app/` directory.
@@ -30,7 +30,7 @@ This boilerplate uses a hybrid MVVM (Model-View-ViewModel) pattern adapted speci
 
 ## 📂 Folder Structure
 
-The boilerplate strictly adheres to an organized SDK 57 `src/` directory convention:
+The boilerplate strictly adheres to an organized SDK 58 `src/` directory convention:
 
 ```text
 src/
@@ -65,10 +65,10 @@ Follow these steps to generate and run this project locally.
 
 ### Prerequisites
 
-- [Node.js](https://nodejs.org/) (v22+ — Expo SDK 57 / React Native 0.86 requires ≥ 20.19.4)
+- [Node.js](https://nodejs.org/) (v22.13+ — Expo SDK 58 / React Native 0.88 requires Node ≥ 22.13)
 - `yarn` (classic v1) — this repo commits `yarn.lock`, so use yarn rather than npm/bun to keep the lockfile and CI consistent.
 - [Expo Go](https://expo.dev/client) app installed on your physical iOS or Android device (for on-device testing).
-- (Optional, iOS builds) [Xcode](https://developer.apple.com/xcode/) **26.4+** on macOS **13.4+** — SDK 57 raised these minimums and targets iOS 16.4+.
+- (Optional, iOS builds) [Xcode](https://developer.apple.com/xcode/) **26.4+** on macOS **13.4+** — SDK 58 keeps SDK 57's minimums and targets iOS 16.4+.
 - (Optional) [Android Studio](https://developer.android.com/studio) for running an Android Emulator.
 
 ### Installation

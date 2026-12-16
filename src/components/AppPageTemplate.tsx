@@ -140,20 +140,15 @@ export function AppPageTemplate({
 
   // Base content-container style derived from boolean props (stable reference
   // as long as the props don't change — avoids unnecessary ScrollView re-layouts)
-  const baseContentStyle = useMemo<ViewStyle>(() => {
-    const s: ViewStyle = {};
-    if (padHorizontal) s.paddingHorizontal = Spacing.lg;
-    if (centered) {
-      s.flexGrow = 1;
-      s.justifyContent = 'center';
-    }
-    if (isTablet && constrainWidthOnTablet) {
-      s.width = '100%';
-      s.maxWidth = TABLET_MAX_CONTENT_WIDTH;
-      s.alignSelf = 'center';
-    }
-    return s;
-  }, [padHorizontal, centered, isTablet, constrainWidthOnTablet]);
+  const baseContentStyle = useMemo<ViewStyle>(
+    () => ({
+      ...(padHorizontal && { paddingHorizontal: Spacing.lg }),
+      ...(centered && { flexGrow: 1, justifyContent: 'center' }),
+      ...(isTablet &&
+        constrainWidthOnTablet && { width: '100%', maxWidth: TABLET_MAX_CONTENT_WIDTH, alignSelf: 'center' }),
+    }),
+    [padHorizontal, centered, isTablet, constrainWidthOnTablet],
+  );
 
   // Optional built-in page header (title + subtitle)
   const header =

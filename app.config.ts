@@ -86,17 +86,8 @@ export default (): ExpoConfig => ({
     // Keeps the token encryption key out of Android backups. The app does not use Face ID.
     ['expo-secure-store', { faceIDPermission: false }],
     ['expo-splash-screen', { image: './assets/splash-icon.png', resizeMode: 'contain', backgroundColor: '#ffffff' }],
-    [
-      'expo-build-properties',
-      {
-        ios: {
-          // Builds made with the iOS 27 SDK (Xcode 27) are terminated at launch unless the app adopts the
-          // UIKit scene lifecycle. SDK 57 only supports it as this opt-in (needs expo >= 57.0.23).
-          // Remove once on Expo SDK 58+, where the template includes scene support and this is a no-op.
-          enableSceneSupport: true,
-        },
-      },
-    ],
+    'expo-font',
+    'expo-status-bar',
   ],
   experiments: { typedRoutes: true },
   extra: {

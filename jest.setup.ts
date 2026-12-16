@@ -75,6 +75,9 @@ jest.mock('expo-router', () => {
 });
 
 jest.mock('react-native-worklets', () => require('react-native-worklets/src/mock'));
+// Reanimated 4.7's native initializer calls setCSSEventHandler, which its JS (Jest) module throws on.
+// Still true in 4.8.1. Drop this once the official mock loads without it.
+jest.mock('react-native-reanimated/src/initializers', () => ({ initializeReanimatedModule: () => {} }));
 jest.mock('react-native-reanimated', () => require('react-native-reanimated/mock'));
 jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);
 

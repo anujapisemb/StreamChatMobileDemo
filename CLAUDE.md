@@ -19,7 +19,7 @@ This repo is also the base used to turn design screens/prompts into working code
 before implementing any screen.
 
 **Tech Stack:**
-- Expo SDK 57 + React Native 0.86.3 + React 19.2 + TypeScript 6.0 (strict)
+- Expo SDK 58 + React Native 0.88.2 + React 19.3 + TypeScript 6.0 (strict)
 - `expo-router` for file-based navigation (`src/app/`)
 - MVVM per feature: View (`*.tsx`) / ViewModel (`*.viewmodel.ts`) / Styles (`*.styles.ts`)
 - MMKV for synchronous local storage (theme, language) via a subscriber-pattern store; auth tokens in an encrypted one
@@ -481,9 +481,12 @@ screens:
 - Tab width 2, print width 120, single quotes, trailing commas, arrow parens always.
 
 ### Jest (`jest.config.js`)
-- `jest-expo` preset, pinned to Jest 29.x — `jest-expo`'s internals aren't compatible with Jest 30 yet;
-  don't bump the root `jest` devDependency without checking `jest-expo`'s pinned versions first. (Still
-  true on SDK 57: `jest-expo@57` depends on `@jest/globals`/`jest-snapshot` at `^29.2.1`.)
+- `jest-expo` preset on Jest 30 since SDK 58 (`jest-expo@58` depends on `@jest/globals`/`jest-snapshot` at
+  `^30`). Keep the root `jest` and `babel-jest` devDependencies on the same major as `jest-expo`'s — `expo
+  install --fix` moves `jest` but not `babel-jest`.
+- `jest.setup.ts` stubs `react-native-reanimated/src/initializers`. Reanimated 4.7+'s native initializer calls
+  `setCSSEventHandler`, which its JS (Jest) module throws on, so every suite that imports it (e.g. through
+  `@gorhom/bottom-sheet`) fails to load. Still unfixed in 4.8.1; drop the stub once the official mock loads.
 - Two peer packages must stay installed or the suite won't even start: **`@react-native/jest-preset`**
   (pinned to the RN version — `jest-expo` moved the RN preset out into it and now peer-depends on it) and
   **`test-renderer`** (`@testing-library/react-native` v13+ replaced `react-test-renderer` with it). Neither
@@ -599,14 +602,13 @@ it ships one.
   `FLAVORS` map. Non-prod flavors get a suffixed bundle id (`…​.qa`, `…​.uat`) so all five can be installed
   side by side; `prod` keeps the unsuffixed, store-registered id. A fork changes `BASE_BUNDLE_ID`, the display
   names and the placeholder `example.com` API URLs — nothing else.
-- `expo-router`, `expo-localization`, `expo-secure-store`, `expo-splash-screen` and `expo-build-properties` are registered as Expo
-  config plugins in `app.config.ts`.
+- `expo-router`, `expo-localization`, `expo-secure-store`, `expo-splash-screen`, `expo-font` and
+  `expo-status-bar` are registered as Expo config plugins in `app.config.ts`. `expo install --fix` can't edit a
+  `.ts` config, so when it prints "Add the following to your Expo config", add those plugins by hand.
 - **iOS 27 / Xcode 27 — scene lifecycle.** Apps built with the iOS 27 SDK are terminated at launch unless
-  they adopt the UIKit scene lifecycle. SDK 57's template doesn't, so `app.config.ts` sets
-  `expo-build-properties` → `ios.enableSceneSupport: true` (needs `expo` ≥ 57.0.23). It adds
-  `UIApplicationSceneManifest` to `Info.plist` and moves React Native startup to `EXExpoAppSceneDelegate`.
-  Never hand-edit `ios/` to fix this — `prebuild --clean` wipes it. **Remove the option when upgrading to
-  Expo SDK 58+**, which includes scene support in its template (the option becomes a no-op there).
+  they adopt the UIKit scene lifecycle. SDK 58's template includes it, so no config is needed. (SDK 57 needed
+  `expo-build-properties` → `ios.enableSceneSupport: true`; that option and the dependency were removed in the
+  SDK 58 upgrade.) Never hand-edit `ios/` to fix this — `prebuild --clean` wipes it.
 - **Builds**: `eas.json` carries a matching profile per flavor. `dev`/`qa`/`stage`/`uat` are
   `distribution: internal` (Android APK + ad-hoc iOS device builds); `prod` is `distribution: store` (Android
   app-bundle, `autoIncrement: true`). Run them via `yarn build:<flavor>`.
