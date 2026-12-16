@@ -7,6 +7,7 @@
 import React from 'react';
 import { Platform, StyleSheet } from 'react-native';
 import { Tabs } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppIcon, ThemedText } from '@/components';
 import { Typography } from '@/constants';
 import { useAppTranslation } from '@/hooks/useAppTranslation';
@@ -15,6 +16,7 @@ import { useThemeColors } from '@/hooks/useThemeColors';
 export default function TabLayout(): React.ReactElement {
   const { colors } = useThemeColors();
   const { t } = useAppTranslation();
+  const { bottom } = useSafeAreaInsets();
 
   return (
     <Tabs
@@ -27,9 +29,10 @@ export default function TabLayout(): React.ReactElement {
           borderTopColor: colors.tabBarBorder,
           borderTopWidth: 1,
           elevation: 0,
-          // Ensure home indicator area is covered on iOS
-          paddingBottom: Platform.OS === 'ios' ? 0 : 8,
-          height: Platform.OS === 'ios' ? 88 : 64,
+          // Ensure home indicator area is covered on iOS. Android draws edge-to-edge, so the fixed height
+          // must add the system navigation bar inset or the bar renders underneath it.
+          paddingBottom: Platform.OS === 'ios' ? 0 : 8 + bottom,
+          height: Platform.OS === 'ios' ? 88 : 64 + bottom,
         },
         // ThemedText = Poppins + capped OS font scale, so labels fit the fixed bar height.
         tabBarLabel: ({ color, children }) => (
