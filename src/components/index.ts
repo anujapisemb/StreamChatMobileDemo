@@ -19,3 +19,5 @@ export { Dialog } from './Dialog';
 export { BottomSheet } from './BottomSheet';
 export { SegmentedControl } from './SegmentedControl';
 export type { SegmentedControlOption } from './SegmentedControl';
+export { default as CustomImage } from './CustomImage';
+export type { CustomImageProps } from '@/models';

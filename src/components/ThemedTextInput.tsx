@@ -6,11 +6,12 @@
  */
 import React, { useMemo, useState } from 'react';
 import { KeyboardTypeOptions, Pressable, StyleProp, StyleSheet, TextInput, View, ViewStyle } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { Radius } from '@/constants/Radius';
 import { Spacing } from '@/constants/Spacing';
-import { Typography } from '@/constants/Typography';
+import { MAX_FONT_SIZE_MULTIPLIER, Typography } from '@/constants/Typography';
+import { useAppTranslation } from '@/hooks/useAppTranslation';
 import { useThemeColors } from '@/hooks/useThemeColors';
+import { AppIcon } from './AppIcon';
 import { ThemedText } from './ThemedText';
 
 interface ThemedTextInputProps {
@@ -43,6 +44,7 @@ export function ThemedTextInput({
   style,
 }: ThemedTextInputProps): React.ReactElement {
   const { colors } = useThemeColors();
+  const { t } = useAppTranslation();
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
 
   const dynamicStyles = useMemo(
@@ -83,15 +85,16 @@ export function ThemedTextInput({
           onSubmitEditing={onSubmitEditing}
           editable={editable}
           autoCorrect={false}
+          maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
         />
         {secureTextEntry && (
           <Pressable
             onPress={() => setIsPasswordVisible((prev) => !prev)}
             style={styles.eyeButton}
             accessibilityRole="button"
-            accessibilityLabel={isPasswordVisible ? 'Hide password' : 'Show password'}
+            accessibilityLabel={t(isPasswordVisible ? 'common.hidePassword' : 'common.showPassword')}
           >
-            <Ionicons
+            <AppIcon
               name={isPasswordVisible ? 'eye-off-outline' : 'eye-outline'}
               size={20}
               color={colors.textMuted}

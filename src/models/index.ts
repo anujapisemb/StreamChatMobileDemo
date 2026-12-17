@@ -5,13 +5,27 @@ import { ImageProps, ImageSourcePropType } from 'react-native';
 import { SvgProps } from 'react-native-svg';
 
 // ─── Language ────────────────────────────────────────────────────────────────
-export type SupportedLanguage = 'en' | 'de';
+// `SupportedLanguage` lives in `src/i18n/config.ts`, derived from SUPPORTED_LANGUAGES
+// so the type and the runtime list can never disagree. Import it from there.
 
 // ─── User ────────────────────────────────────────────────────────────────────
 export interface User {
   id: string;
   name: string;
   email: string;
+}
+
+// ─── Order ───────────────────────────────────────────────────────────────────
+export type OrderStatus = 'onTheWay' | 'delivered' | 'cancelled';
+
+export interface Order {
+  number: string;
+  itemName: string;
+  /** Calendar date, `YYYY-MM-DD`. */
+  date: string;
+  /** In euros. */
+  total: number;
+  status: OrderStatus;
 }
 
 // ─── Api Response ────────────────────────────────────────────────────────────

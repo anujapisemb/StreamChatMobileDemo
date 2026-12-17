@@ -6,7 +6,7 @@
  */
 import React, { useMemo } from 'react';
 import { StyleProp, StyleSheet, Text, TextStyle } from 'react-native';
-import { Typography } from '@/constants/Typography';
+import { MAX_FONT_SIZE_MULTIPLIER, Typography } from '@/constants/Typography';
 import { useThemeColors } from '@/hooks/useThemeColors';
 
 type TextVariant = 'title' | 'subtitle' | 'body' | 'caption' | 'label';
@@ -41,6 +41,7 @@ export function ThemedText({
   return (
     <Text
       numberOfLines={numberOfLines}
+      maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
       style={[styles.base, variantStyles[variant], dynamicStyles.text, style]}
     >
       {children}

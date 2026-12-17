@@ -2,14 +2,16 @@
  * Register.viewmodel.ts
  *
  * ViewModel for the Register screen.
- * Validates all four fields and performs a mock registration.
+ * Validates all four fields and registers the user.
  *
- * TODO: Replace the mock `handleRegister` body with a real API call.
+ * DEMO SCREEN: rebuild it here, in the same folder, to your project's requirements.
+ * TODO: Replace `mockRegister` with the real API call, then remove it from src/mocks.
  */
 import { useState } from 'react';
 import { useRouter } from 'expo-router';
 import { useAppTranslation } from '@/hooks/useAppTranslation';
 import { useThemeColors } from '@/hooks/useThemeColors';
+import { mockRegister } from '@/mocks/auth.mock';
 import { authStore } from '@/store/authStore';
 
 interface RegisterViewModel {
@@ -91,9 +93,8 @@ export function useRegisterViewModel(): RegisterViewModel {
     if (!valid) return;
 
     setIsLoading(true);
-    // TODO: Replace with real registration API call
-    await new Promise<void>((resolve) => setTimeout(resolve, 1000));
-    authStore.setToken('mock_token_' + Date.now());
+    const { accessToken } = await mockRegister();
+    authStore.setToken(accessToken);
     router.replace('/(tabs)/home');
     setIsLoading(false);
   };

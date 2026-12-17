@@ -42,6 +42,7 @@
  */
 import React, { useMemo } from 'react';
 import { Pressable, StyleSheet, View, ViewStyle } from 'react-native';
+import { Radius } from '@/constants/Radius';
 import { Spacing } from '@/constants/Spacing';
 import { useThemeColors } from '@/hooks/useThemeColors';
 import { ThemedText } from './ThemedText';
@@ -134,7 +135,7 @@ function Segment({ label, active, colors, onPress }: SegmentProps) {
     >
       <ThemedText
         variant="label"
-        style={dynamicStyles.text}
+        style={[styles.segmentText, dynamicStyles.text]}
       >
         {label}
       </ThemedText>
@@ -160,9 +161,14 @@ const styles = StyleSheet.create({
   segment: {
     flex: 1,
     paddingVertical: Spacing.sm,
-    borderRadius: 10,
+    borderRadius: Radius.md,
     alignItems: 'center',
     borderWidth: 1.5,
+    paddingHorizontal: Spacing.xs,
+    justifyContent: 'center',
+  },
+  segmentText: {
+    textAlign: 'center',
   },
   pressed: {
     opacity: 0.75,

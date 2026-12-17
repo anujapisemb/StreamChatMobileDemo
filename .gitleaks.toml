@@ -1,0 +1,15 @@
+# Gitleaks configuration for reactnative-expo-boilerplate-ts
+# Extends the default Gitleaks rules and allowlists known false positives.
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Allowlist for false positives in lock files and generated code"
+paths = [
+  "(?i)ios/Podfile\\.lock",
+  "(?i)package-lock\\.json",
+  "(?i)yarn\\.lock",
+  "(?i)pnpm-lock\\.yaml",
+  "(?i)bun\\.lock"
+]

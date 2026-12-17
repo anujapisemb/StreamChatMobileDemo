@@ -14,11 +14,39 @@ const cleanGlobalKeys = (globalsObj) =>
     return acc;
   }, {});
 
+const rawTextImport = {
+  name: 'react-native',
+  importNames: ['Text', 'TextInput'],
+  message:
+    'Use ThemedText / ThemedTextInput from @/components — they apply Poppins and the font-scale cap (MAX_FONT_SIZE_MULTIPLIER).',
+};
+
+const iconLibraryImport = {
+  name: '@expo/vector-icons',
+  message: 'Use AppIcon from @/components. Type icon names with AppIconName.',
+};
+
+// `paths` matches the package root only; this covers '@expo/vector-icons/Ionicons' and the like.
+const iconLibraryDeepImport = {
+  group: ['@expo/vector-icons/*'],
+  message: iconLibraryImport.message,
+};
+
+const mockImport = {
+  group: ['@/mocks', '@/mocks/**', '**/mocks/*'],
+  message:
+    'Views and routes never import mock data. Use it in the ViewModel, data hook or slice (CLAUDE.md, "Mock data").',
+};
+
+const rawColourMessage =
+  'No raw colours. Use useThemeColors().colors; add a token to src/constants/Colors.ts if none fits.';
+
 /** @type {import('eslint').Linter.FlatConfig[]} */
 module.exports = [
   // Base configuration
   {
     ignores: [
+      'packages/',
       '**/node_modules/**',
       '**/build/**',
       '**/dist/**',
@@ -27,6 +55,7 @@ module.exports = [
       '**/*.d.ts',
       'eslint.config.cjs',
       'babel.config.js',
+      'commitlint.config.js',
       'jest.config.js',
     ],
   },
@@ -89,6 +118,88 @@ module.exports = [
         },
       ],
       'no-control-regex': 0,
+    },
+  },
+  // Design-system guards. Flat config REPLACES a rule's options when a later block sets the
+  // same rule, so each file gets exactly one `no-restricted-imports` block: the general one
+  // for .ts or .tsx, or the narrower one for the wrappers that must import the raw primitive.
+  {
+    files: ['src/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        { paths: [rawTextImport, iconLibraryImport], patterns: [iconLibraryDeepImport] },
+      ],
+    },
+  },
+  {
+    files: ['src/**/*.tsx'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        { paths: [rawTextImport, iconLibraryImport], patterns: [iconLibraryDeepImport, mockImport] },
+      ],
+    },
+  },
+  {
+    files: ['src/components/ThemedText.tsx', 'src/components/ThemedTextInput.tsx'],
+    rules: {
+      'no-restricted-imports': ['error', { paths: [iconLibraryImport], patterns: [iconLibraryDeepImport, mockImport] }],
+    },
+  },
+  {
+    files: ['src/components/AppIcon.tsx'],
+    rules: {
+      'no-restricted-imports': ['error', { paths: [rawTextImport], patterns: [mockImport] }],
+    },
+  },
+  // Tokens are defined in src/constants, so raw values are allowed there and nowhere else.
+  {
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: ['src/constants/**'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: "JSXMemberExpression[object.name='Animated'][property.name=/^(Text|TextInput)$/]",
+          message:
+            'Animated.Text/TextInput bypass Poppins and the font-scale cap. Put ThemedText inside an Animated.View.',
+        },
+        {
+          selector: "JSXAttribute[name.name='allowFontScaling'] Literal[value=false]",
+          message:
+            "allowFontScaling={false} ignores the device's text size, smaller sizes included. Remove it; maxFontSizeMultiplier already limits large sizes.",
+        },
+        {
+          selector: 'Literal[value=/^(#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})|(rgb|hsl)a?\\(.*)$/i]',
+          message: rawColourMessage,
+        },
+        {
+          selector: 'TemplateElement[value.raw=/^(#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})|(rgb|hsl)a?\\(.*)$/i]',
+          message: rawColourMessage,
+        },
+        // Named colours ('white'), only where the key or prop is a colour. 'transparent' is fine.
+        {
+          selector: 'Property[key.name=/color$/i] > Literal[value=/^(?!transparent$)[a-z]+$/i]',
+          message: rawColourMessage,
+        },
+        {
+          selector: 'JSXAttribute[name.name=/color$/i] > Literal[value=/^(?!transparent$)[a-z]+$/i]',
+          message: rawColourMessage,
+        },
+        {
+          selector: "Property:matches([key.name='fontWeight'], [key.value='fontWeight'])",
+          message:
+            'fontWeight is unreliable with static Poppins files. Use a ThemedText variant or Typography.fontFamily.*.',
+        },
+      ],
+    },
+  },
+  // Jest mock factories must use require() — jest.mock() is hoisted above ES imports.
+  {
+    files: ['jest.setup.ts', '__tests__/**'],
+    rules: {
+      '@typescript-eslint/no-require-imports': 'off',
     },
   },
 ];

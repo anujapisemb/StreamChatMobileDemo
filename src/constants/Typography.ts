@@ -1,20 +1,33 @@
 /**
- * Typography scale — font sizes, weights, and line heights.
+ * Typography scale — font sizes, line heights, and font families.
+ *
+ * Font sizes go through two independent scalings:
+ *  1. Device size — `normalize()` (dampened, short-side based) at module load,
+ *     so a 16 on the 375pt baseline is ~15 on a small phone and ~21 on a tablet.
+ *  2. User's OS font-size setting (iOS Dynamic Type / Android font scale) —
+ *     applied at render time. Smaller sizes apply as-is; larger ones stop at
+ *     `MAX_FONT_SIZE_MULTIPLIER`.
  */
+import { normalize } from '@/utils/scaling';
+
+/**
+ * Upper limit on the device's text-size setting. Any setting up to 1.25x,
+ * including smaller than default, applies as-is; anything above renders at 1.25x.
+ *
+ * Pass it as `maxFontSizeMultiplier` on every raw Text/TextInput (ThemedText and
+ * ThemedTextInput already do). Never set `allowFontScaling={false}`: that ignores
+ * the device setting completely, smaller sizes included.
+ */
+export const MAX_FONT_SIZE_MULTIPLIER = 1.25;
+
 export const Typography = {
   fontSize: {
-    xs: 12,
-    sm: 14,
-    md: 16,
-    lg: 20,
-    xl: 24,
-    xxl: 32,
-  },
-  fontWeight: {
-    regular: '400' as const,
-    medium: '500' as const,
-    semiBold: '600' as const,
-    bold: '700' as const,
+    xs: normalize(12),
+    sm: normalize(14),
+    md: normalize(16),
+    lg: normalize(20),
+    xl: normalize(24),
+    xxl: normalize(32),
   },
   lineHeight: {
     tight: 1.2,

@@ -6,7 +6,7 @@
  * UI states like themes, language preferences, and simple KV caching.
  */
 import { Platform } from 'react-native';
-import { createMMKV, type MMKV } from 'react-native-mmkv';
+import { createMMKV, deleteMMKV, type MMKV } from 'react-native-mmkv';
 
 const isWeb = Platform.OS === 'web';
 
@@ -40,3 +40,25 @@ const webStorage = {
 } as unknown as MMKV;
 
 export const storage = isWeb ? webStorage : createMMKV();
+
+// MMKV's smallest file is one memory page: 4 KB or 16 KB, depending on the device.
+const LARGEST_PAGE = 16 * 1024;
+
+/**
+ * Wipes values that were removed or replaced. MMKV only marks them as gone: `remove`, `clearAll` and `trim`
+ * all leave the old bytes readable in the file. This shrinks the file to one page, overwrites the page, and
+ * puts the current values back. Not needed on web.
+ */
+export function eraseRemovedValues(): void {
+  if (isWeb) return;
+  const backup = createMMKV({ id: 'backup' });
+  backup.clearAll();
+  backup.importAllFrom(storage);
+
+  storage.clearAll();
+  storage.set('filler', ' '.repeat(LARGEST_PAGE));
+  storage.clearAll();
+
+  storage.importAllFrom(backup);
+  deleteMMKV('backup');
+}

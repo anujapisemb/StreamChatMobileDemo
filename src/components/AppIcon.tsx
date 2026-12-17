@@ -16,7 +16,7 @@
  *   <AppIcon customIcon={<MyLogoSvg />} size={40} />
  */
 import React from 'react';
-import { View, ViewStyle } from 'react-native';
+import { ColorValue, View, ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useThemeColors } from '@/hooks/useThemeColors';
 
@@ -30,7 +30,7 @@ type AppIconProps = ({ name: AppIconName; customIcon?: never } | { name?: never;
    * Icon colour. Applies to vector icons only (customIcon controls its own colour).
    * Defaults to the active theme's text colour.
    */
-  color?: string;
+  color?: ColorValue;
   /** Accessibility label for screen readers. */
   accessibilityLabel?: string;
   /** Additional styles on the wrapping View (customIcon) or icon element. */
@@ -65,7 +65,8 @@ export function AppIcon({
       // name is guaranteed non-undefined in this branch by the discriminated union
       name={name!}
       size={size}
-      color={resolvedColor}
+      // RN 0.88's ColorValue includes processed numbers and null, which Ionicons' types omit; it renders them fine.
+      color={resolvedColor as Exclude<ColorValue, number | null>}
       accessibilityLabel={accessibilityLabel}
       // Ionicons accepts style as any, cast through unknown
       style={style as unknown as object}

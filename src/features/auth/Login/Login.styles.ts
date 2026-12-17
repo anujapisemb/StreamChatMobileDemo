@@ -1,6 +1,5 @@
 import { StyleSheet } from 'react-native';
 import { Spacing } from '@/constants/Spacing';
-import { Typography } from '@/constants/Typography';
 import type { useThemeColors } from '@/hooks/useThemeColors';
 
 export const createLoginStyles = (colors: ReturnType<typeof useThemeColors>['colors']) =>
@@ -26,15 +25,10 @@ export const createLoginStyles = (colors: ReturnType<typeof useThemeColors>['col
     form: {
       marginBottom: Spacing.lg,
     },
-    forgotPasswordRow: {
-      alignItems: 'flex-end',
+    forgotPassword: {
+      alignSelf: 'flex-end',
       marginTop: -Spacing.sm,
       marginBottom: Spacing.lg,
-    },
-    forgotPasswordText: {
-      color: colors.primary,
-      fontSize: Typography.fontSize.sm,
-      fontWeight: '500',
     },
     divider: {
       height: 1,
@@ -43,14 +37,10 @@ export const createLoginStyles = (colors: ReturnType<typeof useThemeColors>['col
     },
     footer: {
       flexDirection: 'row',
+      flexWrap: 'wrap',
       justifyContent: 'center',
       alignItems: 'center',
       gap: Spacing.xs,
       marginTop: Spacing.md,
-    },
-    footerLink: {
-      color: colors.primary,
-      fontSize: Typography.fontSize.sm,
-      fontWeight: '600',
     },
   });

@@ -2,11 +2,11 @@
  * useThemeColors
  *
  * Returns the correct color palette based on:
- *  1. User-persisted preference (stored in AsyncStorage)
+ *  1. User-persisted preference (stored in MMKV)
  *  2. System color scheme (useColorScheme) as fallback
  *
  * Architecture decision: We avoid a custom ThemeProvider and instead
- * rely on Expo's built-in useColorScheme + AsyncStorage persistence.
+ * rely on Expo's built-in useColorScheme + MMKV persistence.
  */
 import { useCallback, useEffect, useState } from 'react';
 import { useColorScheme } from 'react-native';

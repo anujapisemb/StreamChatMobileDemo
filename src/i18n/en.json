@@ -25,6 +25,25 @@
       }
     }
   },
+  "orders": {
+    "title": "My orders",
+    "tab": "Orders",
+    "filter": {
+      "all": "All",
+      "active": "Active",
+      "delivered": "Delivered"
+    },
+    "status": {
+      "onTheWay": "On the way",
+      "delivered": "Delivered",
+      "cancelled": "Cancelled"
+    },
+    "empty": {
+      "all": "No orders yet",
+      "active": "No active orders",
+      "delivered": "No delivered orders"
+    }
+  },
   "settings": {
     "title": "Settings",
     "appearance": "Appearance",
@@ -88,7 +107,14 @@
   "common": {
     "save": "Save",
     "cancel": "Cancel",
-    "loading": "Loading..."
+    "loading": "Loading...",
+    "close": "Close",
+    "retry": "Try Again",
+    "errorTitle": "Something went wrong",
+    "emptyTitle": "No items found",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "dismissNotification": "Dismiss notification"
   },
   "network": {
     "server": {

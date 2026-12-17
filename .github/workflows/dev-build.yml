@@ -1,0 +1,61 @@
+name: DEV Build (EAS)
+
+# Cloud build via EAS. Manual trigger only — a boilerplate should not burn EAS
+# build minutes on every push.
+#
+# Requires: a one-time `eas init` (fills extra.eas.projectId in app.config.ts) and an
+# EXPO_TOKEN secret on the `dev` environment. Setting `submit: true` additionally
+# requires the submit.dev profile in eas.json to be filled in with real values.
+
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: 'Platform to build'
+        required: false
+        type: choice
+        options:
+          - all
+          - ios
+          - android
+        default: all
+      submit:
+        description: 'Submit to the store after a successful build'
+        required: false
+        type: boolean
+        default: false
+
+concurrency:
+  group: dev-build-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Trigger EAS Build (dev)
+    runs-on: ubuntu-latest
+    environment: dev
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        uses: ./.github/actions/install
+        with:
+          packages-token: ${{ secrets.GH_PACKAGES_TOKEN }}
+
+      - name: Run EAS build for dev profile
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          # A boolean workflow_dispatch input arrives as the string 'true'/'false',
+          # so it must be compared explicitly rather than tested for truthiness.
+          AUTO_SUBMIT: ${{ inputs.submit == true && '--auto-submit' || '' }}
+        run: |
+          npx eas-cli build \
+            --profile dev \
+            --platform ${{ inputs.platform }} \
+            --non-interactive \
+            $AUTO_SUBMIT

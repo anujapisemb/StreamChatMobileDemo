@@ -1,7 +1,8 @@
 /**
- * TEMPLATE: copy this folder, rename ExampleSlice → <Feature>Slice, adjust
- * ExampleDataType and Endpoints.Example for the new resource, then register
- * the new reducer in src/redux/app/store.ts.
+ * TEMPLATE: copy this folder, rename ExampleSlice → <Feature>Slice, replace
+ * `listExamples` and `Example` with your resource's generated function and type,
+ * then register the new reducer in src/redux/app/store.ts and in createTestStore.
+ * For an endpoint the published client does not cover, call `ApiClient` instead.
  *
  * This is the pattern for feature/domain data fetched via the API — state
  * naturally shaped as { data, loading, error }. It is NOT for auth/theme/
@@ -9,16 +10,10 @@
  * (src/store/authStore.ts, useThemeColors) — don't duplicate those here.
  */
 import { createAsyncThunk, createSlice, PayloadAction } from '@reduxjs/toolkit';
-import type { ApiError } from '@/models';
-import { ApiClient, Endpoints } from '@/services';
-
-export interface ExampleDataType {
-  id: string | number;
-  // Add fields specific to your resource here.
-}
+import { type Example, listExamples, toApiError } from '@/services';
 
 interface ExampleState {
-  data: ExampleDataType[] | null;
+  data: Example[] | null;
   loading: boolean;
   error: string | null;
 }
@@ -29,13 +24,14 @@ const initialState: ExampleState = {
   error: null,
 };
 
-export const fetchExampleData = createAsyncThunk<ExampleDataType[], void, { rejectValue: string }>(
+export const fetchExampleData = createAsyncThunk<Example[], void, { rejectValue: string }>(
   'example/fetchData',
   async (_, { rejectWithValue }) => {
     try {
-      return await ApiClient.get<ExampleDataType[]>(Endpoints.Example);
+      const { data } = await listExamples({ throwOnError: true });
+      return data;
     } catch (error) {
-      return rejectWithValue((error as ApiError).message);
+      return rejectWithValue(toApiError(error).message);
     }
   },
 );
@@ -59,7 +55,7 @@ const exampleSlice = createSlice({
         state.loading = true;
         state.error = null;
       })
-      .addCase(fetchExampleData.fulfilled, (state, action: PayloadAction<ExampleDataType[]>) => {
+      .addCase(fetchExampleData.fulfilled, (state, action: PayloadAction<Example[]>) => {
         state.loading = false;
         state.data = action.payload;
       })

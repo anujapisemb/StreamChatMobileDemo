@@ -19,9 +19,11 @@
 import React, { createContext, useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { AppIcon, type AppIconName } from '@/components/AppIcon';
+import { AppIcon, type AppIconName, ThemedText } from '@/components';
+import { Radius } from '@/constants/Radius';
 import { Spacing } from '@/constants/Spacing';
 import { Typography } from '@/constants/Typography';
+import { useAppTranslation } from '@/hooks/useAppTranslation';
 import { useThemeColors } from '@/hooks/useThemeColors';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -68,6 +70,7 @@ const VARIANT_META: Record<ToastVariant, VariantMeta> = {
 
 export function ToastProvider({ children }: { children: React.ReactNode }): React.ReactElement {
   const { colors } = useThemeColors();
+  const { t } = useAppTranslation();
   const insets = useSafeAreaInsets();
 
   const [toast, setToast] = useState<ToastConfig | null>(null);
@@ -163,6 +166,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }): Reac
             {
               top: insets.top + Spacing.sm,
               backgroundColor: colors.surface,
+              shadowColor: colors.shadow,
               borderLeftColor: accentColor,
               transform: [{ translateY }],
               opacity,
@@ -183,19 +187,20 @@ export function ToastProvider({ children }: { children: React.ReactNode }): Reac
               {/* Text block */}
               <View style={styles.textBlock}>
                 {toast.title ? (
-                  <Animated.Text
-                    style={[styles.toastTitle, { color: colors.text }]}
-                    numberOfLines={1}
+                  <ThemedText
+                    variant="label"
+                    style={styles.toastTitle}
                   >
                     {toast.title}
-                  </Animated.Text>
+                  </ThemedText>
                 ) : null}
-                <Animated.Text
-                  style={[styles.toastMessage, { color: colors.textMuted }]}
-                  numberOfLines={2}
+                <ThemedText
+                  variant="label"
+                  muted
+                  style={styles.toastMessage}
                 >
                   {toast.message}
-                </Animated.Text>
+                </ThemedText>
               </View>
 
               {/* Close button */}
@@ -203,7 +208,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }): Reac
                 onPress={hide}
                 style={styles.closeButton}
                 accessibilityRole="button"
-                accessibilityLabel="Dismiss notification"
+                accessibilityLabel={t('common.dismissNotification')}
               >
                 <AppIcon
                   name="close"
@@ -226,12 +231,11 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: Spacing.md,
     right: Spacing.md,
-    borderRadius: 12,
+    borderRadius: Radius.md,
     borderLeftWidth: 4,
     paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.sm + 2,
     // iOS shadow
-    shadowColor: '#000',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.12,
     shadowRadius: 12,
@@ -250,13 +254,11 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   toastTitle: {
-    fontSize: Typography.fontSize.sm,
-    fontWeight: Typography.fontWeight.semiBold,
+    fontFamily: Typography.fontFamily.semiBold,
     marginBottom: 2,
   },
   toastMessage: {
-    fontSize: Typography.fontSize.sm,
-    fontWeight: Typography.fontWeight.regular,
+    fontFamily: Typography.fontFamily.regular,
   },
   closeButton: {
     padding: Spacing.xs,

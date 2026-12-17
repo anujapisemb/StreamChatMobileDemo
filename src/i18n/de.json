@@ -25,6 +25,25 @@
       }
     }
   },
+  "orders": {
+    "title": "Meine Bestellungen",
+    "tab": "Bestellungen",
+    "filter": {
+      "all": "Alle",
+      "active": "Aktiv",
+      "delivered": "Geliefert"
+    },
+    "status": {
+      "onTheWay": "Unterwegs",
+      "delivered": "Geliefert",
+      "cancelled": "Storniert"
+    },
+    "empty": {
+      "all": "Noch keine Bestellungen",
+      "active": "Keine aktiven Bestellungen",
+      "delivered": "Keine gelieferten Bestellungen"
+    }
+  },
   "settings": {
     "title": "Einstellungen",
     "appearance": "Erscheinungsbild",
@@ -88,7 +107,14 @@
   "common": {
     "save": "Speichern",
     "cancel": "Abbrechen",
-    "loading": "Wird geladen..."
+    "loading": "Wird geladen...",
+    "close": "Schließen",
+    "retry": "Erneut versuchen",
+    "errorTitle": "Etwas ist schiefgelaufen",
+    "emptyTitle": "Keine Einträge gefunden",
+    "showPassword": "Passwort anzeigen",
+    "hidePassword": "Passwort verbergen",
+    "dismissNotification": "Benachrichtigung schließen"
   },
   "network": {
     "server": {

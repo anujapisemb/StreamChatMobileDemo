@@ -2,15 +2,17 @@
  * ForgotPassword.viewmodel.ts
  *
  * ViewModel for the Forgot Password screen.
- * Validates the email, performs a mock reset request, and tracks a success
+ * Validates the email, requests a password reset, and tracks a success
  * state to show a confirmation message.
  *
- * TODO: Replace the mock `handleSubmit` body with a real API call.
+ * DEMO SCREEN: rebuild it here, in the same folder, to your project's requirements.
+ * TODO: Replace `mockForgotPassword` with the real API call, then remove it from src/mocks.
  */
 import { useState } from 'react';
 import { useRouter } from 'expo-router';
 import { useAppTranslation } from '@/hooks/useAppTranslation';
 import { useThemeColors } from '@/hooks/useThemeColors';
+import { mockForgotPassword } from '@/mocks/auth.mock';
 
 interface ForgotPasswordViewModel {
   email: string;
@@ -47,8 +49,7 @@ export function useForgotPasswordViewModel(): ForgotPasswordViewModel {
     if (eErr) return;
 
     setIsLoading(true);
-    // TODO: Replace with real password reset API call
-    await new Promise<void>((resolve) => setTimeout(resolve, 1000));
+    await mockForgotPassword();
     setIsLoading(false);
     setIsSuccess(true);
   };

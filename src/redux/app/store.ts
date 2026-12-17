@@ -1,9 +1,11 @@
 import { configureStore } from '@reduxjs/toolkit';
 import exampleReducer from '../reducer/ExampleSlice';
+import ordersReducer from '../reducer/OrdersSlice';
 
 export const store = configureStore({
   reducer: {
     example: exampleReducer,
+    orders: ordersReducer,
   },
 });
 

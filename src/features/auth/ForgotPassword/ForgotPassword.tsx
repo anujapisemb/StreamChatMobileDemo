@@ -8,12 +8,8 @@
  * All state and logic live in useForgotPasswordViewModel().
  */
 import React from 'react';
-import { Pressable, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import { AppPageTemplate } from '@/components/AppPageTemplate';
-import { Button } from '@/components/Button';
-import { ThemedText } from '@/components/ThemedText';
-import { ThemedTextInput } from '@/components/ThemedTextInput';
+import { View } from 'react-native';
+import { AppIcon, AppPageTemplate, Button, ThemedText, ThemedTextInput } from '@/components';
 import { Spacing } from '@/constants/Spacing';
 import { createForgotPasswordStyles } from './ForgotPassword.styles';
 import { useForgotPasswordViewModel } from './ForgotPassword.viewmodel';
@@ -30,25 +26,19 @@ export function ForgotPassword(): React.ReactElement {
       contentStyle={{ paddingVertical: Spacing.xxl }}
     >
       {/* Back button */}
-      <Pressable
+      <Button
+        variant="link"
+        icon="chevron-back"
+        title={t('auth.forgotPassword.backToLogin')}
         onPress={handleGoToLogin}
         style={styles.backButton}
-        accessibilityRole="button"
-        accessibilityLabel={t('auth.forgotPassword.backToLogin')}
-      >
-        <Ionicons
-          name="chevron-back"
-          size={18}
-          color={colors.primary}
-        />
-        <ThemedText style={styles.backText}>{t('auth.forgotPassword.backToLogin')}</ThemedText>
-      </Pressable>
+      />
 
       {isSuccess ? (
         /* ── Success state ───────────────────────────────────── */
         <View style={styles.successContainer}>
           <View style={styles.successIconCircle}>
-            <Ionicons
+            <AppIcon
               name="checkmark-circle-outline"
               size={40}
               color={colors.success}
@@ -115,13 +105,12 @@ export function ForgotPassword(): React.ReactElement {
           />
 
           {/* Back link */}
-          <Pressable
+          <Button
+            variant="link"
+            title={t('auth.forgotPassword.backToLogin')}
             onPress={handleGoToLogin}
-            accessibilityRole="button"
-            accessibilityLabel={t('auth.forgotPassword.backToLogin')}
-          >
-            <ThemedText style={styles.footerLink}>{t('auth.forgotPassword.backToLogin')}</ThemedText>
-          </Pressable>
+            style={styles.footerLink}
+          />
         </>
       )}
     </AppPageTemplate>

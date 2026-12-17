@@ -6,7 +6,7 @@ This roadmap is designed for the current `reactnative-expo-boilerplate-ts` codeb
 
 The project already includes:
 
-- Expo SDK 55 with TypeScript
+- Expo SDK 58 with TypeScript
 - `expo-router` based navigation under `src/app/`
 - MVVM-style feature structure under `src/features/`
 - Auth, Home, Settings, and Forgot Password starter screens

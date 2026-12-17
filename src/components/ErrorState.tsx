@@ -20,6 +20,7 @@
 import React from 'react';
 import { StyleSheet, View, ViewStyle } from 'react-native';
 import { Spacing } from '@/constants/Spacing';
+import { useAppTranslation } from '@/hooks/useAppTranslation';
 import { useThemeColors } from '@/hooks/useThemeColors';
 import { AppIcon, type AppIconName } from './AppIcon';
 import { Button } from './Button';
@@ -28,11 +29,11 @@ import { ThemedText } from './ThemedText';
 export interface ErrorStateProps {
   /** @default 'alert-circle-outline' */
   icon?: AppIconName;
-  /** @default 'Something went wrong' */
+  /** Defaults to the translated `common.errorTitle`. */
   title?: string;
   /** Additional context for the error. */
   message?: string;
-  /** @default 'Try Again' */
+  /** Defaults to the translated `common.retry`. */
   retryLabel?: string;
   onRetry?: () => void;
   style?: ViewStyle;
@@ -40,13 +41,14 @@ export interface ErrorStateProps {
 
 export function ErrorState({
   icon = 'alert-circle-outline',
-  title = 'Something went wrong',
+  title,
   message,
-  retryLabel = 'Try Again',
+  retryLabel,
   onRetry,
   style,
 }: ErrorStateProps): React.ReactElement {
   const { colors } = useThemeColors();
+  const { t } = useAppTranslation();
 
   return (
     <View style={[styles.container, style]}>
@@ -60,7 +62,7 @@ export function ErrorState({
         variant="subtitle"
         style={styles.title}
       >
-        {title}
+        {title ?? t('common.errorTitle')}
       </ThemedText>
       {message ? (
         <ThemedText
@@ -73,7 +75,7 @@ export function ErrorState({
       ) : null}
       {onRetry ? (
         <Button
-          title={retryLabel}
+          title={retryLabel ?? t('common.retry')}
           onPress={onRetry}
           variant="secondary"
           style={styles.retryButton}

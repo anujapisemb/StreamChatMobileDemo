@@ -15,46 +15,117 @@ delivery phases. See **"Feature Branch Conventions"** below before starting work
 it's what keeps every selectable-feature combination composable instead of a merge-conflict minefield.
 
 This repo is also the base used to turn design screens/prompts into working code with Claude. See
-**"Component Reuse Policy"** and **"Building a screen from a design or prompt"** below before implementing
-any screen — the short version: check `src/components/` first, reuse what exists, and only build new
-components when nothing already covers the need.
+**"Working agreement"**, **"Component Reuse Policy"** and **"Building a screen from a design or prompt"** below
+before implementing any screen.
 
 **Tech Stack:**
-- Expo SDK 55 + React Native 0.83.2 + React 19.2 + TypeScript 5.9 (strict)
+- Expo SDK 58 + React Native 0.88.2 + React 19.3 + TypeScript 6.0 (strict)
 - `expo-router` for file-based navigation (`src/app/`)
 - MVVM per feature: View (`*.tsx`) / ViewModel (`*.viewmodel.ts`) / Styles (`*.styles.ts`)
-- MMKV for synchronous local storage (theme, language, auth token) via a subscriber-pattern store
+- MMKV for synchronous local storage (theme, language) via a subscriber-pattern store; auth tokens in an encrypted one
 - Redux Toolkit (`src/redux/`) for feature/domain data fetched via the API — see "State Management" below for
   the scope boundary between this and the MMKV stores
-- Axios via `ApiClient` (`src/services/`) for all HTTP calls, with token-refresh interceptors
+- A published, typed API client package plus `ApiClient` (axios) for what it lacks, both from `@/services`
 - Poppins (4 weights) via `expo-font`, applied automatically through `ThemedText`
 - i18next + react-i18next + expo-localization for internationalization (English, German)
-- ESLint 9 + Prettier
+- Jest (`jest-expo` preset) + `@testing-library/react-native` for testing
+- ESLint 9 (flat config) + Prettier + Husky + lint-staged + commitlint
+
+**Package manager: `yarn` (classic v1).** The repo commits `yarn.lock`; use `yarn`/`npx`, not `bun`/`bunx`,
+so local runs match CI. Every command below assumes yarn.
+
+## Working agreement
+
+1. **Never assume. Ask.** If the request leaves open what a screen shows, where its data comes from, what a button
+   does, or how an empty, loading or error state looks, ask before writing code. Put all open questions in one
+   message, each with a recommended answer. Don't invent copy, endpoints, fields or colours to fill a gap.
+2. **Reuse, then extend, then create — in that order.** Check [`docs/COMPONENTS.md`](docs/COMPONENTS.md) first. Use
+   what fits; add a prop or variant to what nearly fits; build something new only when nothing does, and get a yes
+   from the user before you do.
+3. **Refactor the duplication you touch.** If your change would add a second copy of something, move it to one shared
+   place in the same change. Mention duplication elsewhere; don't widen the change to fix it.
+4. **Keep the docs true.** A changed component updates its guide entry, and a changed rule updates this file, in the
+   same commit.
 
 ## Common Commands
 
 ### Development
 ```bash
-bun run start                      # Start Expo dev server (Metro)
-bun run android                    # Build & run on Android (expo run:android)
-bun run ios                        # Build & run on iOS (expo run:ios, macOS only)
-bun run web                        # Run in a browser
+yarn start                         # Start Expo dev server (Metro)
+yarn android                       # Build & run on Android (expo run:android)
+yarn ios                           # Build & run on iOS (expo run:ios, macOS only)
+yarn web                           # Run in a browser
 ```
 
-There's no CLI-style `android:*`/`ios:*` flavor scripts — environment/build variants should be handled via
-EAS Build profiles (`eas.json`) if/when they're introduced, not native build flavors.
+### Environment flavors
+Five flavors — `dev`/`qa`/`stage`/`uat`/`prod` — selected by the `APP_ENV` env var that `app.config.ts`
+reads (see "Environment & Native Config" below). Each has a matching script; the bare `yarn start` above
+resolves to `dev`:
+```bash
+yarn start:qa                      # APP_ENV=qa expo start
+yarn android:uat                   # APP_ENV=uat expo run:android
+yarn ios:prod                      # APP_ENV=prod expo run:ios
+yarn prebuild:qa                   # APP_ENV=qa expo prebuild --clean
+yarn build:prod                    # npx eas-cli build --profile prod --platform all
+```
+
+`APP_ENV` is the only switch — there is no `.env` file. Every flavor script is that variable prefixed onto
+an ordinary Expo command, and `app.config.ts` reads it at config-evaluation time. Unset ⇒ `dev`.
+
+### Code Quality
+```bash
+yarn lint                          # Run ESLint
+yarn prettier                      # Format with Prettier
+```
+
+### Testing
+```bash
+yarn test                          # Run tests once
+yarn test --watch                  # Watch mode
+yarn test:coverage                 # Coverage report
+yarn test:ci                       # CI mode (coverage + jest-results.json for the PR comment)
+```
+
+Tests live in the root `__tests__/` folder, mirroring `src/`. See "Testing" under "Development Workflow"
+for the structure and rules.
 
 ### Native projects
 This project does not check in `android/` or `ios/`. Generate them on demand when you need to run a full
-native build (e.g. adding a config plugin that needs a rebuild):
+native build (e.g. adding a config plugin that needs a rebuild). **Prebuild is flavor-specific** — the bundle
+id and app name are baked into the generated projects, so pass the flavor and re-run when switching:
 ```bash
-npx expo prebuild --clean
+yarn prebuild:qa                 # === APP_ENV=qa expo prebuild --clean
 cd ios && pod install && cd ..   # iOS only, macOS
 ```
+Single platform: `APP_ENV=uat npx expo prebuild --clean --platform ios`.
+
+Three prebuild rules that have each already cost someone time:
+- **Always `--clean` when switching flavors.** Otherwise the previous flavor's native project survives while
+  the JS config moves on, and the bundle-id mismatch only surfaces at signing/upload.
+- **Non-interactive means `CI=1`, not `--non-interactive`.** `expo prebuild` has no such flag — it prints
+  `--non-interactive is not supported, use $CI=1 instead` and keeps prompting. See `run_prebuild` in
+  `fastlane/Fastfile`.
+- **The Xcode project/scheme name is flavor-dependent.** Expo strips non-alphanumerics from the display name,
+  so `APP_ENV=qa` yields `ios/RNBoilerplateQA.xcodeproj`. Never hardcode a scheme — derive it, as `ios_scheme`
+  does.
 
 Don't hand-pin exact versions for `react-native`/`react-native-screens`/`react-native-svg`/
 `react-native-safe-area-context` etc. — run `npx expo install --fix` after adding or bumping any
 native dependency so versions stay aligned with the current Expo SDK.
+
+**Use `~`/exact ranges on SDK-managed deps, never `^`.** A caret lets a native dep float past the version
+Expo verified for the SDK, and the failure mode is ugly: `react-native-screens@4.26.2` under SDK 55 floated
+past `~4.23.0` and broke `pod install` with an opaque `[Codegen] Error: ... must be of type
+React.ElementRef<>` — the library had moved to a codegen API that RN 0.83's parser didn't accept yet.
+`expo install --fix` writes the correct ranges; `code-quality.yml` runs `npx expo install --check` on every
+PR so this drift fails CI instead of someone's prebuild. Note `--fix` needs a second pass to pick up
+`devDependencies` (`babel-preset-expo`, `jest-expo`, `eslint-config-expo`, `typescript`) — run it until
+`--check` reports clean.
+
+Packages Expo does **not** manage — `react-native-nitro-modules`, `react-native-mmkv`,
+`@gorhom/bottom-sheet`, `@react-native/jest-preset`, `test-renderer` — are invisible to both commands and
+must be bumped by hand on an SDK upgrade. All declare wildcard peer ranges, so nothing warns when they
+mismatch; the resolver will not catch it, only a build or test run will.
 
 ## Architecture & Directory Structure
 
@@ -64,10 +135,11 @@ src/
 │   ├── _layout.tsx          # Root layout: i18n bootstrap, font loading, Redux/Toast/SafeArea providers
 │   ├── index.tsx            # Entry redirect
 │   ├── (auth)/               # Auth group: login, register, forgot-password
-│   └── (tabs)/                # Tab group: home, settings
+│   └── (tabs)/                # Tab group: home, orders, settings
 ├── features/                # MVVM feature domains (business logic lives here)
 │   ├── auth/                # Login, Register, ForgotPassword
 │   ├── home/                 # Home
+│   ├── orders/                # MyOrders
 │   └── settings/              # Settings
 │       └── <Feature>/
 │           ├── <Feature>.tsx            # View — UI only, reads from the ViewModel hook
@@ -78,12 +150,13 @@ src/
 ├── constants/                 # Colors, Spacing, Typography, Radius design tokens
 ├── hooks/                     # Shared hooks (useThemeColors, useAppTranslation, useAuthStore, useToast, useIsTablet)
 ├── i18n/                      # i18next config + translation JSON (en, de)
+├── mocks/                     # ALL mock data, one file per resource (see "Mock data")
 ├── models/                    # Shared TypeScript types/interfaces
 ├── providers/                  # App-wide React providers (ToastProvider)
 ├── redux/                      # Redux Toolkit: app/store.ts, hooks.ts, reducer/<Slice>/ (feature/domain API data)
-├── services/                   # ApiClient.ts (axios + interceptors), Endpoints.ts
+├── services/                   # client.ts (published package), configureApi.ts, ApiClient.ts (axios), Endpoints.ts
 ├── store/                      # Cross-cutting MMKV state (authStore — subscriber pattern)
-└── utils/                      # Helpers (storage.ts — MMKV instance; scaling.ts — opt-in responsive helpers)
+└── utils/                      # Helpers (storage.ts, secureStorage.ts — encrypted, logger.ts, scaling.ts)
 ```
 
 Routes under `src/app/` should stay thin: import a screen from `src/features/**` and render it. Business
@@ -114,7 +187,7 @@ the real source.
 - `src/app/_layout.tsx` is the root layout: initializes i18n as a side-effect import, loads Poppins fonts
   behind an `expo-splash-screen` gate, wraps the tree in `GestureHandlerRootView` → Redux `Provider` →
   `SafeAreaProvider` → `ToastProvider`, and renders the root `Stack`.
-- `experiments.typedRoutes` is enabled in `app.json`, so route names are typed — prefer `router.push('/...')`
+- `experiments.typedRoutes` is enabled in `app.config.ts`, so route names are typed — prefer `router.push('/...')`
   with the generated route types over hardcoded strings where possible.
 
 ### State Management
@@ -134,9 +207,10 @@ resources — state naturally shaped as `{ data, loading, error }`):
 - `src/redux/hooks.ts` — `useTypedSelector` and `useAppDispatch` (typed wrappers — always use these, never
   raw `useSelector`/`useDispatch`).
 - `src/redux/reducer/ExampleSlice/` — **the template to copy** for a new slice (there is no codegen script —
-  this repo intentionally has none; copy the folder, rename it, adjust the data type/endpoint, and register
-  the new reducer in `store.ts`, the same way new screens are built by copying `Login`/`Home`/`Settings`).
-- ViewModels are the only place that dispatch thunks and handle their results (loading/error/toast) — Views
+  this repo intentionally has none; copy the folder, rename it, swap in your resource's generated function and
+  type, and register the new reducer in `store.ts`, the same way new screens are built by copying `Login`).
+  Copy `src/hooks/useExampleData.ts` with it: it returns `{ data, loading, error, refetch }` to ViewModels.
+- ViewModels (through such a hook) are the only place that dispatch thunks and handle their results (loading/error/toast) — Views
   never call `useTypedSelector`/`useAppDispatch` directly, consistent with Views never managing state.
 - Do **not** create a Redux slice for auth/theme/language — that duplicates `authStore`/`useThemeColors` and
   creates two competing sources of truth for the same state.
@@ -144,14 +218,40 @@ resources — state naturally shaped as `{ data, loading, error }`):
 ### Storage
 - `src/utils/storage.ts` exports a single MMKV instance (`storage`). On web it falls back to a
   `localStorage`-backed shim with the same API so the app doesn't crash in a browser.
+- `src/utils/secureStorage.ts` is a second, AES-256-encrypted MMKV store for **auth tokens only**. Its random key
+  lives in the Keychain/Keystore (`expo-secure-store`), so reads stay synchronous. A missing key means an empty
+  store and a new sign-in. **Never write a token to `storage`**: MMKV leaves removed values readable in its file. Web has no Keychain and uses `localStorage`.
 - Don't hardcode storage keys inline in components — keep the key constant next to the module that owns it
   (see `AUTH_KEY` in `authStore.ts`, `THEME_STORAGE_KEY` in `useThemeColors.ts`).
+
+### Mock data
+Designers build screens before the API exists, so mock data is fine. It must be easy to find and delete.
+
+- **All mock data lives in `src/mocks/`**, one `<resource>.mock.ts` per resource. No made-up records, fake tokens or fake
+  delays anywhere else in `src/`. Copy `src/mocks/auth.mock.ts`.
+- **It looks like the real API:** export an async function named `mock<ApiFunction>` (`mockListNotifications`) that returns
+  the data the API will return. Replacing it later changes one call, not the screen.
+- **Only ViewModels, data hooks and Redux slices import it**, by file path (there is no barrel). Views, routes and
+  components never do; ESLint rejects it in `.tsx` files.
+- **Types live outside the folder:** from `@/services` if the package has them, otherwise in `src/models/`.
+- **Synthetic data only:** no real names, customers or patients, even from a design file.
+- **UI copy is not mock data.** Titles, labels and messages go in `en.json`/`de.json`; only records go in `src/mocks/`.
+  Mock images go in `assets/mocks/`.
+- **To remove a mock:** swap the call for the real one and delete the file. `tsc` lists any caller you missed.
+
+Test data is separate: it stays in `__tests__/`.
+
+**Login, Register, ForgotPassword, Home and Settings are demo screens.** A project rebuilds them to its own requirements,
+**in the same folder and route**; never add a second login screen beside the first. Keep signing in through `authStore`,
+because the auth gate depends on it.
 
 ### Internationalization
 - `src/i18n/index.ts` bootstraps i18next once, imported as a side effect from `src/app/_layout.tsx`.
 - Language priority: persisted MMKV preference → device locale (`expo-localization`) → `DEFAULT_LANGUAGE`.
-- Add a language by dropping a new JSON file in `src/i18n/`, registering it in the `resources` object in
-  `src/i18n/index.ts`, and extending the `SupportedLanguage` union in `src/models/index.ts`.
+- **`src/i18n/config.ts` is the single source of truth** — `SUPPORTED_LANGUAGES`, the `SupportedLanguage`
+  type derived from it, `DEFAULT_LANGUAGE`, and `LANGUAGE_LABELS` all live there, and its header comment has
+  the step-by-step for adding a locale. Don't reintroduce a parallel union in `src/models/index.ts`; a
+  duplicate lived there unused for a while and is exactly the kind of second source of truth that drifts.
 
 ### Theming
 - `useThemeColors` (`src/hooks/useThemeColors.ts`) resolves colors from system `useColorScheme()`, overridden
@@ -159,19 +259,28 @@ resources — state naturally shaped as `{ data, loading, error }`):
   directly wherever colors are needed.
 
 ### Services / API layer
-- `src/services/ApiClient.ts` is the axios-based HTTP client — **all network calls go through it** (`ApiClient.get/post/put/delete`), no `fetch`/raw `axios` calls from ViewModels, Redux thunks, or components.
-- `src/services/Endpoints.ts` holds relative path constants (the axios instance already carries `baseURL`) —
-  add new resources there rather than hardcoding path strings at call sites.
-- **Base URL**: read from `app.json`'s `expo.extra.apiBaseUrl` via `expo-constants` (no `.env.*`/
-  `react-native-config` system exists — real per-environment values are a future EAS-Build-profiles concern).
-- **Auth token handling** is fully delegated to `authStore` (`src/store/authStore.ts`) — `ApiClient` never
-  touches MMKV directly. Request interceptor attaches `Authorization: Bearer <token>`. On a 401, concurrent
-  requests queue behind a single in-flight token refresh and replay once it resolves; on refresh failure or a
-  403, `authStore.clearToken()` is called (no direct navigation from the interceptor — the existing
-  `authStore.subscribe`-driven auth gate handles the redirect reactively). The refresh call itself
-  (`refreshAccessToken()` in `ApiClient.ts`) is a `// TODO` placeholder pending a real backend, matching the
-  mock-login convention already in `Login.viewmodel.ts`.
-- **Errors are normalized, not toasted, by `ApiClient`.** It throws a typed `ApiError { message, status }`
+- **Endpoints in the API spec: call the published client's function**, e.g. `listExamples({ throwOnError: true })`,
+  imported from `@/services`. Don't hand-write a type or a path the package already has.
+- **Anything the package lacks: `ApiClient.get/post/put/delete`**, with its path in `src/services/Endpoints.ts`. No
+  `fetch` or raw `axios` in ViewModels, thunks or components.
+- `src/services/client.ts` is the only file that names the package, and `configureApi.ts` the only one that configures
+  it. What a package must contain: `docs/API_CLIENT_CONTRACT.md`. Installing and upgrading: the README.
+- The default package is a sample, built from `packages/sample-api-client` and installed from `vendor/`. **Never repack
+  it under the same version**: Yarn caches local files by path, so others would keep the old copy.
+- **Base URL**: read from `app.config.ts`'s per-flavor `expo.extra.apiBaseUrl` via `expo-constants`. There is
+  no `.env.*`/`react-native-config` system — per-environment URLs are selected by the `APP_ENV` env var that
+  `app.config.ts` reads (see "Environment & Native Config" below). Today's URLs are `example.com`
+  placeholders; a fork replaces them with its real endpoints.
+- **Auth tokens** live only in `authStore` (`src/store/authStore.ts`), and both clients attach them. On a 401 both call
+  the package's `AuthenticationManager.refresh()`, so there is one refresh request however many calls fail. If the
+  server rejects the refresh token, or there is none, the session is cleared; a refresh that fails for another reason
+  (timeout, 5xx) keeps it. `ApiClient` also clears it on a 403. Nothing navigates from here: the
+  `authStore.subscribe`-driven auth gate redirects. Login is still a mock (`src/mocks/auth.mock.ts`) and has no refresh token.
+- **Responses must not be cached on disk.** Both clients send `API_HEADERS` (`configureApi.ts`), because iOS otherwise
+  saves responses, tokens included, to an unencrypted file. Any new HTTP client needs them too.
+- **Log through `logger`** (`src/utils/logger.ts`), never `console`. It redacts tokens, passwords, emails and phone
+  numbers, and is silent in release builds.
+- **Errors are normalized, not toasted.** `ApiClient` throws, and `toApiError(error)` gives for the published client, a typed `ApiError { message, status }`
   (`src/models/index.ts`) with an i18n-translated message (`network.*` keys in `src/i18n/en.json`/`de.json`).
   `useToast()` is context-based and can't be called from module-level interceptor code — catch the error in
   the calling ViewModel/thunk and show the toast there, the same way `Login.viewmodel.ts` owns its own error
@@ -184,50 +293,69 @@ building a new one.** Before writing any new UI element, check the inventory bel
 Only create a new component when nothing in the inventory covers the need — and when you do, follow the
 conventions in "Adding a new component" below so it becomes reusable too.
 
-### Component inventory (`src/components/`, all exported from `src/components/index.ts`)
+### Component inventory
 
-| Component | Use it for | Key props |
-|---|---|---|
-| `ThemedText` | Any text | `variant`: `title`\|`subtitle`\|`body`\|`caption`\|`label`, `muted`, `numberOfLines` |
-| `ThemedView` | Any container that needs theme-aware background | `variant`: `background`\|`surface` |
-| `Button` | Primary/secondary/destructive actions | `title`, `onPress`, `variant`, `disabled`, `loading` |
-| `ThemedTextInput` | Any text field — **`secureTextEntry` fields get a built-in show/hide eye-icon toggle automatically, don't hand-build one** | `label`, `value`, `onChangeText`, `error`, `secureTextEntry`, `keyboardType` |
-| `ThemedToggle` | Labeled switch row (settings, preferences) | `label`, `value`, `onValueChange`, `icon`, `description` |
-| `Card` | Grouped content block / list row container | `variant`, `padding` (Spacing key or `false`), `onPress` |
-| `AppIcon` | **All icons** — never import `Ionicons`/an icon lib directly | `name` (Ionicons glyph) or `customIcon` (SVG element), `size`, `color` |
-| `AppPageTemplate` | Screen-level wrapper (scroll, keyboard-avoid, centering, padding, **tablet width constraint**) | `scrollable`, `avoidKeyboard`, `centered`, `padHorizontal`, `constrainWidthOnTablet` |
-| `Dialog` | Centered modal (confirmations, forms) | `visible`, `onClose`, `title`, `fullScreen`, `closeOnBackdrop` |
-| `BottomSheet` | Bottom-anchored modal (pickers, actions) | `visible`, `onClose`, `snapPoints`, `title` |
-| `SegmentedControl` | Tab-like single-choice control | `options`, `value`, `onChange`, `label` |
-| `EmptyState` | "No data" placeholder | `icon`, `title`, `message`, `ctaLabel`, `onCta` |
-| `ErrorState` | Fetch/error placeholder | `icon`, `title`, `message`, `retryLabel`, `onRetry` |
-| `Loader` | Spinner (inline or full-screen overlay) | `fullScreen`, `size`, `message` |
-| `PaginatedList` | Infinite-scroll list with loading/empty/error built in | `data`, `renderItem`, `keyExtractor`, `isLoading`, `isLoadingMore`, `isError`, `hasMore`, `onLoadMore`, `onRetry`, `emptyProps`, `errorProps` |
-| `CustomImage` | Image that may be a URI, local asset, or SVG component | `source` (`ImageSourcePropType` or `React.FC<SvgProps>`) |
+All exported from `src/components/index.ts`. **Props, defaults, examples and "don't use it for" notes live in
+[`docs/COMPONENTS.md`](docs/COMPONENTS.md)** — read the entry before using a component, and don't copy props here.
 
-Design tokens (`src/constants/`, exported from `src/constants/index.ts`):
-- **`Colors`** — never read directly; always go through `useThemeColors().colors` so light/dark both work.
-- **`Spacing`** — `xs`(4) `sm`(8) `md`(16) `lg`(24) `xl`(32) `xxl`(48). Use these for all margin/padding/gap
-  values instead of hardcoded numbers.
-- **`Typography`** — `fontSize`, `fontWeight`, `lineHeight`, `fontFamily` (Poppins) scales. `ThemedText`
-  variants already apply `fontSize`/`fontFamily`/`lineHeight`; reach for the raw tokens only when styling
-  something `ThemedText` doesn't cover. See "Typography & Fonts" below for the font details.
-- **`Radius`** — `xs`(4) `sm`(8) `md`(12) `lg`(16) `xl`(24) `full`(9999). Use for `borderRadius` instead of
-  hardcoded numbers. Exception: a perfect-circle radius (`width / 2` on a square element) is a computed
-  relationship to that element's own size, not an independent constant — leave those inline.
+| Component | Purpose |
+|---|---|
+| `AppPageTemplate` | Wrapper for every screen: safe area, scroll, keyboard, padding, tablet width |
+| `Card` | Grouped content, or a container for rows |
+| `ThemedView` | Container that needs a theme background |
+| `ThemedText` | All text |
+| `AppIcon` | All icons |
+| `CustomImage` | Images from a URL, a file or an SVG component |
+| `Button` | Filled actions, text links and back links |
+| `ThemedTextInput` | Text and password fields |
+| `ThemedToggle` | Labelled switch row |
+| `SegmentedControl` | One choice from a few visible options |
+| `Dialog` | Centred modal: confirmations, short forms |
+| `BottomSheet` | Bottom panel: pickers, filters, action menus |
+| `PaginatedList` | API list with loading, empty and error states built in |
+| `EmptyState` / `ErrorState` | "No data" / "request failed" placeholders |
+| `Loader` | Inline or full-screen spinner |
 
-Shared hooks (`src/hooks/`):
-- `useThemeColors()` — active palette + `isDark` + `toggleTheme`/`setTheme`.
-- `useAppTranslation()` — `t()` for all user-facing copy (see i18n rule below).
-- `useAuthStore()` — auth state (`isAuthenticated`, `login`, `logout`).
-- `useToast()` — success/error/info toasts via `ToastProvider`.
-- `useIsTablet()` — reactive tablet/layout-branching check. See "Responsive Scaling & Tablet Support" below.
+**Design tokens** (`Spacing`, `Radius`, `Typography`, `MAX_FONT_SIZE_MULTIPLIER`) come from `@/constants`; colours
+come from `useThemeColors().colors`, never from `Colors` directly, so light and dark both work. One exception: a
+perfect-circle radius (`width / 2` on a square element) is computed from that element's own size — leave it inline.
+
+**Shared hooks** (`src/hooks/`): `useThemeColors`, `useAppTranslation`, `useAuthStore`, `useToast`, `useIsTablet`.
+Token values and hook return values are listed in the guide.
 
 ### Responsive Scaling & Tablet Support
 
-`Spacing`/`Typography`/`Radius` stay **fixed, unscaled** by default — every screen is built and reviewed
-against their literal values, and uniformly inflating them on larger screens doesn't produce a good tablet
-layout anyway (it just renders an oversized phone layout). Two separate, opt-in tools instead:
+`Spacing`/`Radius` stay **fixed, unscaled** — uniformly inflating them on larger screens doesn't produce a
+good tablet layout (it just renders an oversized phone layout).
+
+**Font sizes are the exception — they scale twice:**
+- **Device size:** `Typography.fontSize.*` is built from `normalize()` at module load (dampened 0.3, based on
+  the screen's *short* side so landscape launch doesn't inflate fonts). Same idea as the old RN-CLI
+  boilerplate's `M_*` constants, gentler on tablets.
+- **User's device text size** (iOS Dynamic Type / Android font size): always followed, up to 1.25x.
+
+  | Device setting | Text renders at |
+  |---|---|
+  | Smaller than default (e.g. 0.85x) | The device size, as-is. There is no lower limit |
+  | Default to 1.25x | The device size, as-is |
+  | Above 1.25x (e.g. 2x, 3x) | 1.25x |
+
+  `maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}` (exported from `@/constants`) does this; it only limits the upper
+  end. `ThemedText` and `ThemedTextInput` pass it, and everything else composes them. **Any new raw
+  `<Text>`/`<TextInput>` must pass it too.** Leave `allowFontScaling` out: its default, `true`, is what makes text
+  follow the device. **Never set it to `false`** — that ignores the device setting completely, smaller sizes included.
+  Text drawn by the OS itself, such as `Alert.alert`, can't be limited; use `Dialog` where the limit matters.
+  **Enforced by ESLint**: importing `Text`/`TextInput` from `react-native` or rendering `Animated.Text` under
+  `src/` fails `yarn lint`, except in `ThemedText.tsx` and `ThemedTextInput.tsx`. To animate text, put `ThemedText`
+  inside an `Animated.View`, as `ToastProvider` does.
+- **Never truncate to make big text fit** (`numberOfLines`/ellipsis). Text wraps; containers holding text use
+  `minHeight`/padding, never a fixed `height`. Text in a row needs `flexShrink: 1`/`flex: 1`, or the row needs
+  `flexWrap: 'wrap'`; otherwise it pushes its neighbours off screen. Check at the smallest and largest device text
+  sizes, in German.
+- **Known issue:** React Native can clip text when the OS text size changes *while the app is open*. It is correct
+  after a relaunch, so relaunch before judging a large-text layout.
+
+Two separate, opt-in layout tools besides that:
 
 - **`src/utils/scaling.ts`** (`scale`, `verticalScale`, `moderateScale`, `moderateVerticalScale`, `normalize`)
   — device-relative sizing for *specific elements* that need it (a hero image, a logo circle), computed from
@@ -237,7 +365,7 @@ layout anyway (it just renders an oversized phone layout). Two separate, opt-in 
   branching** (column counts, side-by-side vs. stacked, navigation shape) rather than number-scaling.
   Reactive via `useWindowDimensions()` (updates live on rotation/iPad Split View), breakpoint is
   `Math.min(width, height) >= 600` (Android's `sw600dp` convention — orientation-independent).
-  `app.json`'s `orientation` is `"default"` (not locked to portrait) so rotation can actually happen.
+  `app.config.ts`'s `orientation` is `"default"` (not locked to portrait) so rotation can actually happen.
 
 **Already applied, not just available** — two real usages to copy from rather than inventing the pattern:
 - `AppPageTemplate` (used by every screen) caps content at a max width and centers it on tablet via
@@ -266,19 +394,27 @@ layout anyway (it just renders an oversized phone layout). Two separate, opt-in 
 
 ### Non-negotiable rules when building a screen
 1. **No hardcoded colors, spacing, or font sizes.** Use `useThemeColors()`, `Spacing`, and `Typography`/
-   `ThemedText` variants. A hex color or a raw `16`/`24` in a `StyleSheet` is a bug, not a style choice.
+   `ThemedText` variants. A hex color or a raw `16`/`24` in a `StyleSheet` is a bug, not a style choice. ESLint rejects
+   raw colors and `fontWeight` outside `src/constants/`; raw spacing is on you.
 2. **No hardcoded user-facing strings.** Add a key to `src/i18n/en.json` (and `de.json`), then read it via
    `useAppTranslation().t('namespace.key')`.
-3. **No direct icon-library imports.** Always render icons through `AppIcon`.
+3. **No direct icon-library imports.** Always render icons through `AppIcon` (enforced by ESLint).
 4. **Wrap every screen body in `AppPageTemplate`** unless it's a full-bleed view (map/camera) — don't hand-roll
    `ScrollView`/`KeyboardAvoidingView` per screen.
 5. **Compose existing components before writing raw `View`/`Text`/`TextInput`.** If a design shows a labeled
    switch, that's `ThemedToggle`, not a hand-built `Switch` + `Text` row. If it shows a card list, that's
    `Card` (+ `PaginatedList` if paginated/async), not a bespoke `FlatList`.
+6. **Every interactive element needs an accessible name.** An icon-only control and a `Pressable` row both
+   announce as a bare "button" without one. Beware the inverse too: putting `accessibilityLabel` on a
+   container *silences its children*, so a row label must carry everything the row says, not just its title.
+
+### Row-list cards own their padding
+A `Card` holding a list of rows takes `padding={false}` and each row supplies its own. A card's inset
+stacking on top of a row's is the recurring cause of "too much padding at the top and bottom".
 
 ### Adding a new component
 Only do this when the inventory above genuinely has no match (or an existing component would need to change
-shape, not just add a prop, to fit).
+shape, not just add a prop, to fit). The `create-reusable-component` skill walks through this.
 1. **Global/reusable across features** → `src/components/<Name>.tsx`, and export it from
    `src/components/index.ts` (with its props type, if consumers will need it — see existing exports as the
    pattern).
@@ -288,7 +424,9 @@ shape, not just add a prop, to fit).
    (support both themes), and follow the prop-naming conventions already in use (`onPress`, `onChange`,
    `variant`, `label`, etc. — match the existing components' vocabulary rather than inventing new terms for
    the same concept).
-4. If an existing component is *close* but missing a variant/prop, extend it (add a prop/variant) rather than
+4. Add its entry to `docs/COMPONENTS.md` and a test in `__tests__/components/`. `__tests__/docs/components-guide.test.ts`
+   fails while the entry is missing.
+5. If an existing component is *close* but missing a variant/prop, extend it (add a prop/variant) rather than
    duplicating it as a new component.
 
 ## Feature Branch Conventions
@@ -325,11 +463,45 @@ screens:
 ### TypeScript (`tsconfig.json`)
 - Extends `expo/tsconfig.base`, strict mode on.
 - `@/*` path alias maps to `src/*` (mirrored in `babel.config.js` via `babel-plugin-module-resolver`).
+- `types` is `["jest", "node"]` — `node` is what lets `app.config.ts` read `process.env.APP_ENV`.
 
-### ESLint
-- No `eslint.config.cjs`/`.prettierrc.json` are checked in yet, even though `eslint`/`eslint-config-expo`/
-  `prettier` are already listed as devDependencies — see `ESLint + Prettier + Pre-commit Hook Setup.md` in
-  the repo root for the proposed (not yet implemented) setup.
+### ESLint (`eslint.config.cjs`)
+- Flat config (ESLint v9), TypeScript-aware via `parserOptions.project`.
+- Root-level plain JS/CJS config files (`babel.config.js`, `commitlint.config.js`, `jest.config.js`,
+  `eslint.config.cjs`) are excluded from typed linting since they aren't included in `tsconfig.json`.
+- Enforces import ordering (external → internal `@/**` → sibling/parent → index) and alphabetized imports.
+- Unused vars are flagged unless prefixed with `_`.
+- **Design-system guards under `src/`**: no `Text`/`TextInput` from `react-native`, no `@expo/vector-icons`
+  (deep paths included), no `@/mocks` in `.tsx` files, no `Animated.Text`, no `allowFontScaling={false}`, no raw colours (hex, `rgb()`, `hsl()`, or
+  a named colour on a colour key or prop), no `fontWeight`. Each has an exemption only for the file that owns it
+  (`ThemedText`, `ThemedTextInput`, `AppIcon`, `src/constants/`). Flat config *replaces* a rule's options when a later
+  block sets the same rule, so add a new ban to the existing `no-restricted-*` blocks, never in a new one.
+
+### Prettier (`.prettierrc.json`)
+- Tab width 2, print width 120, single quotes, trailing commas, arrow parens always.
+
+### Jest (`jest.config.js`)
+- `jest-expo` preset on Jest 30 since SDK 58 (`jest-expo@58` depends on `@jest/globals`/`jest-snapshot` at
+  `^30`). Keep the root `jest` and `babel-jest` devDependencies on the same major as `jest-expo`'s — `expo
+  install --fix` moves `jest` but not `babel-jest`.
+- `jest.setup.ts` stubs `react-native-reanimated/src/initializers`. Reanimated 4.7+'s native initializer calls
+  `setCSSEventHandler`, which its JS (Jest) module throws on, so every suite that imports it (e.g. through
+  `@gorhom/bottom-sheet`) fails to load. Still unfixed in 4.8.1; drop the stub once the official mock loads.
+- Two peer packages must stay installed or the suite won't even start: **`@react-native/jest-preset`**
+  (pinned to the RN version — `jest-expo` moved the RN preset out into it and now peer-depends on it) and
+  **`test-renderer`** (`@testing-library/react-native` v13+ replaced `react-test-renderer` with it). Neither
+  is auto-installed, and neither is covered by `expo install --check`.
+- `@testing-library/react-native`'s `render()` is **async** since v14 — `await render(...)` in every test,
+  or queries land on a `Promise` instead of the result.
+- `jest.setup.ts` mocks `react-native-mmkv` with an in-memory `Map` so storage-backed hooks/stores are
+  testable without a native MMKV binding.
+- `@/*` alias mapped via `moduleNameMapper`.
+- Coverage collected from `src/**`, excluding test files and `src/app/**` (routing glue, not logic).
+
+### Git hooks (`.husky/`) & commitlint
+- `pre-commit` runs `npx lint-staged` → ESLint `--fix` + Prettier on staged `.{js,jsx,ts,tsx}`.
+- `commit-msg` runs commitlint with `@commitlint/config-conventional`, so commit subjects must be
+  conventional (`feat:`, `fix:`, `chore:` …). Config lives in `commitlint.config.js`.
 
 ### Babel (`babel.config.js`)
 - `babel-preset-expo` + `babel-plugin-module-resolver` (`@` → `./src`) + `react-native-reanimated/plugin`
@@ -338,8 +510,9 @@ screens:
 ## Development Workflow
 
 ### Building a screen from a design or prompt
-1. **Inventory first.** Read `src/components/index.ts` and the "Component inventory" table under
-   "Component Reuse Policy" above. List which existing components cover the design, and which (if any)
+Use the `create-screen` skill; it runs these steps and asks about whatever the prompt leaves open.
+
+1. **Inventory first.** Read `docs/COMPONENTS.md`. List which existing components cover the design, and which (if any)
    genuinely have no match.
 2. Create the feature folder under `src/features/<domain>/<Feature>/` with `.tsx`, `.viewmodel.ts`,
    `.styles.ts`, and `index.ts`, following the existing `Login`/`Home`/`Settings` features as a template.
@@ -349,22 +522,160 @@ screens:
      view calls.
    - `<Feature>.styles.ts`: `StyleSheet.create` for layout only — colors/spacing still come from
      `useThemeColors()`/`Spacing` inside the component, not hardcoded in the stylesheet.
+   - No API yet? Put the data in `src/mocks/` and call it from the ViewModel or slice, per "Mock data" above.
 3. Add any new copy to `src/i18n/en.json` and `src/i18n/de.json` under a namespace matching the feature.
 4. Only build a new component per the "Adding a new component" rules above — and prefer extending an
    existing one over creating a near-duplicate.
 5. Add a thin route file under `src/app/` (inside `(auth)` or `(tabs)` as appropriate, or a new route group
    if the design introduces a new top-level flow) that imports and renders the feature component. Routes
    contain no UI or logic of their own.
-6. Run `bunx tsc --noEmit` before considering the screen done (no lint config exists yet to also run).
+6. Add a ViewModel test at `__tests__/features/<domain>/<Feature>.viewmodel.test.ts` (see "Testing" below)
+   covering validation, the happy path, and navigation.
+7. Run `yarn lint`, `npx tsc --noEmit`, and `yarn test` before considering the screen done.
+
+### Testing
+
+**Where tests go.** All tests live in the root `__tests__/` folder, mirroring `src/` — never next to the source
+file. Only files named `*.test.ts(x)` run.
+
+```
+__tests__/
+├── components/<Component>.test.tsx               # src/components/<Component>.tsx
+├── hooks/<hook>.test.ts                          # src/hooks/<hook>.ts
+├── store/<store>.test.ts                         # src/store/<store>.ts
+├── services/<Service>.test.ts                    # src/services/<Service>.ts
+├── redux/<Slice>.test.ts                         # src/redux/reducer/<Slice>/index.ts
+├── docs/components-guide.test.ts                 # docs/COMPONENTS.md covers every component
+├── i18n/<file>.test.ts                           # src/i18n/<file>.ts
+├── features/<domain>/<Feature>.viewmodel.test.ts # src/features/<domain>/<Feature>/<Feature>.viewmodel.ts
+└── utils/
+    ├── test-utils.tsx                            # helper, not a suite: renderWithProviders, createTestStore
+    └── <util>.test.ts                            # src/utils/<util>.ts
+```
+
+**What to test for each kind of file** — copy the existing test of the same kind as the template:
+
+| Source | What to cover | Template |
+|---|---|---|
+| ViewModel | Validation errors, happy path (state + side effect), navigation calls | `features/auth/Login.viewmodel.test.ts` |
+| Component | Renders content; props change behaviour (disabled, loading, variant) | `components/Button.test.tsx` |
+| Hook | Returned values, updates after `act()` | `hooks/useThemeColors.test.ts` |
+| MMKV store | Getters/setters, subscribers notified, unsubscribe | `store/authStore.test.ts` |
+| Redux slice | Thunk fulfilled + rejected (mock the API function), each reducer | `redux/ExampleSlice.test.ts` |
+| ApiClient | Through the real interceptors, faking only axios' adapter | `services/ApiClient.test.ts` |
+
+**Rules**
+- Import source via the `@/` alias, through the module's `index.ts` barrel where one exists (`@/components`,
+  `@/services`) — the same public API the app uses.
+- Test ViewModels with `renderHook` rather than rendering the whole screen — that's where the logic lives.
+  Views only need a test when they have conditional rendering worth checking.
+- Use `@testing-library/react-native` queries (`screen.getByRole`/`getByText`); prefer role + accessible
+  name. No snapshot-only tests.
+- RNTL v14 is async: `await render(...)`, `await renderHook(...)`, `await fireEvent.press(...)`,
+  `await act(async () => ...)`.
+- Components that call `useToast()` or Redux hooks: render with `renderWithProviders` from
+  `__tests__/utils/test-utils.tsx`. When you register a new reducer in `src/redux/app/store.ts`, add it to
+  `createTestStore` there too.
+- Never call the network. In slice/ViewModel tests, mock the package function as `ExampleSlice.test.ts` does, or spy
+  on `ApiClient` (`jest.spyOn(ApiClient, 'get').mockResolvedValue(...)`); only `ApiClient.test.ts` goes one level lower, to axios.
+- In `beforeEach`, call `storage.clearAll()` in tests that touch theme or language, and `secureStorage.clearAll()` for
+  auth. Restore
+  spies with `jest.restoreAllMocks()` in `afterEach`. `jest.clearAllMocks()` already runs after every test.
+- Use fake timers (`jest.useFakeTimers()` + `advanceTimersByTime`) for code with `setTimeout`, never real
+  waits.
+- Assert on visible text with `t('key')`, not hardcoded English — the real i18n runs in tests.
+
+**Mocks.** Every package mock lives in `jest.setup.ts` — never `jest.mock()` a package inside a test file,
+and no `__mocks__/` folder. Already mocked: `react-native-mmkv` (one in-memory store per id), `expo-secure-store`, `expo-crypto`, `expo-router` (get the
+shared `jest.fn()` router via the mocked `useRouter()`), reanimated, worklets, gesture-handler,
+safe-area-context. `jest-expo` already mocks `expo-*` modules and asset imports. When a new native
+dependency breaks tests, add its `jest.mock()` to `jest.setup.ts` — use the package's official jest mock if
+it ships one.
 
 ## Environment & Native Config
 
-- No `react-native-config`/`.env.*` per-flavor setup and no checked-in native projects. All native
-  configuration (bundle identifier, icons, splash screen, plugins) lives in `app.json`.
-- `expo-router`, `expo-localization`, and `expo-splash-screen` are registered as Expo config plugins in
-  `app.json`.
-- If real multi-environment builds or Firebase/Sentry/biometrics integrations are needed, add them as Expo
-  config plugins and/or EAS Build profiles.
+- No `react-native-config`/`.env.*` per-flavor setup and no checked-in native projects — intentionally so,
+  since this stays a managed Expo project. All config (bundle identifier, display name, icons, splash screen,
+  plugins) lives in **`app.config.ts`**, which replaced `app.json` so the config can be computed per flavor.
+- **Flavors**: `app.config.ts` reads `process.env.APP_ENV` (`dev`/`qa`/`stage`/`uat`/`prod`, defaulting to
+  `dev`) and resolves `name`, `ios.bundleIdentifier`/`android.package`, and `extra.apiBaseUrl` from a single
+  `FLAVORS` map. Non-prod flavors get a suffixed bundle id (`…​.qa`, `…​.uat`) so all five can be installed
+  side by side; `prod` keeps the unsuffixed, store-registered id. A fork changes `BASE_BUNDLE_ID`, the display
+  names and the placeholder `example.com` API URLs — nothing else.
+- `expo-router`, `expo-localization`, `expo-secure-store`, `expo-splash-screen`, `expo-font` and
+  `expo-status-bar` are registered as Expo config plugins in `app.config.ts`. `expo install --fix` can't edit a
+  `.ts` config, so when it prints "Add the following to your Expo config", add those plugins by hand.
+- **iOS 27 / Xcode 27 — scene lifecycle.** Apps built with the iOS 27 SDK are terminated at launch unless
+  they adopt the UIKit scene lifecycle. SDK 58's template includes it, so no config is needed. (SDK 57 needed
+  `expo-build-properties` → `ios.enableSceneSupport: true`; that option and the dependency were removed in the
+  SDK 58 upgrade.) Never hand-edit `ios/` to fix this — `prebuild --clean` wipes it.
+- **Builds**: `eas.json` carries a matching profile per flavor. `dev`/`qa`/`stage`/`uat` are
+  `distribution: internal` (Android APK + ad-hoc iOS device builds); `prod` is `distribution: store` (Android
+  app-bundle, `autoIncrement: true`). Run them via `yarn build:<flavor>`.
+- Running an actual EAS build requires a one-time `eas init` — it links the Expo project and prints a
+  `projectId` you must paste into `extra.eas.projectId` by hand, since EAS CLI can only auto-patch `app.json`,
+  not a `.ts` config — plus an `EXPO_TOKEN` secret in CI. Neither is set up in the boilerplate.
+- Sentry/biometrics integrations remain out of scope; add them as Expo config plugins if needed. Firebase
+  appears only as an App Distribution *target* for the Android release lane — there is no Firebase SDK in the app.
+
+### Release pipelines
+
+Two independent paths ship a build. Both read the same `app.config.ts` flavor config, so a build produced by
+either carries identical bundle ids and API URLs.
+
+| | EAS (cloud) | Self-hosted (fastlane) |
+|---|---|---|
+| Runs on | `ubuntu-latest`, builds in Expo's cloud | `[self-hosted, macmini]` |
+| Workflows | `<flavor>-build.yml` | `<flavor>-selfhosted.yml` |
+| iOS target | store/internal via `eas submit` (opt-in `submit` input) | TestFlight via `upload_to_testflight` |
+| Android target | Play Console via `eas submit` | Firebase App Distribution |
+| Needs | `EXPO_TOKEN`, `eas init` | Apple API key, Android keystore, Firebase token |
+
+**`fastlane/Fastfile` conventions** — two lanes, `ios beta` and `android beta`, both taking `env:<flavor>`:
+
+- **It reads `app.config.ts`, it does not restate it.** `expo_config(env)` shells out to
+  `APP_ENV=<env> npx expo config --type public --json` and parses the result, so the bundle identifier used
+  for signing/upload always matches what the app was actually built with. Don't reintroduce a hardcoded
+  per-flavor map of bundle ids — that's a second source of truth that silently drifts.
+- **The iOS scheme is derived, never hardcoded.** Expo names the Xcode project from `name` with
+  non-alphanumerics stripped, so "RN Boilerplate QA" becomes `RNBoilerplateQA.xcodeproj`. `ios_scheme` reads
+  that name off the generated project. A hardcoded scheme string breaks the moment a display name changes,
+  and is wrong for every flavor whose name contains a space.
+- **Prebuild is non-interactive via `CI=1`**, not `--non-interactive` — `expo prebuild` has no such flag and
+  warns as much.
+- `firebase_app_distribution` comes from a fastlane **plugin**; it's declared in `fastlane/Pluginfile` and
+  pulled in by the root `Gemfile`'s `eval_gemfile`. Without that the Android lane fails with "Could not find
+  action".
+- `Gemfile.lock` is intentionally not committed — the runner and local machines differ in Ruby version.
+
+## Continuous Integration (`.github/workflows/`)
+
+- `code-quality.yml` — `expo install --check` + lint + `tsc --noEmit` on push/PR to `main`/`develop`. It
+  deliberately does **not** run tests; `pr-coverage.yml` owns that. The dependency check runs first because
+  it's the cheapest step and a drifted native dep invalidates the other two signals anyway — see
+  "Native projects" above for what it's guarding against.
+- `pr-coverage.yml` — runs `yarn test:ci` on PRs and posts a test/coverage summary comment, then fails the
+  job only if tests failed. It consumes `jest-results.json` and `coverage/coverage-summary.json`, both
+  produced by the `test:ci` script and `jest.config.js`'s `json-summary` reporter.
+- `gitleaks.yml` (+ `.gitleaks.toml`) — secret scanning on push/PR.
+- `{dev,qa,stage,uat,prod}-build.yml` — `workflow_dispatch`-only EAS builds per flavor (no auto-build on
+  push, by design). Two inputs: `platform` (`all`/`ios`/`android`) and `submit` (boolean, default `false`)
+  which appends `--auto-submit`. Blocked on the `eas init` / `EXPO_TOKEN` setup noted above.
+- `{dev,qa,stage,uat,prod}-selfhosted.yml` — `workflow_dispatch`-only fastlane builds on the mac mini runner.
+  Two jobs (`ios`, `android`) gated on the `platform` input; the Android job decodes
+  `ANDROID_KEYSTORE_BASE64` into `android-signing/upload-keystore.jks` before the lane and removes it after
+  (`if: always()`). Required secrets are tabulated in `README.md`.
+
+- `publish-api-client.yml` — publishes the sample client to GitHub Packages on an `api-client-v*` tag, and is the
+  template for backend repos.
+
+Workflows that need dependencies use `.github/actions/install` (Node 22, yarn cache, `yarn install --frozen-lockfile
+--ignore-engines`). It signs in to GitHub Packages only when the optional `GH_PACKAGES_TOKEN` secret exists. Never
+reference that token in the committed `.npmrc`: Yarn 1 fails every command when the variable is unset.
+
+**A `boolean` `workflow_dispatch` input is not a shell boolean.** In an `if:`/`${{ }}` expression compare it
+explicitly (`inputs.submit == true`); interpolated into a `run:` step it renders as the string
+`true`/`false`, which is truthy either way in shell.
 
 ## Important Notes
 
@@ -378,3 +689,23 @@ import { Button } from '../../components'; // ❌ Avoid
 ### Storage Keys
 Keep storage key constants colocated with the module that owns them (see `authStore.ts`,
 `useThemeColors.ts`) rather than centralizing them in a shared enum — this keeps ownership of each key clear.
+
+## Claude workflow pack (`.claude/`)
+
+Project skills/agents for Expo work — this `CLAUDE.md` wins wherever they disagree. Repo-specific overrides
+of their generic advice (MMKV session token, typed route literals, web `localStorage` shim) live at the top
+of `.claude/lessons.md`.
+
+| Skill | Use when |
+|---|---|
+| `expo-planning` | "add X", a ticket, anything >2 files that isn't just one new screen |
+| `create-screen` | A new screen from a written prompt — asks about gaps, maps it to existing components, builds it |
+| `create-reusable-component` | A new shared component, or a new prop/variant on one — decides reuse / extend / create |
+| `apply-design-tokens` | Replacing raw colors, spacing, radii or fonts with tokens |
+| `ship-feature` | Multiple screens, or 3+ files that aren't just one new screen — runs `standards-auditor` → `implementer`s + `test-writer` → `reviewer` |
+| `expo-code-review` | PR number/URL, "is this ok to merge" |
+| `root-cause` | "I changed it and nothing happened" |
+| `run-expo` | start Metro, simulators, jest |
+| `expo-ui-consistency` | responsive / visual QA across screens |
+
+Regenerate `.claude/metrics.md` with `bash .claude/scripts/measure.sh`. Don't commit `.claude/settings.local.json`.

@@ -1,19 +1,22 @@
 /**
  * src/app/(tabs)/_layout.tsx — Tab Navigator Layout
  *
- * Defines the two primary tabs: Home and Settings.
+ * Defines the three primary tabs: Home, Orders and Settings.
  * Tab bar styling is driven by the active theme colors.
  */
 import React from 'react';
-import { Platform } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Platform, StyleSheet } from 'react-native';
 import { Tabs } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { AppIcon, ThemedText } from '@/components';
+import { Typography } from '@/constants';
 import { useAppTranslation } from '@/hooks/useAppTranslation';
 import { useThemeColors } from '@/hooks/useThemeColors';
 
 export default function TabLayout(): React.ReactElement {
   const { colors } = useThemeColors();
   const { t } = useAppTranslation();
+  const { bottom } = useSafeAreaInsets();
 
   return (
     <Tabs
@@ -26,14 +29,20 @@ export default function TabLayout(): React.ReactElement {
           borderTopColor: colors.tabBarBorder,
           borderTopWidth: 1,
           elevation: 0,
-          // Ensure home indicator area is covered on iOS
-          paddingBottom: Platform.OS === 'ios' ? 0 : 8,
-          height: Platform.OS === 'ios' ? 88 : 64,
+          // Ensure home indicator area is covered on iOS. Android draws edge-to-edge, so the fixed height
+          // must add the system navigation bar inset or the bar renders underneath it.
+          paddingBottom: Platform.OS === 'ios' ? 0 : 8 + bottom,
+          height: Platform.OS === 'ios' ? 88 : 64 + bottom,
         },
-        tabBarLabelStyle: {
-          fontSize: 11,
-          fontWeight: '600',
-        },
+        // ThemedText = Poppins + capped OS font scale, so labels fit the fixed bar height.
+        tabBarLabel: ({ color, children }) => (
+          <ThemedText
+            variant="caption"
+            style={[styles.tabLabel, { color }]}
+          >
+            {children}
+          </ThemedText>
+        ),
       }}
     >
       <Tabs.Screen
@@ -41,8 +50,21 @@ export default function TabLayout(): React.ReactElement {
         options={{
           title: t('home.title'),
           tabBarIcon: ({ color }) => (
-            <Ionicons
+            <AppIcon
               name="home"
+              size={28}
+              color={color}
+            />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="orders/index"
+        options={{
+          title: t('orders.tab'),
+          tabBarIcon: ({ color }) => (
+            <AppIcon
+              name="receipt"
               size={28}
               color={color}
             />
@@ -54,7 +76,7 @@ export default function TabLayout(): React.ReactElement {
         options={{
           title: t('settings.title'),
           tabBarIcon: ({ color }) => (
-            <Ionicons
+            <AppIcon
               name="settings"
               size={28}
               color={color}
@@ -65,3 +87,9 @@ export default function TabLayout(): React.ReactElement {
     </Tabs>
   );
 }
+
+const styles = StyleSheet.create({
+  tabLabel: {
+    fontFamily: Typography.fontFamily.semiBold,
+  },
+});
