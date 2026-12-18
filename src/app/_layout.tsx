@@ -67,6 +67,9 @@ export default function RootLayout(): React.ReactElement | null {
             <Stack
               screenOptions={{
                 headerShown: false,
+                // iOS 27 needs view-controller-based status bars, so react-native-screens owns the style there
+                // and its default follows the system theme, not the in-app Dark Mode toggle.
+                statusBarStyle: isDark ? 'light' : 'dark',
                 contentStyle: dynamicStyles.content,
                 animation: 'fade',
               }}
