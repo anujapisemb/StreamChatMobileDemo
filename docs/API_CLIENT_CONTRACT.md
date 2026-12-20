@@ -25,6 +25,12 @@ The package version always equals `info.version` in the OpenAPI spec.
 
 A published version never changes. To fix something, publish the next one.
 
+- **Release:** push the tag `api-client-v<version>`. The workflow refuses a breaking change without a major bump,
+  comparing with the highest release tag below the new version.
+- **Pre-release** (`2.0.0-rc.1`): published under the `next` label, so `yarn add` and `yarn upgrade` keep installing
+  the last release. Install it by its exact version. Pre-release tags are never used as the base for the check.
+- **Delete a tag whose run failed**, so it can't be mistaken for a release.
+
 ## Exports
 
 | Export | Notes |
