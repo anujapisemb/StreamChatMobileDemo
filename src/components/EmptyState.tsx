@@ -42,7 +42,10 @@ export function EmptyState({
   style,
 }: EmptyStateProps): React.ReactElement {
   return (
-    <View style={[styles.container, style]}>
+    <View
+      style={[styles.container, style]}
+      accessibilityLiveRegion="polite"
+    >
       <AppIcon
         name={icon}
         size={56}

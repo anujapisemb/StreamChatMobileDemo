@@ -25,5 +25,7 @@ feature flag gates it._
 ## Testing notes
 _What must be covered before this is considered Done._
 
+- [ ] Checked with VoiceOver and TalkBack: every control has a name, and headings and errors are announced
+
 ## Related files
 _Key paths this feature owns once implemented._

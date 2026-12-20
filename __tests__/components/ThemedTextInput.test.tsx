@@ -33,4 +33,18 @@ describe('ThemedTextInput', () => {
     expect(screen.getByDisplayValue('secret').props.secureTextEntry).toBe(false);
     expect(screen.getByRole('button', { name: i18n.t('common.hidePassword') })).toBeTruthy();
   });
+
+  it('is named by its label and reads the error as a hint', async () => {
+    await render(
+      <ThemedTextInput
+        label="Email"
+        value=""
+        onChangeText={jest.fn()}
+        error="Enter a valid email"
+      />,
+    );
+
+    const input = screen.getByLabelText('Email');
+    expect(input.props.accessibilityHint).toBe('Enter a valid email');
+  });
 });

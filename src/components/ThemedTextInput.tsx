@@ -86,6 +86,9 @@ export function ThemedTextInput({
           editable={editable}
           autoCorrect={false}
           maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
+          accessibilityLabel={label ?? placeholder}
+          accessibilityHint={error}
+          accessibilityState={{ disabled: !editable }}
         />
         {secureTextEntry && (
           <Pressable
@@ -106,6 +109,7 @@ export function ThemedTextInput({
         <ThemedText
           variant="caption"
           style={[styles.errorText, { color: colors.danger }]}
+          accessibilityLiveRegion="polite"
         >
           {error}
         </ThemedText>

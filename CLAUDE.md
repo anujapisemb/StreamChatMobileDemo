@@ -471,6 +471,9 @@ screens:
   `eslint.config.cjs`) are excluded from typed linting since they aren't included in `tsconfig.json`.
 - Enforces import ordering (external → internal `@/**` → sibling/parent → index) and alphabetized imports.
 - Unused vars are flagged unless prefixed with `_`.
+- **Accessibility**: every rule of `eslint-plugin-react-native-a11y` is on, except `has-accessibility-hint` (a hint is
+  optional). It requires a role or name on touchables and `accessibilityIgnoresInvertColors` on images. The plugin
+  declares ESLint ≤8 as its peer, so Yarn warns on install; it runs correctly on ESLint 9.
 - **Design-system guards under `src/`**: no `Text`/`TextInput` from `react-native`, no `@expo/vector-icons`
   (deep paths included), no `@/mocks` in `.tsx` files, no `Animated.Text`, no `allowFontScaling={false}`, no raw colours (hex, `rgb()`, `hsl()`, or
   a named colour on a colour key or prop), no `fontWeight`. Each has an exemption only for the file that owns it

@@ -157,6 +157,7 @@ export function AppPageTemplate({
         {title ? (
           <ThemedText
             variant="title"
+            accessibilityRole="header"
             style={styles.headerTitle}
           >
             {title}

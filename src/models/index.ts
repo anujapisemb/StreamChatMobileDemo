@@ -44,4 +44,6 @@ export interface ApiError {
 // ─── Image ───────────────────────────────────────────────────────────────────
 export interface CustomImageProps extends Omit<ImageProps, 'source'> {
   source: ImageSourcePropType | React.FC<SvgProps>;
+  /** Hides a purely visual image from screen readers. Omit it, and pass `accessibilityLabel`, for a meaningful image. */
+  decorative?: boolean;
 }
