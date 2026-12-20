@@ -117,6 +117,8 @@ All text. Applies the Poppins font and theme colour, and follows the device's te
 | `variant` | `'title' \| 'subtitle' \| 'body' \| 'caption' \| 'label'` | `'body'` | |
 | `muted` | `boolean` | `false` | Secondary text colour |
 | `numberOfLines` | `number` | | Avoid: text should wrap, not truncate |
+| `accessibilityRole` | `AccessibilityRole` | | `'header'` for a title that isn't already one (`AppPageTemplate`, `Dialog` and `BottomSheet` titles are) |
+| `accessibilityLiveRegion` | `'none' \| 'polite' \| 'assertive'` | | Android: announce changes, such as an error message |
 | `style` | `StyleProp<TextStyle>` | | |
 
 ```tsx
@@ -152,6 +154,8 @@ An image from a URL, a local file or an SVG component. Also accepts every React 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
 | **`source`** | `ImageSourcePropType \| React.FC<SvgProps>` | | |
+| `accessibilityLabel` | `string` | | What the image shows. Required unless `decorative` |
+| `decorative` | `boolean` | `false` | Hides a purely visual image from screen readers |
 | `style` | `ImageProps['style']` | | Remote images need a width and height |
 
 ```tsx

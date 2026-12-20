@@ -5,7 +5,7 @@
  * active theme. Accepts a `variant` prop for typography hierarchy.
  */
 import React, { useMemo } from 'react';
-import { StyleProp, StyleSheet, Text, TextStyle } from 'react-native';
+import { AccessibilityRole, StyleProp, StyleSheet, Text, TextProps, TextStyle } from 'react-native';
 import { MAX_FONT_SIZE_MULTIPLIER, Typography } from '@/constants/Typography';
 import { useThemeColors } from '@/hooks/useThemeColors';
 
@@ -17,6 +17,10 @@ interface ThemedTextProps {
   style?: StyleProp<TextStyle>;
   muted?: boolean;
   numberOfLines?: number;
+  /** `'header'` for a screen, sheet or dialog title, so screen readers can jump between headings. */
+  accessibilityRole?: AccessibilityRole;
+  /** Android: announce the text when it changes, e.g. a validation error. */
+  accessibilityLiveRegion?: TextProps['accessibilityLiveRegion'];
 }
 
 export function ThemedText({
@@ -25,6 +29,8 @@ export function ThemedText({
   style,
   muted = false,
   numberOfLines,
+  accessibilityRole,
+  accessibilityLiveRegion,
 }: ThemedTextProps): React.ReactElement {
   const { colors } = useThemeColors();
 
@@ -42,6 +48,8 @@ export function ThemedText({
     <Text
       numberOfLines={numberOfLines}
       maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
+      accessibilityRole={accessibilityRole}
+      accessibilityLiveRegion={accessibilityLiveRegion}
       style={[styles.base, variantStyles[variant], dynamicStyles.text, style]}
     >
       {children}

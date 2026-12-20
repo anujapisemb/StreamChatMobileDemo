@@ -76,4 +76,19 @@ describe('Button', () => {
     expect(screen.getByRole('button', { name: 'Edit profile' })).toBeTruthy();
     expect(screen.getByText('Edit')).toBeTruthy();
   });
+
+  it('tells screen readers it is disabled or busy', async () => {
+    await render(
+      <Button
+        title="Save"
+        onPress={jest.fn()}
+        loading
+      />,
+    );
+
+    expect(screen.getByRole('button', { name: 'Save' }).props.accessibilityState).toEqual({
+      disabled: true,
+      busy: true,
+    });
+  });
 });

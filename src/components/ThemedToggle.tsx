@@ -89,6 +89,7 @@ export function ThemedToggle({
         trackColor={{ false: colors.border, true: colors.primary }}
         thumbColor={colors.primaryForeground}
         accessibilityLabel={label}
+        accessibilityHint={description}
         accessibilityRole="switch"
         accessibilityState={{ checked: value, disabled }}
       />

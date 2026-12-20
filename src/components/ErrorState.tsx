@@ -51,7 +51,11 @@ export function ErrorState({
   const { t } = useAppTranslation();
 
   return (
-    <View style={[styles.container, style]}>
+    <View
+      style={[styles.container, style]}
+      accessibilityRole="alert"
+      accessibilityLiveRegion="assertive"
+    >
       <AppIcon
         name={icon}
         size={56}

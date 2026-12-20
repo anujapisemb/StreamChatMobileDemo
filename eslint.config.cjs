@@ -2,6 +2,7 @@ const eslint = require('@eslint/js');
 const tseslint = require('@typescript-eslint/eslint-plugin');
 const tsParser = require('@typescript-eslint/parser');
 const pluginImport = require('eslint-plugin-import');
+const pluginA11y = require('eslint-plugin-react-native-a11y');
 const globals = require('globals');
 
 /**
@@ -78,10 +79,15 @@ module.exports = [
     plugins: {
       '@typescript-eslint': tseslint,
       import: pluginImport,
+      'react-native-a11y': pluginA11y,
     },
     rules: {
       ...eslint.configs.recommended.rules,
       ...tseslint.configs.recommended.rules, // ✅ Apply recommended TypeScript rules
+      // Accessibility gate. has-accessibility-hint is off: it wants a hint on every labelled element, and a hint is
+      // optional extra context, not a WCAG requirement.
+      ...pluginA11y.configs.all.rules,
+      'react-native-a11y/has-accessibility-hint': 'off',
       'no-unused-vars': 'off', // ⛔ turn off base rule to avoid conflict
       '@typescript-eslint/no-unused-vars': [
         'error',

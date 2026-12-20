@@ -99,6 +99,7 @@ export function Dialog({
             ],
             style,
           ]}
+          accessibilityRole="none"
           accessibilityViewIsModal
         >
           {/* Optional header */}
@@ -106,6 +107,7 @@ export function Dialog({
             <View style={styles.header}>
               <ThemedText
                 variant="subtitle"
+                accessibilityRole="header"
                 style={styles.headerTitle}
               >
                 {title}

@@ -104,6 +104,7 @@ export function BottomSheet({
           <View style={styles.header}>
             <ThemedText
               variant="subtitle"
+              accessibilityRole="header"
               style={styles.headerTitle}
             >
               {title}

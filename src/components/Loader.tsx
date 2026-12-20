@@ -15,6 +15,7 @@ import React from 'react';
 import { ActivityIndicator, StyleSheet, View, ViewStyle } from 'react-native';
 import { Radius } from '@/constants/Radius';
 import { Spacing } from '@/constants/Spacing';
+import { useAppTranslation } from '@/hooks/useAppTranslation';
 import { useThemeColors } from '@/hooks/useThemeColors';
 import { ThemedText } from './ThemedText';
 
@@ -35,10 +36,17 @@ interface LoaderProps {
 
 export function Loader({ fullScreen = false, size = 'large', color, message, style }: LoaderProps): React.ReactElement {
   const { colors } = useThemeColors();
+  const { t } = useAppTranslation();
   const spinnerColor = color ?? colors.primary;
 
   const content = (
-    <View style={styles.inner}>
+    <View
+      style={styles.inner}
+      accessible
+      accessibilityRole="progressbar"
+      accessibilityLiveRegion="polite"
+      accessibilityLabel={message ?? t('common.loading')}
+    >
       <ActivityIndicator
         size={size}
         color={spinnerColor}
