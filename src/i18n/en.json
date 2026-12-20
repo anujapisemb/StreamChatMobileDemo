@@ -129,5 +129,31 @@
     "unauthorized": {
       "error": "Your session has expired. Please sign in again."
     }
+  },
+  "chat": {
+    "tab": "Chat",
+    "title": "Chat Demo",
+    "signedInAs": "Test user: {{name}}",
+    "chatWith": "Chat with {{name}}",
+    "newGroup": "Start group chat",
+    "groupName": "POC group",
+    "back": "Back",
+    "notConfigured": "Stream Chat is not configured. Set STREAM_API_KEY and STREAM_CHAT=1, then restart.",
+    "startFailed": "Could not start the chat. The other user must open the app once first.",
+    "channelFailed": "Could not open this conversation.",
+    "unreadCount": "{{count}} unread",
+    "untitled": "Conversation",
+    "noMessages": "No messages yet",
+    "messageDeleted": "This message was deleted",
+    "listFailed": "Could not load your conversations.",
+    "connectFailed": "Could not connect to Stream Chat.",
+    "empty": "No conversations yet. Start one above.",
+    "emptyConversation": "Say hello",
+    "messagePlaceholder": "Message",
+    "send": "Send",
+    "sending": "Sending…",
+    "failed": "Not sent",
+    "retry": "Tap to retry",
+    "membersCount": "{{count}} members"
   }
 }

@@ -64,6 +64,8 @@ interface PaginatedListProps<T> {
 
   // ─── FlatList pass-throughs ──────────────────────────────────────────────
   horizontal?: boolean;
+  /** Newest item at the bottom (chat). `onLoadMore` then fires near the top, for older items. */
+  inverted?: boolean;
   numColumns?: number;
   contentContainerStyle?: ViewStyle;
   ItemSeparatorComponent?: React.ComponentType;
@@ -84,6 +86,7 @@ export function PaginatedList<T>({
   emptyProps,
   errorProps,
   horizontal,
+  inverted,
   numColumns,
   contentContainerStyle,
   ItemSeparatorComponent,
@@ -131,6 +134,7 @@ export function PaginatedList<T>({
       renderItem={renderItem}
       keyExtractor={keyExtractor}
       horizontal={horizontal}
+      inverted={inverted}
       numColumns={numColumns}
       contentContainerStyle={[styles.contentContainer, contentContainerStyle]}
       ItemSeparatorComponent={ItemSeparatorComponent}

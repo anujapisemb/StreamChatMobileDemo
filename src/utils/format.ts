@@ -19,3 +19,8 @@ export function formatDate(date: string, language: SupportedLanguage): string {
 export function formatEuros(amount: number, language: SupportedLanguage): string {
   return new Intl.NumberFormat(LOCALES[language], { style: 'currency', currency: 'EUR' }).format(amount);
 }
+
+/** Time of day, e.g. "14:05", in the device's time zone. */
+export function formatTime(date: Date | string, language: SupportedLanguage): string {
+  return new Intl.DateTimeFormat(LOCALES[language], { hour: '2-digit', minute: '2-digit' }).format(new Date(date));
+}

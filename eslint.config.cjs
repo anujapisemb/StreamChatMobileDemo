@@ -48,6 +48,7 @@ module.exports = [
   {
     ignores: [
       'packages/',
+      'scripts/*.mjs', // standalone Node scripts, outside the app's tsconfig
       '**/node_modules/**',
       '**/build/**',
       '**/dist/**',

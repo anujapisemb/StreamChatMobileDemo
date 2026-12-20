@@ -10,6 +10,7 @@ import { Tabs } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppIcon, ThemedText } from '@/components';
 import { Typography } from '@/constants';
+import { STREAM_CHAT_ENABLED } from '@/features/chat';
 import { useAppTranslation } from '@/hooks/useAppTranslation';
 import { useThemeColors } from '@/hooks/useThemeColors';
 
@@ -65,6 +66,21 @@ export default function TabLayout(): React.ReactElement {
           tabBarIcon: ({ color }) => (
             <AppIcon
               name="receipt"
+              size={28}
+              color={color}
+            />
+          ),
+        }}
+      />
+      {/* Stream Chat POC: hidden (href: null) unless STREAM_CHAT=1 — see docs/features/stream-chat.md */}
+      <Tabs.Screen
+        name="chat"
+        options={{
+          href: STREAM_CHAT_ENABLED ? undefined : null,
+          title: t('chat.tab'),
+          tabBarIcon: ({ color }) => (
+            <AppIcon
+              name="chatbubbles-outline"
               size={28}
               color={color}
             />

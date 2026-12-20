@@ -52,6 +52,13 @@ const FLAVORS: Record<Flavor, { displayName: string; bundleSuffix: string; apiBa
 };
 
 const flavor = FLAVORS[FLAVOR] ?? FLAVORS[DEFAULT_FLAVOR];
+
+/**
+ * Stream Chat POC (docs/features/stream-chat.md). Off unless STREAM_CHAT=1. The API key is public (the secret never
+ * ships in the app); set STREAM_API_KEY to a *dev* Stream app with "Disable Auth Checks" on.
+ */
+const STREAM_CHAT_ENABLED = process.env.STREAM_CHAT === '1';
+const STREAM_API_KEY = process.env.STREAM_API_KEY ?? '';
 const bundleId = `${BASE_BUNDLE_ID}${flavor.bundleSuffix}`;
 
 export default (): ExpoConfig => ({
@@ -93,6 +100,8 @@ export default (): ExpoConfig => ({
   extra: {
     apiBaseUrl: flavor.apiBaseUrl,
     appEnv: FLAVOR,
+    streamChatEnabled: STREAM_CHAT_ENABLED,
+    streamApiKey: STREAM_API_KEY,
     eas: {
       // Fill this in by hand after running `eas init` once — it links the Expo
       // project and prints a projectId. EAS CLI can only auto-patch app.json,

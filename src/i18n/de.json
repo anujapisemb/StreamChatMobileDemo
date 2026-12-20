@@ -129,5 +129,31 @@
     "unauthorized": {
       "error": "Ihre Sitzung ist abgelaufen. Bitte melden Sie sich erneut an."
     }
+  },
+  "chat": {
+    "tab": "Chat",
+    "title": "Chat Demo",
+    "signedInAs": "Testnutzer: {{name}}",
+    "chatWith": "Chat mit {{name}}",
+    "newGroup": "Gruppenchat starten",
+    "groupName": "POC-Gruppe",
+    "back": "Zurück",
+    "notConfigured": "Stream Chat ist nicht konfiguriert. STREAM_API_KEY und STREAM_CHAT=1 setzen und neu starten.",
+    "startFailed": "Der Chat konnte nicht gestartet werden. Die andere Person muss die App zuerst einmal öffnen.",
+    "channelFailed": "Diese Unterhaltung konnte nicht geöffnet werden.",
+    "unreadCount": "{{count}} ungelesen",
+    "untitled": "Unterhaltung",
+    "noMessages": "Noch keine Nachrichten",
+    "messageDeleted": "Diese Nachricht wurde gelöscht",
+    "listFailed": "Deine Unterhaltungen konnten nicht geladen werden.",
+    "connectFailed": "Verbindung zu Stream Chat fehlgeschlagen.",
+    "empty": "Noch keine Unterhaltungen. Starte oben eine.",
+    "emptyConversation": "Sag Hallo",
+    "messagePlaceholder": "Nachricht",
+    "send": "Senden",
+    "sending": "Wird gesendet…",
+    "failed": "Nicht gesendet",
+    "retry": "Zum Wiederholen tippen",
+    "membersCount": "{{count}} Mitglieder"
   }
 }

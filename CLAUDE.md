@@ -69,8 +69,11 @@ yarn prebuild:qa                   # APP_ENV=qa expo prebuild --clean
 yarn build:prod                    # npx eas-cli build --profile prod --platform all
 ```
 
-`APP_ENV` is the only switch — there is no `.env` file. Every flavor script is that variable prefixed onto
-an ordinary Expo command, and `app.config.ts` reads it at config-evaluation time. Unset ⇒ `dev`.
+`APP_ENV` is the only flavor switch. Every flavor script is that variable prefixed onto an ordinary Expo command,
+and `app.config.ts` reads it at config-evaluation time. Unset ⇒ `dev`. Local-only values that must stay out of git
+(such as `STREAM_API_KEY`, see `docs/features/stream-chat.md`) go in a gitignored `.env.local`, which Expo loads into
+`process.env` before it evaluates `app.config.ts`; `.env.example` lists them. Anything read into `expo.extra` ships
+inside the app, so it is never a real secret.
 
 ### Code Quality
 ```bash

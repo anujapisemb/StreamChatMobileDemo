@@ -45,7 +45,8 @@ android-signing/
 .DS_Store
 *.pem
 
-# local env files
+# local env files (.env.example is the committed template)
+.env
 .env*.local
 
 # typescript

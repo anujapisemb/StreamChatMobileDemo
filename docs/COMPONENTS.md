@@ -205,6 +205,7 @@ A text field with a label and an inline error. `secureTextEntry` adds the show/h
 | `returnKeyType` | `'done' \| 'go' \| 'next' \| 'search' \| 'send'` | | |
 | `onSubmitEditing` | `() => void` | | |
 | `editable` | `boolean` | `true` | |
+| `multiline` | `boolean` | `false` | Taller box that wraps and grows (up to a cap); Return adds a line, so give it its own send button |
 | `style` | `StyleProp<ViewStyle>` | | |
 
 ```tsx
@@ -320,6 +321,7 @@ A list from the API. Shows the loading, error and empty states for you, then loa
 | `onLoadMore` | `() => void` | | |
 | `emptyProps` | `Partial<EmptyStateProps>` | | |
 | `errorProps` | `Partial<ErrorStateProps>` | | |
+| `inverted` | `boolean` | `false` | Newest item at the bottom, for chat; `onLoadMore` then loads older items |
 | `horizontal`, `numColumns`, `contentContainerStyle`, `ItemSeparatorComponent`, `ListHeaderComponent`, `style` | as `FlatList` | | Passed through |
 
 ```tsx

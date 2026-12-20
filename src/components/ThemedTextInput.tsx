@@ -26,6 +26,8 @@ interface ThemedTextInputProps {
   returnKeyType?: 'done' | 'go' | 'next' | 'search' | 'send';
   onSubmitEditing?: () => void;
   editable?: boolean;
+  /** A taller box that grows with the text and wraps lines; Return adds a new line. */
+  multiline?: boolean;
   style?: StyleProp<ViewStyle>;
 }
 
@@ -41,6 +43,7 @@ export function ThemedTextInput({
   returnKeyType,
   onSubmitEditing,
   editable = true,
+  multiline = false,
   style,
 }: ThemedTextInputProps): React.ReactElement {
   const { colors } = useThemeColors();
@@ -71,9 +74,10 @@ export function ThemedTextInput({
           {label}
         </ThemedText>
       )}
-      <View style={[styles.inputContainer, dynamicStyles.inputContainer]}>
+      <View style={[styles.inputContainer, multiline && styles.inputContainerMultiline, dynamicStyles.inputContainer]}>
         <TextInput
-          style={[styles.input, dynamicStyles.input]}
+          style={[styles.input, multiline && styles.inputMultiline, dynamicStyles.input]}
+          multiline={multiline}
           value={value}
           onChangeText={onChangeText}
           placeholder={placeholder}
@@ -132,6 +136,14 @@ const styles = StyleSheet.create({
     borderRadius: Radius.md,
     paddingHorizontal: Spacing.md,
     minHeight: 52,
+  },
+  inputContainerMultiline: {
+    alignItems: 'flex-start',
+    minHeight: 84,
+  },
+  inputMultiline: {
+    textAlignVertical: 'top',
+    maxHeight: 140,
   },
   input: {
     flex: 1,
