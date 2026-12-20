@@ -5,8 +5,12 @@
 useDefault = true
 
 [allowlist]
-description = "Allowlist for false positives in lock files and generated code"
+description = "Allowlist for false positives in lock files, generated code and Firebase app config"
 paths = [
+  # Firebase app config, committed exactly as downloaded from the Firebase console. Its API key identifies the app
+  # and is not a secret: access is controlled by Firebase security rules and API key restrictions.
+  "(?i)(^|/)google-services\\.json$",
+  "(?i)(^|/)GoogleService-Info\\.plist$",
   "(?i)ios/Podfile\\.lock",
   "(?i)package-lock\\.json",
   "(?i)yarn\\.lock",
