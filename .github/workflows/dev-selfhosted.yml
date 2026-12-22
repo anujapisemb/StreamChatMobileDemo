@@ -8,7 +8,7 @@ name: DEV Build (Self-Hosted)
 # Forks that want build-on-merge can add a `push:` block alongside workflow_dispatch.
 #
 # Runner requirements: Ruby 3.x (bundler), Xcode + command line tools, Android SDK.
-# Required secrets are listed in README.md under "Self-hosted builds (fastlane)".
+# Required secrets are listed in docs/BOILERPLATE.md under "Self-hosted builds (fastlane)".
 
 on:
   workflow_dispatch:

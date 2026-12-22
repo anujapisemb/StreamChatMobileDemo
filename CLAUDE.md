@@ -267,7 +267,7 @@ because the auth gate depends on it.
 - **Anything the package lacks: `ApiClient.get/post/put/delete`**, with its path in `src/services/Endpoints.ts`. No
   `fetch` or raw `axios` in ViewModels, thunks or components.
 - `src/services/client.ts` is the only file that names the package, and `configureApi.ts` the only one that configures
-  it. What a package must contain: `docs/API_CLIENT_CONTRACT.md`. Installing and upgrading: the README.
+  it. What a package must contain: `docs/API_CLIENT_CONTRACT.md`. Installing and upgrading: `docs/BOILERPLATE.md`.
 - The default package is a sample, built from `packages/sample-api-client` and installed from `vendor/`. **Never repack
   it under the same version**: Yarn caches local files by path, so others would keep the old copy.
 - **Base URL**: read from `app.config.ts`'s per-flavor `expo.extra.apiBaseUrl` via `expo-constants`. There is
@@ -670,7 +670,7 @@ either carries identical bundle ids and API URLs.
 - `{dev,qa,stage,uat,prod}-selfhosted.yml` — `workflow_dispatch`-only fastlane builds on the mac mini runner.
   Two jobs (`ios`, `android`) gated on the `platform` input; the Android job decodes
   `ANDROID_KEYSTORE_BASE64` into `android-signing/upload-keystore.jks` before the lane and removes it after
-  (`if: always()`). Required secrets are tabulated in `README.md`.
+  (`if: always()`). Required secrets are tabulated in `docs/BOILERPLATE.md`.
 
 - `publish-api-client.yml` — publishes the sample client to GitHub Packages on an `api-client-v*` tag, and is the
   template for backend repos.

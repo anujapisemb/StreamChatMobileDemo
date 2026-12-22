@@ -41,7 +41,8 @@ Chat is opt-in per product, so it ships behind a flag and a tab that is hidden u
 - Package: `stream-chat` pinned at `~9.56.1` (Stream's maintained v9 line). v10 reworked channel state and
   pagination (`messagePaginator`, state stores) and needs a different, larger integration; v9's `channel.state.messages`
   and `sendMessage({ text })` suit a basic custom UI. Revisit when moving to v10.
-- No native module and no config plugin: this is pure JS, so **Expo Go works**. A dev build is still fine.
+- No native module and no config plugin of its own: the client is pure JS. The app still needs a dev build, not Expo Go,
+  because of `react-native-mmkv`.
 - Env, read when `app.config.ts` is evaluated: `STREAM_CHAT=1` and `STREAM_API_KEY=<public key of a dev Stream app>`.
   Keep them in **`.env`** or **`.env.local`** (both gitignored; copy `.env.example`) and restart Metro after editing.
   Both land in `expo.extra`. Shell prefixes also work: `STREAM_CHAT=1 STREAM_API_KEY=xxxx yarn ios:dev`.
@@ -65,7 +66,7 @@ Chat is opt-in per product, so it ships behind a flag and a tab that is hidden u
 1. **Two simulators/emulators (preferred).** Install the same dev build on two (iPhone + iPad, or iOS + Android).
    Open the app once as `alice` on one and once as `bob` on the other (a member must have connected once before
    they can be added to a channel). Then alice taps "Chat with Bob" and both exercise the checklist.
-2. **Scripted second user.** `STREAM_API_KEY=xxxx node scripts/chat-bot.mjs bob` echoes replies with typing.
+2. **Scripted second user.** `node --env-file=.env scripts/chat-bot.mjs bob` echoes replies with typing.
 3. **Stream dashboard Chat Explorer** for spot checks.
 
 ## Capabilities checklist

@@ -19,7 +19,7 @@ Every generated project calls an API and needs a session that refreshes and is s
 ## Dependencies & setup
 - `@mindbowser/rn-sample-api-client` (from `vendor/`), `expo-secure-store`, `expo-crypto`.
 - `expo-secure-store` is registered in `app.config.ts`. Run `yarn prebuild:<flavor>` once after pulling this change.
-- `GH_PACKAGES_TOKEN`: only when the client comes from GitHub Packages. See the README.
+- `GH_PACKAGES_TOKEN`: only when the client comes from GitHub Packages. See `docs/BOILERPLATE.md`.
 
 ## Registry / wiring
 - `src/services/client.ts` is the only file that names the package.
